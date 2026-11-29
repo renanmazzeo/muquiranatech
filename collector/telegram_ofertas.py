@@ -2,9 +2,9 @@
 
 Escolhe as melhores ofertas de verdade do `data.js`, com as MESMAS regras do site:
 - histórico de 30 dias ou mais (produto novo não tem veredito honesto);
-- Muquirômetro "Até o Muquirana compra" (no máximo 2% acima do menor preço já visto);
-- Black Firmeza: 8% ou mais abaixo do preço normal (mediana de 31 a 90 dias atrás). Reserva: 5% ou mais.
-Nunca posta oferta relâmpago que já acabou, nem o mesmo produto de novo em menos de 7 dias, e não repete categoria
+- Muquirômetro "Até o Muquirana compra" ou "Muquirana aprova" e preço abaixo do normal (mediana de 31 a 90 dias
+  atrás), nas FAIXAS abaixo, da melhor para a mais fraca.
+Nunca posta oferta relâmpago que já acabou, nem o mesmo produto de novo em menos de 3 dias, e não repete categoria
 no mesmo horário. O link da loja é o mesmo do "Ver na loja" do site (link de comissão nas lojas parceiras).
 
 Comandos:
@@ -80,26 +80,31 @@ def analisar(p, hoje):
     return {"up": cur / menor - 1, "vs": cur / normal - 1, "normal": normal, "menor": menor, "dias": dias}
 
 
-def candidatos(dados, minimo=0.08):
+# faixas, da melhor para a mais fraca: (no máximo X acima do menor preço já visto, pelo menos Y abaixo do normal)
+FAIXAS = [(0.02, 0.08), (0.02, 0.05), (0.10, 0.10), (0.10, 0.05)]
+REPETIR_DIAS = 3  # o mesmo produto só volta ao canal depois de 3 dias
+
+
+def candidatos(dados, teto, minimo):
     hoje = dt.date.today().toordinal()
-    agora = dt.datetime.now(dt.timezone.utc)
+    agora = dt.datetime.now(dt.timezone.utc).timestamp()
     out = []
     for p in dados["produtos"]:
-        if p.get("ends") and p["ends"] <= agora.timestamp():  # "ends" = fim da oferta relâmpago (segundos Unix)
+        if p.get("ends") and p["ends"] <= agora:  # "ends" = fim da oferta relâmpago (segundos Unix)
             continue
         a = analisar(p, hoje)
-        if a and a["up"] <= 0.02 and a["vs"] <= -minimo:
+        if a and a["up"] <= teto and a["vs"] <= -minimo:
             out.append((p, a))
     out.sort(key=lambda x: x[1]["vs"])  # maior desconto real primeiro
     return out
 
 
 def escolher(dados, n, postados):
-    limite = dt.date.today().toordinal() - 7
+    limite = dt.date.today().toordinal() - REPETIR_DIAS
     recentes = {k for k, d in postados.items() if _dia(d) > limite}
     escolhidos, cats = [], set()
-    for minimo in (0.08, 0.05):
-        for p, a in candidatos(dados, minimo):
+    for teto, minimo in FAIXAS:
+        for p, a in candidatos(dados, teto, minimo):
             if len(escolhidos) >= n:
                 return escolhidos
             if p["id"] in recentes or p["cat"] in cats or any(p["id"] == e[0]["id"] for e in escolhidos):
@@ -111,7 +116,8 @@ def escolher(dados, n, postados):
 
 def texto(p, a, loja):
     e = html.escape
-    linhas = ["🟢 <b>Até o Muquirana compra</b>" + (" · Black Firmeza" if a["vs"] <= -0.08 else ""), "",
+    selo = "🟢 <b>Até o Muquirana compra</b>" if a["up"] <= 0.02 else "🔵 <b>Muquirana aprova</b>"
+    linhas = [selo + (" · Black Firmeza" if a["vs"] <= -0.08 else ""), "",
               f"<b>{e(p['n'])}</b>", ""]
     preco = f"💰 <b>{reais(p['cur'])}</b> à vista"
     if p.get("parc"):
@@ -120,8 +126,10 @@ def texto(p, a, loja):
     linhas.append(preco)
     meses = max(1, round(a["dias"] / 30))
     linhas.append(f"📉 {round(-a['vs'] * 100)}% abaixo do preço normal ({reais(a['normal'])})")
-    linhas.append("🏆 Menor preço " + (f"dos últimos {meses} meses" if meses > 1 else "do último mês")
-                  if p["cur"] <= a["menor"] + 0.005 else f"🏆 A até 2% do menor preço já visto ({reais(a['menor'])})")
+    if p["cur"] <= a["menor"] + 0.005:
+        linhas.append("🏆 Menor preço " + (f"dos últimos {meses} meses" if meses > 1 else "do último mês"))
+    else:
+        linhas.append(f"🏆 Só {max(1, round(a['up'] * 100))}% acima do menor preço já visto ({reais(a['menor'])})")
     if p.get("ends"):
         fim = dt.datetime.fromtimestamp(p["ends"], dt.timezone(dt.timedelta(hours=-3)))
         linhas.append(f"⏱ Oferta até {fim:%d/%m às %Hh%M}")

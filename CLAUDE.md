@@ -71,9 +71,9 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
 - Os robôs fazem commit de `data.js` e do `.db` várias vezes por dia: **sempre rode `git pull` antes de mexer**.
 
 ## Canal do Telegram (t.me/muquiranatech, "MuquiranaTech Ofertas")
-- `collector/telegram_ofertas.py` + `.github/workflows/telegram.yml`: 8h, 12h30, 18h30 e 22h15 (Brasília), 2 ofertas por vez.
-  Só ofertas com 30+ dias de histórico, "Até o Muquirana compra" e 8%+ abaixo do preço normal (reserva: 5%), sem
-  oferta relâmpago vencida, sem repetir produto em 7 dias nem categoria no mesmo horário. Botões: "Ver na loja" (link
+- `collector/telegram_ofertas.py` + `.github/workflows/telegram.yml`: 8h, 10h30, 12h30, 15h, 18h30, 21h e 22h30 (Brasília), 3 por vez (até 21/dia; o dono pediu 15-20).
+  Só ofertas com 30+ dias de histórico, nas `FAIXAS` (compra/aprova + abaixo do preço normal), sem
+  oferta relâmpago vencida, sem repetir produto em 3 dias nem categoria no mesmo horário. Botão "Ofertas no Telegram" no cabeçalho. Botões: "Ver na loja" (link
   de comissão nas parceiras, `mdasc=telegram`) e "Ver o histórico de preço" (`?p=loja:código` abre a janela no site).
 - Robô @MuquiranaTechBot; secret `TELEGRAM_BOT_TOKEN`, variável `TELEGRAM_CANAL` (@muquiranatech). Não faz commit:
   o que já foi postado fica no cache do GitHub. Teste: Run workflow com modo `previa` (não posta) ou `chats`.
