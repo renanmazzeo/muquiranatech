@@ -468,7 +468,7 @@ const STORES={
   pichau:{n:'Pichau',c:'#e3262e',d:'pichau.com.br',s:q=>`https://www.pichau.com.br/search?q=${enc(q)}`},
   terabyte:{n:'Terabyte',c:'#2f7bff',d:'terabyteshop.com.br',s:q=>`https://www.terabyteshop.com.br/busca?str=${enc(q)}`},
   ml:{n:'Mercado Livre',c:'#ffe600',d:'mercadolivre.com.br',s:q=>`https://lista.mercadolivre.com.br/${slug(q)}`},
-  amazon:{n:'Amazon',c:'#ff9900',d:'amazon.com.br',s:q=>`https://www.amazon.com.br/s?k=${enc(q)}`},
+  amazon:{n:'Amazon',c:'#ff9900',d:'amazon.com.br',s:q=>`https://www.amazon.com.br/s?k=${enc(q)}&tag=muquiranatech-20`,tag:'muquiranatech-20'},
   magalu:{n:'Magalu',c:'#0086ff',d:'magazineluiza.com.br',s:q=>`https://www.magazineluiza.com.br/busca/${enc(q)}/`},
   casasbahia:{n:'Casas Bahia',c:'#3355ff',d:'casasbahia.com.br',s:q=>`https://www.casasbahia.com.br/${slug(q)}/b`},
   steam:{n:'Steam',c:'#1b2838',d:'store.steampowered.com',s:q=>`https://store.steampowered.com/search/?term=${enc(q)}`},
@@ -689,7 +689,9 @@ function comCupom(p,c){const v=p.s.cur;if(c.minimo&&v<c.minimo)return null;
   return c.pct?v*(1-c.pct/100):c.valor?Math.max(0,v-c.valor):null}
 // loja cujo link de afiliado só abre a página inicial (Lenovo): o botão copia o código do produto e abre a loja
 const AFIL=u=>`https://lmdee.link/deep/muquirana-tech?url=${encodeURIComponent(u)}&mdasc=site`;
-const goUrl=p=>{const st=STORES[p.st];return st.apoio&&p.cod?st.apoio:st.afil?AFIL(p.url):p.url};
+// Amazon: Programa de Associados (tag no link do próprio produto)
+const comTag=(u,t)=>u+(u.includes('?')?'&':'?')+'tag='+t;
+const goUrl=p=>{const st=STORES[p.st];return st.apoio&&p.cod?st.apoio:st.afil?AFIL(p.url):st.tag?comTag(p.url,st.tag):p.url};
 const goClick=p=>STORES[p.st].apoio&&p.cod?` onclick="copiar('${p.cod}')"`:'';
 function copiar(t){try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch(e){}}
 const goDica=p=>STORES[p.st].apoio&&p.cod?`<div class="dica">📋 Ao clicar, copiamos o código <b>${p.cod}</b>: cole na busca da ${STORES[p.st].n} para achar este produto.</div>`:'';
@@ -770,6 +772,7 @@ if(REAL)document.querySelector('footer .wrap').innerHTML=`<div class="selos">
   ${SELO('#8b98b2','<path d="M3 3l18 18"/><path d="M10.6 5.1A9 9 0 0 1 21 12a9 9 0 0 1-1.7 3.3M6.6 6.6A9 9 0 0 0 3 12a9 9 0 0 0 13.4 5.4"/>','Sem cadastro e sem rastreio','não usamos cookies de propaganda')}
 </div>
 MuquiranaTech · preços à vista, só vendedores confiáveis. Confira sempre na loja antes de comprar. · <a href="como-funciona.html">Como funciona</a> · <a href="privacidade.html">Privacidade e transparência</a>
+<div class="ct">Como Associado da Amazon, o MuquiranaTech ganha com compras qualificadas, sem nenhum custo extra para você.</div>
 <div class="ct">Ofertas todo dia no Telegram: <a href="https://t.me/muquiranatech" target="_blank" rel="noopener">t.me/muquiranatech</a> · Instagram: <a href="https://www.instagram.com/muquiranatech/" target="_blank" rel="noopener">@muquiranatech</a></div>
 <div class="ct">Parcerias, sugestões e contato: <a href="mailto:contato@muquiranatech.com.br">contato@muquiranatech.com.br</a></div>`;
 {const sc=T.slice(0,4).reverse();

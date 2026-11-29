@@ -28,6 +28,7 @@ import requests
 RAIZ = Path(__file__).resolve().parents[1]
 ESTADO = RAIZ / ".telegram" / "postados.json"
 SITE = "https://muquiranatech.com.br/"
+AMAZON_TAG = "muquiranatech-20"
 API = "https://api.telegram.org/bot{token}/{metodo}"
 CAT = {"game": "Jogos", "console": "Consoles", "notebook": "Notebooks e PCs", "monitor": "Monitores",
        "gpu": "Placa de vídeo", "cpu": "Processador", "mobo": "Placa-mãe", "ram": "Memória", "ssd": "SSD e HD",
@@ -56,6 +57,8 @@ def lojas():
 
 def link_loja(p, loja):
     """O mesmo do "Ver na loja" do site: link de comissão da Lomadee nas lojas parceiras."""
+    if p["st"] == "amazon":  # Programa de Associados da Amazon: tag no link do próprio produto
+        return p["url"] + ("&" if "?" in p["url"] else "?") + "tag=" + AMAZON_TAG
     if loja.get("afil"):
         if p["st"] == "lenovo":  # o link da Lenovo pela Lomadee só abre a página inicial
             return ("https://lmdee.link/deep/muquirana-tech?url=" + urllib.parse.quote("https://www.lenovo.com/br/pt/", safe="")

@@ -78,7 +78,7 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   oferta relâmpago vencida, sem repetir produto em 3 dias nem categoria no mesmo horário. No site: PC = botão "Ofertas no
   Telegram" + ícone do Instagram no cabeçalho; celular = ícones Telegram/Instagram ao lado da busca + botão flutuante
   "Ofertas no Telegram" depois de rolar (`#flt`); rodapé com os dois. Instagram: instagram.com/muquiranatech. Botões: "Ver na loja" (link
-  de comissão nas parceiras, `mdasc=telegram`) e "Ver o histórico de preço" (`?p=loja:código` abre a janela no site).
+  de comissão nas parceiras, `mdasc=telegram`; Amazon com `tag=muquiranatech-20`) e "Ver o histórico de preço" (`?p=loja:código` abre a janela no site).
 - Robô @MuquiranaTechBot; secret `TELEGRAM_BOT_TOKEN`, variável `TELEGRAM_CANAL` (@muquiranatech). Não faz commit:
   o que já foi postado fica no cache do GitHub. Teste: Run workflow com modo `previa` (não posta) ou `chats`.
 
@@ -138,7 +138,7 @@ Preço normal = mediana dos preços de 31 a 90 dias atrás (`BF` em `index.html`
 | Loja | Situação |
 |---|---|
 | KaBuM! | ✅ GitHub (vendedores KaBuM!, Magalu e Fast Shop) |
-| Amazon | ✅ só pelo PC do dono (bloqueia o GitHub). No futuro: API oficial via Programa de Associados |
+| Amazon | ✅ só pelo PC do dono (bloqueia o GitHub). Associados desde 29/11: ID `muquiranatech-20` (`STORES.amazon.tag`, aviso obrigatório no rodapé e na privacidade); 1 venda em 180 dias ou a conta é revogada. Quando liberar a API (PA-API), trocar a coleta por ela |
 | Mercado Livre | ⏸️ em espera (26/11): o botão "Criar nova aplicação" fica desabilitado na conta do dono, mesmo com os dados completos; o site manda robôs (até do PC) para "verificação de conta". Código e `testar-mercadolivre.yml` prontos para quando liberar |
 | Americanas | ❌ a API VTEX responde 400 "Scripts are not allowed" na rede do GitHub (26/11); sem preço confiável, não coletamos |
 | Steam | ✅ API pública (`store.steampowered.com/api/storesearch`), não implementada ainda |
