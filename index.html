@@ -284,7 +284,7 @@ footer .ct{margin-top:10px}footer a{color:var(--mut)}footer .ct a{color:var(--cy
   .wrap{padding:0 14px}
   header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:10px;gap:10px}
   .logo{font-size:20px}.logo small{display:none}
-  .navbf{margin-left:auto}
+  .navbf{margin-left:auto}.navbf[hidden]+.navtg{margin-left:auto}
   .search{order:3;flex-basis:100%;max-width:none}
   .hero{padding:24px 0 18px;gap:20px}.hero h1{font-size:30px}.hero p{font-size:14.5px}
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.stats div{font-size:21px}.stats div:last-child:nth-child(odd){grid-column:span 2}
@@ -318,7 +318,7 @@ footer .ct{margin-top:10px}footer a{color:var(--mut)}footer .ct a{color:var(--cy
       <button class="clr" id="qclr" aria-label="Limpar busca">×</button>
       <div class="sug" id="sug" role="listbox"></div>
     </div>
-    <a class="navbf" href="#black">BLACK FRAUDE?</a>
+    <a class="navbf" id="navbf" href="#black">BLACK FRAUDE?</a>
     <a class="navtg" href="https://t.me/muquiranatech" target="_blank" rel="noopener" title="Canal de ofertas no Telegram"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1 1.4 11.6c-1-.3-1.1-1 .2-1.5L20.5 2.8c.9-.3 1.7.2 1.4 1.5z"/></svg><span><i>Ofertas no </i><b>Telegram</b></span></a>
     <div class="trusted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>Somente vendedores e lojas verificadas</div>
   </div>
@@ -339,8 +339,8 @@ footer .ct{margin-top:10px}footer a{color:var(--mut)}footer .ct a{color:var(--cy
 
   <section class="bf" id="black">
     <div class="bf-head">
-      <h2>Black <span class="fr">Fraude</span><span class="vs">×</span>Black <span class="fi">Firmeza</span></h2>
-      <p>Todo ano tem loja que sobe o preço semanas antes da Black Friday só para “baixar” no dia e anunciar um descontão. O Muquirana compara o preço da promoção com o <b>preço normal dos 3 meses anteriores</b> e mostra quem está enganando e quem está dando desconto de verdade.</p>
+      <h2 id="bfTit">Black <span class="fr">Fraude</span><span class="vs">×</span>Black <span class="fi">Firmeza</span></h2>
+      <p id="bfTxt">Todo ano tem loja que sobe o preço semanas antes da Black Friday só para “baixar” no dia e anunciar um descontão. O Muquirana compara o preço da promoção com o <b>preço normal dos 3 meses anteriores</b> e mostra quem está enganando e quem está dando desconto de verdade.</p>
     </div>
     <div class="bf-explain">
       <div class="bfx">
@@ -350,11 +350,11 @@ footer .ct{margin-top:10px}footer a{color:var(--mut)}footer .ct a{color:var(--cy
           <path d="M6 56 L70 56 L92 22 L140 20 L160 54 L194 55" fill="none" stroke="#ff4d6d" stroke-width="2.4" stroke-linejoin="round"/>
           <text x="98" y="14" fill="#ff4d6d" font-size="9" font-family="monospace">sobe antes…</text>
           <circle cx="160" cy="54" r="4" fill="#ff4d6d"/>
-          <text x="196" y="84" text-anchor="end" fill="#ff4d6d" font-size="9" font-family="monospace">“-30%” na black</text>
+          <text x="196" y="84" text-anchor="end" fill="#ff4d6d" font-size="9" font-family="monospace">“-30%” na promoção</text>
         </svg>
-        <div><h4>BLACK FRAUDE</h4><ul>
+        <div><h4 id="bfH4fr">BLACK FRAUDE</h4><ul>
           <li>O preço <b>sobe nas semanas anteriores</b></li>
-          <li>Na Black, ele só <b>volta ao preço normal</b> (ou fica acima)</li>
+          <li>Na promoção, ele só <b>volta ao preço normal</b> (ou fica acima)</li>
           <li>Ou o preço “de” é <b>inflado</b> para o desconto parecer enorme</li>
           <li>Resultado: hoje está <b>mais de 10% acima</b> do menor preço já visto</li>
         </ul></div>
@@ -367,9 +367,9 @@ footer .ct{margin-top:10px}footer a{color:var(--mut)}footer .ct a{color:var(--cy
           <circle cx="160" cy="68" r="4" fill="#a6ff3b"/>
           <text x="108" y="84" fill="#a6ff3b" font-size="9" font-family="monospace">abaixo do normal</text>
         </svg>
-        <div><h4>BLACK FIRMEZA</h4><ul>
+        <div><h4 id="bfH4fi">BLACK FIRMEZA</h4><ul>
           <li>Preço estável, <b>sem maquiagem</b> antes da promoção</li>
-          <li>Na Black, cai <b>8% ou mais abaixo do preço normal</b></li>
+          <li>Na promoção, cai <b>8% ou mais abaixo do preço normal</b></li>
           <li>Desconto real, que você pode conferir no gráfico</li>
         </ul></div>
       </div>
@@ -390,8 +390,8 @@ footer .ct{margin-top:10px}footer a{color:var(--mut)}footer .ct a{color:var(--cy
       <option value="all">Todos os status</option>
       <option value="0">Só “Até o Muquirana compra”</option>
       <option value="1">“Compra” + “Muquirana aprova”</option>
-      <option value="fraude">Só Black Fraude</option>
-      <option value="firmeza">Só Black Firmeza</option>
+      <option value="fraude" id="optFr">Só Black Fraude</option>
+      <option value="firmeza" id="optFi">Só Black Firmeza</option>
     </select>
     <select class="sel" id="sort">
       <option value="ping">Melhor negócio</option>
@@ -572,6 +572,31 @@ const monthPts=h=>h.map((v,i)=>v==null?null:[`${Math.floor((M0+i)/12)}-${String(
    esquenta     = maior preço dos últimos 30 dias
    FRAUDE  : hoje não está nem 3% abaixo do normal E (subiu 8%+ antes OU o preço "de" promete 25%+ de desconto)
    FIRMEZA : hoje está 8%+ abaixo do normal                                                              */
+/* ---------- calendário das datas de promoção (Brasil) ----------
+   A conta de Fraude × Firmeza roda o ano todo (os preços são gravados todo dia). O que muda com a data é a vitrine:
+   na temporada da Black (1/11 até 1 semana depois da Cyber Monday) aparece tudo como "Black Fraude × Black Firmeza";
+   nas outras datas, a mesma seção com o nome da data; fora delas, a seção e o botão do cabeçalho somem e ficam só os
+   avisos dentro de cada produto ("Desconto maquiado" / "Desconto real"). Teste: ?temporada=black|maes|fora */
+function temporada(hoje){
+  const y=hoje.getFullYear(),D=(m,d)=>new Date(y,m-1,d),mais=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+  const nDom=(m,n)=>{const d=D(m,1);return mais(d,(7-d.getDay())%7+7*(n-1))}; // n-ésimo domingo do mês
+  const qui=D(11,1),bf=mais(qui,(4-qui.getDay()+7)%7+21+1),cm=mais(bf,3); // Black Friday = sexta depois da 4ª quinta de novembro
+  const L=[
+    {k:'consumidor',nome:'Dia do Consumidor',de:D(3,10),ate:D(3,20)},
+    {k:'maes',nome:'Dia das Mães',de:mais(nDom(5,2),-12),ate:mais(nDom(5,2),1)},
+    {k:'namorados',nome:'Dia dos Namorados',de:D(6,1),ate:D(6,12)},
+    {k:'pais',nome:'Dia dos Pais',de:mais(nDom(8,2),-12),ate:mais(nDom(8,2),1)},
+    {k:'brasil',nome:'Semana do Brasil',de:D(9,1),ate:D(9,15)},
+    {k:'criancas',nome:'Dia das Crianças',de:D(10,1),ate:D(10,12)},
+    {k:'black',nome:'Black Friday',de:D(11,1),ate:mais(cm,7),black:1},
+    {k:'natal',nome:'Natal',de:mais(cm,8),ate:D(12,25)},
+  ];
+  const forcar=new URLSearchParams(location.search).get('temporada');
+  const t=forcar?L.find(x=>x.k===forcar):L.find(x=>hoje>=x.de&&hoje<mais(x.ate,1));
+  if(!t)return{on:false,fr:'Desconto maquiado',fi:'Desconto real'};
+  return t.black?{...t,on:true,fr:'Black Fraude',fi:'Black Firmeza'}:{...t,on:true,fr:'Fraude',fi:'Firmeza'};
+}
+const TEMP=temporada(new Date());
 const BF={normalDe:90,normalAte:31,esquenta:30,subiu:.08,quaseNormal:-.03,real:-.08,deFalso:.25};
 const dnum=d=>Date.parse(d+'T12:00:00Z')/864e5;
 const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
@@ -755,8 +780,8 @@ function card(p){
     </div>
     ${spark(p)}
     ${s.tier===2||s.tier===3?`<div class="lost">Melhor preço perdido: <b>${fmt(s.min)}</b> em ${lbl(s.mi)}</div>`:''}
-    ${p.bf.kind==='fraude'?`<div class="lost" style="--c:#ff4d6d"><b style="color:#ff4d6d">BLACK FRAUDE</b> · ${bfWhy(p.bf)}</div>`:''}
-    ${p.bf.kind==='firmeza'?`<div class="lost" style="--c:#a6ff3b"><b style="color:#a6ff3b">BLACK FIRMEZA</b> · ${pct(p.bf.vs)} vs preço normal (${fmt(p.bf.normal)})</div>`:''}
+    ${p.bf.kind==='fraude'?`<div class="lost" style="--c:#ff4d6d"><b style="color:#ff4d6d">${TEMP.fr.toUpperCase()}</b> · ${bfWhy(p.bf)}</div>`:''}
+    ${p.bf.kind==='firmeza'?`<div class="lost" style="--c:#a6ff3b"><b style="color:#a6ff3b">${TEMP.fi.toUpperCase()}</b> · ${pct(p.bf.vs)} vs preço normal (${fmt(p.bf.normal)})</div>`:''}
     ${outrasLinha(p)}
     ${cupsDe(p).length?`<div><span class="cupb"><svg class="tagi" width="14" height="14" viewBox="-0.5 -3.5 25 25" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" stroke="#00e5ff" stroke-width="2.2"/><path d="M8 8C5.6 6.4 3.4 4.2 2.2 1.8 1.2-.2 2.4-2.2 4.6-2.2 6.6-2.2 8-.8 8.4 1" stroke="#a6ff3b" stroke-width="1.8"/><circle cx="8" cy="8" r="1.8" fill="#a6ff3b"/></svg> CUPOM DE DESCONTO</span></div>`:''}
     ${p.bf.deInflado?`<div class="lost" style="--c:#ffb020">O “−${Math.round(p.bf.claim*100)}%” da loja é exagerado: o preço normal dele é ${fmt(p.bf.normal)}</div>`:''}
@@ -910,6 +935,15 @@ function bfSpark(b,c){
     <path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${W}" cy="${Y(b.cur)}" r="3" fill="${c}"/></svg>`;
 }
 function renderBlack(){
+  // vitrine conforme a data (ver temporada())
+  $('optFr').textContent='Só '+TEMP.fr;$('optFi').textContent='Só '+TEMP.fi;
+  if(!TEMP.on){$('black').style.display='none';$('navbf').hidden=true;return}
+  if(!TEMP.black){
+    $('navbf').textContent=`${TEMP.nome.toUpperCase()}: FRAUDE?`;
+    $('bfTit').innerHTML=`${TEMP.nome}: <span class="fr">Fraude</span><span class="vs">×</span><span class="fi">Firmeza</span>`;
+    $('bfTxt').innerHTML=`Em data de promoção tem loja que sobe o preço antes só para “baixar” na promoção de ${TEMP.nome} e anunciar um descontão. O Muquirana compara o preço de hoje com o <b>preço normal dos 3 meses anteriores</b> e mostra quem está enganando e quem está dando desconto de verdade.`;
+    $('bfH4fr').textContent='FRAUDE';$('bfH4fi').textContent='FIRMEZA';
+  }
   const fr=P.filter(p=>p.bf.kind==='fraude').sort((a,b)=>b.bf.vs-a.bf.vs);
   const fi=P.filter(p=>p.bf.kind==='firmeza').sort((a,b)=>a.bf.vs-b.bf.vs);
   const waiting=P.filter(p=>p.bf.kind==='wait').length;
@@ -917,14 +951,14 @@ function renderBlack(){
     <div><h4>${p.n}</h4><p><b>${fmt(p.bf.cur)}</b> · ${txt}</p></div>${bfSpark(p.bf,c)}</div>`;
   const empty=t=>`<div class="bf-empty">${t}</div>`;
   const wait=waiting===P.length?'O Muquirana ainda está juntando histórico: precisa conhecer o preço normal de pelo menos 1 mês antes.':'';
-  $('bfFrH').textContent=`Flagrados na Black Fraude (${fr.length})`;
-  $('bfFiH').textContent=`Black Firmeza (${fi.length})`;
+  $('bfFrH').textContent=`Flagrados na ${TEMP.fr} (${fr.length})`;
+  $('bfFiH').textContent=`${TEMP.fi} (${fi.length})`;
   const more=(k,n)=>n>3?`<button class="bf-more" data-f="${k}">Ver todos os ${n} →</button>`:'';
-  $('bfFr').innerHTML=fr.length?fr.slice(0,8).map(p=>item(p,'#ff4d6d',bfWhy(p.bf))).join(''):empty(wait||'Nenhuma Black Fraude flagrada até agora. O Muquirana continua de olho.');
+  $('bfFr').innerHTML=fr.length?fr.slice(0,8).map(p=>item(p,'#ff4d6d',bfWhy(p.bf))).join(''):empty(wait||`Nenhuma ${TEMP.fr} flagrada até agora. O Muquirana continua de olho.`);
   $('bfFi').innerHTML=fi.length?fi.slice(0,8).map(p=>item(p,'#a6ff3b',`${pct(p.bf.vs)} vs preço normal de ${fmt(p.bf.normal)}`)).join(''):empty(wait||'Nenhum desconto real (8%+ abaixo do normal) por enquanto.');
   $('bfFr').insertAdjacentHTML('afterend',more('fraude',fr.length));
   $('bfFi').insertAdjacentHTML('afterend',more('firmeza',fi.length));
-  $('bfNote').textContent=`Preço normal = mediana dos preços de 31 a 90 dias atrás.${waiting&&waiting<P.length?` ${waiting} produto${waiting>1?'s ainda não têm':' ainda não tem'} histórico suficiente.`:''} Veja todos usando o filtro “Só Black Fraude” abaixo.`;
+  $('bfNote').textContent=`Preço normal = mediana dos preços de 31 a 90 dias atrás.${waiting&&waiting<P.length?` ${waiting} produto${waiting>1?'s ainda não têm':' ainda não tem'} histórico suficiente.`:''} Veja todos usando o filtro “Só ${TEMP.fr}” abaixo.`;
 }
 $('black').onclick=e=>{
   const m=e.target.closest('.bf-more');
@@ -973,7 +1007,7 @@ function openModal(p){
       return `<button class="orow" data-oid="${o.id}">${logo(o.st,16)}<span>${STORES[o.st].n}</span><b>${fmtc(o.s.cur)}</b><em style="color:${d<-.005?'#a6ff3b':d>.005?'#ff4d6d':'var(--mut)'}">${Math.abs(d)<.005?'mesmo preço':Math.abs(Math.round(d*100))+'% '+(d<0?'mais barato':'mais caro')}</em></button>`}).join('')}
       <small>Juntamos só quando o código do modelo é o mesmo nas duas lojas. Toque para ver o histórico.</small></div>`:''}
     <div class="verdict"><div class="mthermo">${thermoBig(s)}</div><div><span class="tag">${t.k}</span><p style="margin-top:6px">${frase}</p></div></div>
-    ${p.bf.kind==='fraude'||p.bf.kind==='firmeza'?`<div class="lost" style="--c:${p.bf.kind==='fraude'?'#ff4d6d':'#a6ff3b'};margin:-6px 0 16px"><b style="color:${p.bf.kind==='fraude'?'#ff4d6d':'#a6ff3b'}">${p.bf.kind==='fraude'?'BLACK FRAUDE':'BLACK FIRMEZA'}</b> · ${p.bf.kind==='fraude'?bfWhy(p.bf):pct(p.bf.vs)+' vs o preço normal dos 3 meses anteriores ('+fmt(p.bf.normal)+')'}</div>`:''}
+    ${p.bf.kind==='fraude'||p.bf.kind==='firmeza'?`<div class="lost" style="--c:${p.bf.kind==='fraude'?'#ff4d6d':'#a6ff3b'};margin:-6px 0 16px"><b style="color:${p.bf.kind==='fraude'?'#ff4d6d':'#a6ff3b'}">${(p.bf.kind==='fraude'?TEMP.fr:TEMP.fi).toUpperCase()}</b> · ${p.bf.kind==='fraude'?bfWhy(p.bf):pct(p.bf.vs)+' vs o preço normal dos 3 meses anteriores ('+fmt(p.bf.normal)+')'}</div>`:''}
     <div class="cw" id="cw">${chart(p)}<div class="tip" id="tip"></div></div>
     <div class="mg">
       <div class="box"><h5>Hoje (${fmtc(s.cur)}) comparado com</h5><table>${rows}</table></div>

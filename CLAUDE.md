@@ -106,6 +106,11 @@ Faixa pelo quanto o preço de hoje está acima do menor preço já visto (`up`):
 - Muquirana de olho: produto com menos de 30 dias de histórico
 
 ## Black Fraude × Black Firmeza
+- **Temporadas** (`temporada()` em `index.html`): a conta roda o ano todo; a seção e o botão do cabeçalho só aparecem
+  nas datas de promoção (Consumidor 10-20/3, Mães e Pais: 12 dias antes do 2º domingo até o dia seguinte, Namorados
+  1-12/6, Semana do Brasil 1-15/9, Crianças 1-12/10, Black 1/11 até Cyber Monday + 7, Natal até 25/12). Fora da Black
+  os nomes viram "Fraude"/"Firmeza"; fora de temporada, só os avisos no produto ("Desconto maquiado"/"Desconto real").
+  Teste: `?temporada=black|maes|fora`. Se mudar as datas, mude também `como-funciona.html`.
 Preço normal = mediana dos preços de 31 a 90 dias atrás (`BF` em `index.html`).
 - **Black Fraude**: hoje não está nem 3% abaixo do normal E (subiu 8% ou mais nos últimos 30 dias, OU o preço "de"
   promete 25% ou mais de desconto). Usamos 25% porque a KaBuM! já dá até 15% de desconto no Pix em tudo.
