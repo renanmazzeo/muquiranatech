@@ -1,4 +1,4 @@
-# Stories do Instagram: todo dia às 17h (Brasília) gera os stories com as 3 melhores ofertas do dia (as mesmas
+# Stories do Instagram: todo dia às 17h (Brasília) gera os stories com as 5 melhores ofertas do dia (as mesmas
 # regras do canal do Telegram) e o @MuquiranaTechBot manda as imagens e os links para o dono no Telegram.
 # O dono posta à mão (a API da Meta não põe figurinha de link em story). Não faz commit (não gasta build).
 # Secrets: TELEGRAM_BOT_TOKEN e TELEGRAM_DONO (ID do dono: rode "Telegram (ofertas)" com modo chats).
@@ -10,7 +10,7 @@ on:
     inputs:
       n:
         description: "Quantas ofertas"
-        default: "3"
+        default: "5"
 permissions:
   contents: read
 jobs:
@@ -30,4 +30,4 @@ jobs:
           TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
         run: |
           if [ -z "$TELEGRAM_DONO" ]; then echo "Falta o secret TELEGRAM_DONO"; exit 1; fi
-          python marca/stories.py "$RUNNER_TEMP/stories" "${{ inputs.n || '3' }}" --enviar
+          python marca/stories.py "$RUNNER_TEMP/stories" "${{ inputs.n || '5' }}" --enviar

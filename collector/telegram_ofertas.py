@@ -77,7 +77,23 @@ def analisar(p, hoje):
         return None
     normal = statistics.median(base)
     dias = hoje - _dia(h[0][0])
-    return {"up": cur / menor - 1, "vs": cur / normal - 1, "normal": normal, "menor": menor, "dias": dias}
+    return {"up": cur / menor - 1, "vs": cur / normal - 1, "normal": normal, "menor": menor, "dias": dias, "tipo": "veredito"}
+
+
+def queda(p, hoje):
+    """Produto ainda SEM veredito (menos de 30 dias de histórico) que baixou de verdade desde que começamos a
+    acompanhar: hoje é o menor preço visto e está 8%+ abaixo da mediana dos dias anteriores. O post diz que o
+    histórico ainda é curto (nunca chama de "menor preço dos últimos meses")."""
+    h = p.get("hist") or []
+    if len(h) < 3 or analisar(p, hoje):
+        return None
+    cur = p["cur"]
+    menor = min(v for _, v in h)
+    med = statistics.median(v for _, v in h[:-1])
+    if cur > menor + 0.005 or cur > 0.92 * med:
+        return None
+    return {"up": 0.0, "vs": cur / med - 1, "normal": med, "menor": cur, "dias": hoje - _dia(h[0][0]),
+            "desde": h[0][0], "tipo": "queda"}
 
 
 # faixas, da melhor para a mais fraca: (no máximo X acima do menor preço já visto, pelo menos Y abaixo do normal)
@@ -99,12 +115,23 @@ def candidatos(dados, teto, minimo):
     return out
 
 
+def quedas(dados):
+    hoje = dt.date.today().toordinal()
+    agora = dt.datetime.now(dt.timezone.utc).timestamp()
+    out = [(p, q) for p in dados["produtos"] if not (p.get("ends") and p["ends"] <= agora)
+           for q in [queda(p, hoje)] if q]
+    out.sort(key=lambda x: x[1]["vs"])
+    return out
+
+
 def escolher(dados, n, postados):
+    """Primeiro as ofertas com veredito (FAIXAS), depois as que baixaram com histórico ainda curto (quedas)."""
     limite = dt.date.today().toordinal() - REPETIR_DIAS
     recentes = {k for k, d in postados.items() if _dia(d) > limite}
     escolhidos, cats = [], set()
-    for teto, minimo in FAIXAS:
-        for p, a in candidatos(dados, teto, minimo):
+    grupos = [candidatos(dados, teto, minimo) for teto, minimo in FAIXAS] + [quedas(dados)]
+    for grupo in grupos:
+        for p, a in grupo:
             if len(escolhidos) >= n:
                 return escolhidos
             if p["id"] in recentes or p["cat"] in cats or any(p["id"] == e[0]["id"] for e in escolhidos):
@@ -116,8 +143,11 @@ def escolher(dados, n, postados):
 
 def texto(p, a, loja):
     e = html.escape
-    selo = "🟢 <b>Até o Muquirana compra</b>" if a["up"] <= 0.02 else "🔵 <b>Muquirana aprova</b>"
-    linhas = [selo + (" · Black Firmeza" if a["vs"] <= -0.08 else ""), "",
+    if a.get("tipo") == "queda":
+        selo = "📉 <b>Baixou de preço</b>"
+    else:
+        selo = ("🟢 <b>Até o Muquirana compra</b>" if a["up"] <= 0.02 else "🔵 <b>Muquirana aprova</b>") +             (" · Black Firmeza" if a["vs"] <= -0.08 else "")
+    linhas = [selo, "",
               f"<b>{e(p['n'])}</b>", ""]
     preco = f"💰 <b>{reais(p['cur'])}</b> à vista"
     if p.get("parc"):
@@ -125,8 +155,16 @@ def texto(p, a, loja):
         preco += f"\nou {c['n']}x de {reais(c['v'])} {'com' if c.get('juros') else 'sem'} juros"
     linhas.append(preco)
     meses = max(1, round(a["dias"] / 30))
-    linhas.append(f"📉 {round(-a['vs'] * 100)}% abaixo do preço normal ({reais(a['normal'])})")
-    if p["cur"] <= a["menor"] + 0.005:
+    if a.get("tipo") == "queda":
+        desde = dt.date.fromisoformat(a["desde"]).strftime("%d/%m")
+        linhas.append(f"📉 {round(-a['vs'] * 100)}% abaixo do preço que vimos desde {desde} ({reais(a['normal'])})")
+        linhas.append(f"🏆 Menor preço desde que o Muquirana começou a acompanhar ({desde})")
+        linhas.append("ℹ️ Histórico ainda curto: o veredito do Muquirômetro sai com 30 dias")
+    else:
+        linhas.append(f"📉 {round(-a['vs'] * 100)}% abaixo do preço normal ({reais(a['normal'])})")
+    if a.get("tipo") == "queda":
+        pass
+    elif p["cur"] <= a["menor"] + 0.005:
         linhas.append("🏆 Menor preço " + (f"dos últimos {meses} meses" if meses > 1 else "do último mês"))
     else:
         linhas.append(f"🏆 Só {max(1, round(a['up'] * 100))}% acima do menor preço já visto ({reais(a['menor'])})")

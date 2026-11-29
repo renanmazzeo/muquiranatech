@@ -71,7 +71,9 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
 - Os robôs fazem commit de `data.js` e do `.db` várias vezes por dia: **sempre rode `git pull` antes de mexer**.
 
 ## Canal do Telegram (t.me/muquiranatech, "MuquiranaTech Ofertas")
-- `collector/telegram_ofertas.py` + `.github/workflows/telegram.yml`: 8h, 10h30, 12h30, 15h, 18h30, 21h e 22h30 (Brasília), 3 por vez (até 21/dia; o dono pediu 15-20).
+- `collector/telegram_ofertas.py` + `.github/workflows/telegram.yml`: 8h, 10h30, 12h30, 15h, 18h30, 21h e 22h30 (Brasília), 4 por vez (até 28/dia).
+  Depois das FAIXAS entram as `quedas`: produto com menos de 30 dias de histórico que hoje está no menor preço visto e
+  8%+ abaixo da mediana dos dias anteriores ("Baixou de preço", o post diz que o histórico ainda é curto).
   Só ofertas com 30+ dias de histórico, nas `FAIXAS` (compra/aprova + abaixo do preço normal), sem
   oferta relâmpago vencida, sem repetir produto em 3 dias nem categoria no mesmo horário. No site: PC = botão "Ofertas no
   Telegram" + ícone do Instagram no cabeçalho; celular = ícones Telegram/Instagram ao lado da busca + botão flutuante
@@ -81,7 +83,7 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   o que já foi postado fica no cache do GitHub. Teste: Run workflow com modo `previa` (não posta) ou `chats`.
 
 - **Stories do Instagram** (`marca/stories.py` + `.github/workflows/stories.yml`): todo dia às 17h gera 5 stories
-  (capa, 3 melhores ofertas pela mesma regra do canal, convite para o Telegram) e o robô manda as imagens e os links
+  (capa, 5 melhores ofertas pela mesma regra do canal, convite para o Telegram) e o robô manda as imagens e os links
   ao dono no Telegram (secret `TELEGRAM_DONO`); o dono posta à mão (API da Meta não põe link em story).
   Mosaicos do perfil: `marca/mosaico.py`.
 

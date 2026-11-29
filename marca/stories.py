@@ -20,7 +20,7 @@ import telegram_ofertas as tg  # noqa: E402
 ARGS = [x for x in sys.argv[1:] if not x.startswith("--")]
 SAIDA = pathlib.Path(ARGS[0])
 SAIDA.mkdir(parents=True, exist_ok=True)
-N = int(ARGS[1]) if len(ARGS) > 1 else 3
+N = int(ARGS[1]) if len(ARGS) > 1 else 5
 ENVIAR = "--enviar" in sys.argv  # manda as imagens e os links ao dono pelo @MuquiranaTechBot (TELEGRAM_DONO)
 
 TAG = ('<svg viewBox="-0.5 -3.5 25 25" fill="none" stroke-linecap="round" stroke-linejoin="round">'
@@ -57,14 +57,23 @@ def capa(n, hoje):
 def oferta(i, total, p, a, loja):
     e = html.escape
     nome = e(p["n"] if len(p["n"]) <= 70 else p["n"][:68].rsplit(" ", 1)[0] + "…")
-    selo = ("Até o Muquirana compra", "#a6ff3b") if a["up"] <= 0.02 else ("Muquirana aprova", "#00e5ff")
+    if a.get("tipo") == "queda":
+        selo = ("Baixou de preço", "#ffb020")
+    else:
+        selo = ("Até o Muquirana compra", "#a6ff3b") if a["up"] <= 0.02 else ("Muquirana aprova", "#00e5ff")
     parc = ""
     if p.get("parc"):
         c = p["parc"]
         parc = f"ou {c['n']}x de {tg.reais(c['v'])} {'com' if c.get('juros') else 'sem'} juros"
     meses = max(1, round(a["dias"] / 30))
-    recorde = (f"🏆 Menor preço dos últimos {meses} meses" if meses > 1 else "🏆 Menor preço do último mês") \
-        if p["cur"] <= a["menor"] + 0.005 else f"🏆 Só {max(1, round(a['up'] * 100))}% acima do menor preço já visto"
+    if a.get("tipo") == "queda":  # histórico ainda curto: só "desde quando acompanhamos"
+        desde = dt.date.fromisoformat(a["desde"]).strftime("%d/%m")
+        recorde = f"🏆 Menor preço desde {desde}"
+        abaixo = f"📉 {round(-a['vs'] * 100)}% abaixo do preço desde {desde}"
+    else:
+        recorde = (f"🏆 Menor preço dos últimos {meses} meses" if meses > 1 else "🏆 Menor preço do último mês") \
+            if p["cur"] <= a["menor"] + 0.005 else f"🏆 Só {max(1, round(a['up'] * 100))}% acima do menor preço já visto"
+        abaixo = f"📉 {round(-a['vs'] * 100)}% abaixo do preço normal"
     return CSS + marca() + f"""
 <div class="a" style="right:80px;top:285px;font:700 38px ui-monospace,Consolas,monospace;color:#8b98b2">{i}/{total}</div>
 <div class="a" style="left:80px;top:400px;width:920px;height:520px;border-radius:48px;background:#fff;display:grid;place-items:center;overflow:hidden">
@@ -74,7 +83,7 @@ def oferta(i, total, p, a, loja):
   <div style="font:700 48px/1.25 'Segoe UI';margin-top:30px">{nome}</div>
   <div style="font:900 110px ui-monospace,Consolas,monospace;margin-top:24px;letter-spacing:-3px">{tg.reais(p['cur'])}</div>
   <div style="font:500 38px 'Segoe UI';color:#b7c2d8">à vista {('· ' + parc) if parc else ''}</div>
-  <div style="font:700 44px 'Segoe UI';margin-top:26px" class="l">📉 {round(-a['vs'] * 100)}% abaixo do preço normal</div>
+  <div style="font:700 44px 'Segoe UI';margin-top:26px" class="l">{abaixo}</div>
   <div style="font:600 40px 'Segoe UI';margin-top:12px;color:#e8eef9">{recorde} · {e(loja['nome'])}</div>
 </div>
 <div class="a dica" style="top:1600px">Toque no link para ver o histórico 👇</div>"""

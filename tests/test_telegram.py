@@ -32,3 +32,15 @@ class TestTelegram(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestQueda(unittest.TestCase):
+    def test_baixou_com_historico_curto(self):
+        hoje = dt.date.today()
+        h = [[(hoje - dt.timedelta(days=d)).isoformat(), 100] for d in (5, 4, 3, 2, 1)] + [[hoje.isoformat(), 85]]
+        p = {"id": "kabum:1", "cat": "ssd", "st": "kabum", "n": "SSD", "cur": 85, "hist": h, "url": "u"}
+        q = tg.queda(p, hoje.toordinal())
+        self.assertEqual(q["tipo"], "queda")
+        self.assertIn("desde que o Muquirana começou a acompanhar", tg.texto(p, q, {"nome": "KaBuM!"}))
+        p2 = dict(p, cur=95, hist=h[:-1] + [[hoje.isoformat(), 95]])
+        self.assertIsNone(tg.queda(p2, hoje.toordinal()))  # só 5% abaixo: não é oferta
