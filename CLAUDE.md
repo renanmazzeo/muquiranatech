@@ -70,6 +70,14 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
 - `.github/workflows/testar-lojas.yml`: teste rápido para ver se as lojas respondem ao robô do GitHub (não salva nada).
 - Os robôs fazem commit de `data.js` e do `.db` várias vezes por dia: **sempre rode `git pull` antes de mexer**.
 
+## Páginas para o Google (SEO)
+- `collector/paginas.py` roda NA PUBLICAÇÃO do Cloudflare Pages (Build command: `python3 collector/paginas.py`), não
+  vai para o git (.gitignore): `produto/<slug>-<loja>-<código>/` (uma por produto: preço, veredito, gráfico SVG, menor
+  preço por mês, link da loja com comissão, "Me avise", JSON-LD Product), `categoria/<cat>/` (60 melhores),
+  `api/n/<xx>.json` (nomes para o robô de alertas, 256 arquivos pelo md5 do id) e `sitemap.xml` completo.
+  ~8 mil páginas, ~35 s. Limite do Cloudflare grátis: 20 mil arquivos por publicação. GitHub Pages não tem essas páginas.
+  `--amostra` gera só 3 produtos para conferir o visual. O `sitemap.xml` do git é só o reserva (3 páginas).
+
 ## Canal do Telegram (t.me/muquiranatech, "MuquiranaTech Ofertas")
 - `collector/telegram_ofertas.py` + `.github/workflows/telegram.yml`: 8h, 10h30, 12h30, 15h, 18h30, 21h e 22h30 (Brasília), 4 por vez (até 28/dia).
   Depois das FAIXAS entram as `quedas`: produto com menos de 30 dias de histórico que hoje está no menor preço visto e

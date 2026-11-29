@@ -42,6 +42,8 @@ def parse(page):
         asin = re.findall(r'data-asin="(\w{10})"', head)
         if not asin or asin[-1] in seen:
             continue
+        if re.fullmatch(r"\d{9}[\dX]", asin[-1]):  # ASIN só de números = ISBN de livro (o site é de tecnologia)
+            continue
         if re.search(r"AdHolder|puis-sponsored|Patrocinado", blk[:6000]):
             continue
         t = re.search(r"<h2[^>]*>(.*?)</h2>", blk, re.S)

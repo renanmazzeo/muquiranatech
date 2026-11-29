@@ -9,3 +9,8 @@ __pycache__/
 *.key
 *senha*
 .telegram/
+
+# páginas geradas na publicação (collector/paginas.py), não vão para o repositório
+/produto/
+/categoria/
+/api/n/

@@ -35,12 +35,14 @@ function lerPedido(p) {
   return { loja: m[1], codigo: m[2], preco: Number(m[3]) / 100 };
 }
 
-// nome do produto: a página do produto publica um JSON pequeno (gerado na publicação do site); sem ele, segue sem nome
+// nome do produto: a publicação do site gera /api/n/<2 primeiros hex do md5 do id>.json com {id: nome}
+// (collector/paginas.py); sem ele, segue sem nome
 async function nomeDo(produto) {
   try {
-    const [loja, cod] = produto.split(":");
-    const r = await fetch(`${SITE}api/p/${loja}/${encodeURIComponent(cod)}.json`, { cf: { cacheTtl: 3600 } });
-    if (r.ok) return (await r.json()).n || null;
+    const md5 = await crypto.subtle.digest("MD5", new TextEncoder().encode(produto));
+    const k = [...new Uint8Array(md5)].slice(0, 1).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const r = await fetch(`${SITE}api/n/${k}.json`, { cf: { cacheTtl: 3600 } });
+    if (r.ok) return (await r.json())[produto] || null;
   } catch (e) { /* sem nome */ }
   return null;
 }

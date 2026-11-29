@@ -23,7 +23,6 @@ import sys
 import urllib.parse
 from pathlib import Path
 
-import requests
 
 RAIZ = Path(__file__).resolve().parents[1]
 ESTADO = RAIZ / ".telegram" / "postados.json"
@@ -187,6 +186,7 @@ def botoes(p, loja):
 
 
 def _api(metodo, **dados):
+    import requests  # só aqui: as páginas do Google (collector/paginas.py) usam este módulo sem precisar de requests
     token = os.environ["TELEGRAM_BOT_TOKEN"]
     r = requests.post(API.format(token=token, metodo=metodo), json=dados, timeout=40)
     j = r.json()
