@@ -2,8 +2,9 @@ name: Coletar preços
 
 on:
   schedule:
-    # a coleta normal (a cada 6 h) é disparada pelo "Relógio da coleta" (relogio.yml). Em 28/11 o schedule do GitHub
-    # voltou a disparar junto com o relógio e houve coleta dobrada (build a mais no Cloudflare): ficou só o relógio.
+    # principal: o agendamento do GitHub, a cada 6 h. Reserva: o "Relógio da coleta" (relogio.yml) só dispara se a
+    # última coleta tiver mais de 7 h (o agendamento falhou). O job "checar" impede coleta dobrada.
+    - cron: "17 */6 * * *"
     - cron: "47 12 * * 0"    # domingo 09h: também busca histórico novo na Wayback
   workflow_dispatch:
     inputs:
@@ -17,7 +18,32 @@ on:
 concurrency: coleta  # nunca duas coletas ao mesmo tempo
 
 jobs:
+  # trava contra coleta dobrada: o agendamento de 6 h não roda se outra coleta começou há menos de 5 h
+  # (ex.: o relógio já disparou porque o agendamento atrasou). Coleta manual e histórico de domingo sempre rodam.
+  checar:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      rodar: ${{ steps.c.outputs.rodar }}
+    steps:
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          rodar=true
+          if [ "${{ github.event.schedule }}" = "17 */6 * * *" ]; then
+            ultima=$(gh run list --workflow coletar.yml --limit 5 --json databaseId,createdAt,conclusion               -q "[.[] | select(.databaseId != ${{ github.run_id }}) | select(.conclusion != \"skipped\")][0].createdAt" || true)
+            if [ -n "$ultima" ] && [ $(( $(date +%s) - $(date -d "$ultima" +%s) )) -lt $(( 5 * 3600 )) ]; then
+              echo "Outra coleta começou em $ultima (menos de 5 h): esta fica de fora"; rodar=false
+            fi
+          fi
+          echo "rodar=$rodar" >> "$GITHUB_OUTPUT"
+
   coletar:
+    needs: checar
+    if: needs.checar.outputs.rodar == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 340
     permissions:
@@ -53,6 +79,8 @@ jobs:
 
   # lojas que só mostram o preço com navegador de verdade (PlayStation Store): job separado, é mais lento
   coletar-navegador:
+    needs: checar
+    if: needs.checar.outputs.rodar == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -76,8 +104,8 @@ jobs:
 
   # junta as duas coletas num commit só: 1 push = 1 build do Cloudflare (limite grátis de 500 por mês)
   salvar:
-    needs: [coletar, coletar-navegador]
-    if: ${{ !cancelled() }}
+    needs: [checar, coletar, coletar-navegador]
+    if: ${{ !cancelled() && needs.checar.outputs.rodar == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

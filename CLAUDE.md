@@ -59,9 +59,10 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   fim do arquivo, e o .db pesa menos no histórico do git. `db()` migra bancos antigos sozinho. Ficar de olho no
   tamanho do repositório (`git count-objects -vH`); perto de 1 GB, migrar o histórico para o Cloudflare D1.
 - `.github/workflows/relogio.yml` ("Relógio da coleta"): o `schedule` do GitHub nunca disparou neste repositório
-  (25-26/11), então este job fica de plantão, dispara o `coletar.yml` quando a última coleta tem 6 h ou mais e se
+  (25-26/11); voltou em 28/11. Agora é RESERVA: dispara o `coletar.yml` só se a última coleta tiver 7 h ou mais e se
   re-dispara perto do limite de 6 h. Se parar, religar em Actions → Run workflow. Desligar = cancelar a execução.
-- `.github/workflows/coletar.yml`: a cada 6h (era 3h; reduzido em 27/11 enquanto o site é estruturado, voltar depois).
+- `.github/workflows/coletar.yml`: agendamento do GitHub a cada 6h (era 3h; reduzido em 27/11, voltar depois); o job
+  `checar` pula o agendamento se outra coleta começou há menos de 5 h (sem coleta dobrada com o relógio).
   Os jobs `coletar` e `coletar-navegador` rodam juntos e entregam a cópia do banco; o job `salvar` mescla as duas e faz
   UM push (1 build do Cloudflare por coleta); domingo às 9h também busca histórico. Para rodar na mão:
   `gh workflow run "Coletar preços" -f historico=sim -f meses=4`.
