@@ -21,13 +21,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
-      - name: Disparar a coleta se o agendamento do GitHub falhar (mais de 7 h sem coleta)
+      - name: Reserva da coleta (7 h sem coleta), do canal do Telegram e dos stories (20 min de atraso)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # reserva dos robôs de horário marcado (Telegram e stories): se 20 min depois do horário nenhuma execução
+          # começou desde o horário, dispara (o agendamento do GitHub atrasa ou falha neste repositório)
+          reserva() {  # $1 = workflow, depois os horários em UTC (HH:MM)
+            wf=$1; shift
+            ult=$(gh run list --workflow "$wf" --limit 1 --json createdAt -q '.[0].createdAt' || true)
+            ult=$([ -n "$ult" ] && date -d "$ult" +%s || echo 0)
+            agora=$(date +%s)
+            for h in "$@"; do
+              for dia in today yesterday; do
+                t=$(date -u -d "$dia $h" +%s)
+                if [ "$agora" -ge $(( t + 1200 )) ] && [ "$agora" -lt $(( t + 7200 )) ] && [ "$ult" -lt "$t" ]; then
+                  echo "$(date -u +%H:%M) $wf das $h UTC não rodou: disparando"
+                  if [ "$wf" = telegram.yml ]; then gh workflow run "$wf" -f modo=postar || true; else gh workflow run "$wf" || true; fi
+                  return
+                fi
+              done
+            done
+          }
           inicio=$(date +%s)
           while [ $(( $(date +%s) - inicio )) -lt $(( 340 * 60 )) ]; do
+            reserva telegram.yml 11:00 13:30 15:30 18:00 21:30 00:00 01:30
+            reserva stories.yml 20:00
             ultima=$(gh run list --workflow coletar.yml --limit 1 --json createdAt -q '.[0].createdAt' || true)
             idade=999999
             [ -n "$ultima" ] && idade=$(( $(date +%s) - $(date -d "$ultima" +%s) ))
