@@ -295,3 +295,13 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - Xiaomi no ar (137); fotos corrigidas para a CDN da loja; cupons da Lomadee aceitam marca com razão social longa (prefixo).
 - Dono mandou mensagem à KaBuM! e chamado à Awin pedindo andamento. AliExpress: texto de ticket pronto, dono deixou para depois.
 **Prioridades combinadas:** Search Console + páginas por produto/categoria, Web Analytics do Cloudflare, Amazon Associados, Instagram.
+
+### 29/11/2026 — conversa com o dono
+- Saúde: coleta dobrada (agendamento do GitHub voltou + relógio) resolvida: agendamento é o principal, relógio é reserva (7 h) e o job `checar` evita repetição. Amazon: 0 preços numa coleta (bloqueio temporário) e PC desligado na outra.
+- Telegram: canal t.me/muquiranatech (robô @MuquiranaTechBot, nome "MuquiranaTech Vigia"), 7 horários x 4 ofertas, tipo "Baixou de preço" para histórico curto; relógio é reserva dos horários. Stories do Instagram gerados às 17h e enviados ao dono pelo Telegram.
+- Site: botão "Ofertas no Telegram" e Instagram no cabeçalho, botão flutuante no celular, calendário de promoções (Fraude × Firmeza por data), nomes curtos no celular, `?p=` abre o produto.
+- Amazon Associados (muquiranatech-20) ligado; Google Search Console verificado e sitemap enviado.
+- Alertas "Me avise quando baixar": Cloudflare Worker + D1 (`alertas/`), aviso na coleta (`collector/alertas.py`).
+- Lojas: GOG (718 jogos) e Nintendo eShop (281) entraram; PlayStation Store desligada; livros fora da Amazon.
+- Páginas para o Google (`collector/paginas.py`) geradas na publicação do Cloudflare (Build command configurado pelo dono).
+
