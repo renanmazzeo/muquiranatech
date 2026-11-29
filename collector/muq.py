@@ -31,11 +31,12 @@ import cupons  # noqa: E402
 import pcyes  # noqa: E402
 import concordia  # noqa: E402
 import xiaomi  # noqa: E402
+import gog  # noqa: E402
 import wayback  # noqa: E402
 import categorias  # noqa: E402
 
 # lojas que o coletor sabe ler (cada módulo tem search(termo) -> itens no mesmo formato)
-LOJAS = {"kabum": kabum, "amazon": amazon, "steam": steam, "kalunga": kalunga, "playstation": playstation, "xbox": xbox, "samsung": samsung, "motorola": motorola, "lenovo": lenovo, "pcyes": pcyes, "concordia": concordia, "xiaomi": xiaomi, "ml": mercadolivre}
+LOJAS = {"kabum": kabum, "amazon": amazon, "steam": steam, "kalunga": kalunga, "playstation": playstation, "xbox": xbox, "samsung": samsung, "motorola": motorola, "lenovo": lenovo, "pcyes": pcyes, "concordia": concordia, "xiaomi": xiaomi, "gog": gog, "ml": mercadolivre}
 
 ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / "data" / "muquirana.db"
