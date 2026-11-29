@@ -148,3 +148,11 @@ jobs:
             sleep 15
           done
           exit 1
+      - name: Avisar quem pediu "me avise quando baixar"
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python collector/alertas.py

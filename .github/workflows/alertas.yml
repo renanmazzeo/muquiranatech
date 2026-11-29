@@ -1,0 +1,56 @@
+# Robô "Me avise quando baixar": publica o Worker do Cloudflare (alertas/worker.js), cria o banco D1 se faltar,
+# guarda os segredos no Worker e aponta o @MuquiranaTechBot para ele (webhook). Roda quando alertas/ muda.
+# Secrets: CLOUDFLARE_API_TOKEN, TELEGRAM_BOT_TOKEN. Variável: CLOUDFLARE_ACCOUNT_ID.
+# Depois disso, o robô responde na hora; o aviso "Baixou!" sai do coletar.yml (collector/alertas.py).
+name: Robô de alertas
+on:
+  push:
+    branches: [main]
+    paths: ["alertas/**", ".github/workflows/alertas.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    defaults:
+      run:
+        working-directory: alertas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Banco D1 (cria se não existir) e tabelas
+        run: |
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          id=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/d1/database?name=muquirana-alertas" | jq -r '.result[0].uuid // empty')
+          if [ -z "$id" ]; then
+            id=$(curl -s -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" \
+              -d '{"name":"muquirana-alertas"}' "$API/d1/database" | jq -r '.result.uuid')
+            echo "banco criado"
+          fi
+          [ -n "$id" ] && [ "$id" != "null" ] || { echo "não consegui criar/achar o banco D1"; exit 1; }
+          sed -i "s/DATABASE_ID/$id/" wrangler.toml
+          npx -y wrangler@4 d1 execute muquirana-alertas --remote --file schema.sql
+      - name: Publicar o Worker e os segredos
+        run: |
+          npx -y wrangler@4 deploy
+          echo -n "$TELEGRAM_BOT_TOKEN" | npx -y wrangler@4 secret put TELEGRAM_BOT_TOKEN
+          echo -n "$TELEGRAM_BOT_TOKEN" | sha256sum | cut -c1-40 | tr -d '\n' | npx -y wrangler@4 secret put WEBHOOK_SECRET
+      - name: Apontar o robô do Telegram para o Worker
+        run: |
+          sub=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain')
+          url="https://muquirana-alertas.$sub.workers.dev/tg"
+          segredo=$(echo -n "$TELEGRAM_BOT_TOKEN" | sha256sum | cut -c1-40)
+          curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
+            --data-urlencode "url=$url" --data-urlencode "secret_token=$segredo" \
+            --data-urlencode 'allowed_updates=["message","callback_query"]' | jq -c '{ok, description}'
+          curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setMyCommands" -H "content-type: application/json" \
+            -d '{"commands":[{"command":"alertas","description":"Ver os produtos que você vigia"},{"command":"parar","description":"Apagar todos os seus alertas"}]}' | jq -c '{ok}'

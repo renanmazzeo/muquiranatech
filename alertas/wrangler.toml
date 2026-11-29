@@ -1,0 +1,11 @@
+# Worker do robô "Me avise quando baixar". Publicado pelo workflow "Robô de alertas" (.github/workflows/alertas.yml),
+# que troca DATABASE_ID pelo ID real do banco D1 antes de publicar.
+name = "muquirana-alertas"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "muquirana-alertas"
+database_id = "DATABASE_ID"

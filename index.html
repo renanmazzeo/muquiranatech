@@ -136,6 +136,9 @@ header .wrap{display:flex;align-items:center;gap:20px;height:66px}
 .go{font-size:12px;color:var(--cy);text-decoration:none;white-space:nowrap}
 .go:hover{text-decoration:underline}
 a.cta{display:block;text-align:center;text-decoration:none}
+/* "Me avise quando baixar": abre o @MuquiranaTechBot com o produto (alertas/worker.js) */
+.alerta{display:block;text-align:center;text-decoration:none;margin-top:10px;padding:11px;border-radius:12px;border:1.5px solid rgba(42,171,238,.6);color:#5cc2f5;font-weight:700;font-size:14.5px;background:rgba(42,171,238,.07)}
+.alerta:hover{background:rgba(42,171,238,.15)}.alerta small{font-weight:500;color:var(--dim);margin-left:4px}
 .tag{font:700 11px var(--mono);letter-spacing:.6px;padding:4px 8px;border-radius:6px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);white-space:nowrap}
 .prod{display:flex;gap:12px;align-items:center}
 .thumb{width:54px;height:54px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--c);background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%),#0a0f1a;border:1px solid var(--line2)}
@@ -1016,7 +1019,7 @@ function openModal(p){
         ${s.off>=.01?`<div class="sub"><s>${fmtc(s.full)}</s> · <span class="off">−${Math.round(s.off*100)}% vs preço cheio</span></div>`:''}
         ${parcTxt(p,1)}
         <div class="seen">${p.at?`Preço visto na loja ${dia(new Date(p.at))} às ${hm(new Date(p.at))}. Pode ter mudado desde então.`:''}${endsTxt(p)?` <b>⏱ ${endsTxt(p)}</b>`:''}</div></div>
-      <a class="cta" href="${goUrl(p)}" target="_blank" rel="noopener sponsored"${goClick(p)}>Ver na ${st.n} →</a>${goDica(p)}</div>
+      <a class="cta" href="${goUrl(p)}" target="_blank" rel="noopener sponsored"${goClick(p)}>Ver na ${st.n} →</a>${goDica(p)}${REAL?`<a class="alerta" href="https://t.me/MuquiranaTechBot?start=a_${p.st}_${p.cod}_${Math.round(p.s.cur*100)}" target="_blank" rel="noopener">🔔 Me avise quando baixar <small>pelo Telegram</small></a>`:''}</div>
     ${cupsDe(p).length?`<div class="box cupm"><h5><svg class="tagi" width="16" height="16" viewBox="-0.5 -3.5 25 25" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" stroke="#00e5ff" stroke-width="2.2"/><path d="M8 8C5.6 6.4 3.4 4.2 2.2 1.8 1.2-.2 2.4-2.2 4.6-2.2 6.6-2.2 8-.8 8.4 1" stroke="#a6ff3b" stroke-width="1.8"/><circle cx="8" cy="8" r="1.8" fill="#a6ff3b"/></svg> Cupom de desconto do Muquirana</h5>${cupsDe(p).map(c=>{const v=comCupom(p,c),i=CUP.indexOf(c);
       return `<div class="cupr"><code>${c.codigo}</code><div class="ct">${c.titulo}<small>${c.ate?'Válido até '+dia(new Date(c.ate))+' às '+hm(new Date(c.ate)):''}${c.minimo?(c.ate?' · ':'')+'compra mínima '+fmt(c.minimo):''}</small>${v!=null?`<div class="cp">Com o cupom: <b>${fmtc(v)}</b> <small style="color:var(--dim)">(estimado)</small></div>`:''}</div>
         <button class="cupgo" data-pid="${p.id}" onclick="cupGo(${i},this)">Copiar cupom e ver o produto na loja →</button></div>`}).join('')}

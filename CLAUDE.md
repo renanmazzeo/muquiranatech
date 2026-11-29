@@ -87,6 +87,17 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   ao dono no Telegram (secret `TELEGRAM_DONO`); o dono posta à mão (API da Meta não põe link em story).
   Mosaicos do perfil: `marca/mosaico.py`.
 
+## Alertas "Me avise quando baixar" (robô do Telegram, sem login no site)
+- Botão na janela do produto abre `t.me/MuquiranaTechBot?start=a_<loja>_<código>_<centavos>`. O Telegram entrega as
+  mensagens do robô (webhook) ao Worker `alertas/worker.js` (Cloudflare, `muquirana-alertas.<sub>.workers.dev/tg`),
+  que grava no banco D1 `muquirana-alertas` (tabela `alertas`, `alertas/schema.sql`) e responde na hora.
+  Comandos: /alertas (lista com botão de parar), /parar (apaga tudo). Máximo 20 por pessoa.
+- `collector/alertas.py` roda no fim do job `salvar` da coleta: manda "Baixou!" quando o preço cai 3%+ E R$ 5+ abaixo
+  do preço do alerta (depois o alerta passa a valer o novo preço). Quem bloqueia o robô tem os alertas apagados.
+- Publicação: workflow "Robô de alertas" (`alertas.yml`, roda quando `alertas/` muda). Secrets `CLOUDFLARE_API_TOKEN`
+  (Workers Scripts + D1, Edit), `TELEGRAM_BOT_TOKEN`; variável `CLOUDFLARE_ACCOUNT_ID`. Com o webhook ligado,
+  `getUpdates` (modo `chats` do telegram_ofertas) não funciona mais. Privacidade: seção "Alertas de preço" em privacidade.html.
+
 ## Cupons (janela do produto)
 - `collector/cupons.py`: junta `data/cupons.json` (cupons à mão, ex.: exclusivo que uma loja mandou) e
   `data/cupons-auto.json` (comando `cupons`, Lomadee, só marcas ligadas a uma loja do site pela chave `"lomadee"` da

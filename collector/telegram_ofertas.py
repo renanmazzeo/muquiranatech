@@ -211,7 +211,12 @@ def main():
         eu = _api("getMe")
         print(f"Robô: @{eu['username']} ({eu['first_name']})")
         vistos, privados = {}, {}
-        for u in _api("getUpdates", allowed_updates=["my_chat_member", "channel_post", "message"]):
+        try:
+            atualizacoes = _api("getUpdates", allowed_updates=["my_chat_member", "channel_post", "message"])
+        except RuntimeError as e:  # com o robô de alertas ligado (webhook), as mensagens vão para o Worker
+            print(f"As mensagens do robô vão para o Worker de alertas ({e}).")
+            atualizacoes = []
+        for u in atualizacoes:
             ch = (u.get("my_chat_member") or u.get("channel_post") or u.get("message") or {}).get("chat") or {}
             if ch.get("type") == "private":
                 privados[ch["id"]] = ch
