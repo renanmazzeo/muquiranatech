@@ -70,6 +70,14 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
 - `.github/workflows/testar-lojas.yml`: teste rápido para ver se as lojas respondem ao robô do GitHub (não salva nada).
 - Os robôs fazem commit de `data.js` e do `.db` várias vezes por dia: **sempre rode `git pull` antes de mexer**.
 
+## Canal do Telegram (t.me/muquiranatech, "MuquiranaTech Ofertas")
+- `collector/telegram_ofertas.py` + `.github/workflows/telegram.yml`: 8h, 12h30, 18h30 e 22h15 (Brasília), 2 ofertas por vez.
+  Só ofertas com 30+ dias de histórico, "Até o Muquirana compra" e 8%+ abaixo do preço normal (reserva: 5%), sem
+  oferta relâmpago vencida, sem repetir produto em 7 dias nem categoria no mesmo horário. Botões: "Ver na loja" (link
+  de comissão nas parceiras, `mdasc=telegram`) e "Ver o histórico de preço" (`?p=loja:código` abre a janela no site).
+- Robô @MuquiranaTechBot; secret `TELEGRAM_BOT_TOKEN`, variável `TELEGRAM_CANAL` (@muquiranatech). Não faz commit:
+  o que já foi postado fica no cache do GitHub. Teste: Run workflow com modo `previa` (não posta) ou `chats`.
+
 ## Cupons (janela do produto)
 - `collector/cupons.py`: junta `data/cupons.json` (cupons à mão, ex.: exclusivo que uma loja mandou) e
   `data/cupons-auto.json` (comando `cupons`, Lomadee, só marcas ligadas a uma loja do site pela chave `"lomadee"` da
