@@ -1,0 +1,123 @@
+"""Gera stories do Instagram (1080x1920) com as ofertas reais de hoje (mesma escolha do robô do Telegram).
+
+Uso: .venv/Scripts/python marca/stories.py <pasta de saída> [quantidade de ofertas, padrão 3]
+
+Sai: 1-capa, 2..N ofertas (uma por story) e um final "entre no canal". As partes de cima (~250 px) e de baixo
+(~340 px) ficam livres: é onde o Instagram põe o nome do perfil e a caixa de resposta. Logo abaixo da frase
+"Toque no link" fica o espaço para a figurinha de LINK do Instagram.
+"""
+import datetime as dt
+import html
+import pathlib
+import sys
+
+from playwright.sync_api import sync_playwright
+
+RAIZ = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "collector"))
+import telegram_ofertas as tg  # noqa: E402
+
+SAIDA = pathlib.Path(sys.argv[1])
+SAIDA.mkdir(parents=True, exist_ok=True)
+N = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+
+TAG = ('<svg viewBox="-0.5 -3.5 25 25" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+       '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" stroke="#00e5ff" stroke-width="2"/>'
+       '<path d="M8 8C5.6 6.4 3.4 4.2 2.2 1.8 1.2-.2 2.4-2.2 4.6-2.2 6.6-2.2 8-.8 8.4 1" stroke="#a6ff3b" stroke-width="1.6"/>'
+       '<circle cx="8" cy="8" r="1.7" fill="#a6ff3b"/></svg>')
+TGI = ('<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 '
+       '2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1 1.4 11.6c-1-.3-1.1-1 .2-1.5L20.5 2.8c.9-.3 1.7.2 1.4 1.5z"/></svg>')
+CSS = """<!doctype html><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#06080d;color:#e8eef9;font-family:'Segoe UI',system-ui,sans-serif;
+background-image:radial-gradient(900px 700px at 100% 0%,rgba(0,229,255,.18),transparent 60%),radial-gradient(900px 700px at 0% 100%,rgba(166,255,59,.12),transparent 60%)}
+.a{position:absolute}.c{color:#00e5ff}.l{color:#a6ff3b}.r{color:#ff4d6d}
+.marca{left:80px;top:270px;display:flex;align-items:center;gap:18px;font:800 52px 'Segoe UI';letter-spacing:-1px}
+.marca svg{width:70px;height:70px}
+.dica{left:0;right:0;text-align:center;font:600 40px 'Segoe UI';color:#8b98b2}
+</style>"""
+
+
+def marca():
+    return f'<div class="a marca">{TAG}<span>Muquirana<b class="c">Tech</b></span></div>'
+
+
+def capa(n, hoje):
+    return CSS + marca() + f"""
+<div class="a" style="left:80px;top:560px;width:920px">
+  <div style="font:700 44px ui-monospace,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">OFERTAS DE {hoje}</div>
+  <div style="font:900 150px/1 'Segoe UI';letter-spacing:-5px;margin-top:30px">{n} preços<br><span class="l">no menor</span><br>valor de verdade</div>
+  <div style="font:500 52px/1.4 'Segoe UI';color:#b7c2d8;margin-top:60px">Conferidos contra o histórico pelo Muquirana. Nada de Black Fraude. 🏷️</div>
+  <div style="font:800 60px 'Segoe UI';margin-top:80px">Toca para ver ▶</div>
+</div>"""
+
+
+def oferta(i, total, p, a, loja):
+    e = html.escape
+    nome = e(p["n"] if len(p["n"]) <= 70 else p["n"][:68].rsplit(" ", 1)[0] + "…")
+    selo = ("Até o Muquirana compra", "#a6ff3b") if a["up"] <= 0.02 else ("Muquirana aprova", "#00e5ff")
+    parc = ""
+    if p.get("parc"):
+        c = p["parc"]
+        parc = f"ou {c['n']}x de {tg.reais(c['v'])} {'com' if c.get('juros') else 'sem'} juros"
+    meses = max(1, round(a["dias"] / 30))
+    recorde = (f"🏆 Menor preço dos últimos {meses} meses" if meses > 1 else "🏆 Menor preço do último mês") \
+        if p["cur"] <= a["menor"] + 0.005 else f"🏆 Só {max(1, round(a['up'] * 100))}% acima do menor preço já visto"
+    return CSS + marca() + f"""
+<div class="a" style="right:80px;top:285px;font:700 38px ui-monospace,Consolas,monospace;color:#8b98b2">{i}/{total}</div>
+<div class="a" style="left:80px;top:400px;width:920px;height:520px;border-radius:48px;background:#fff;display:grid;place-items:center;overflow:hidden">
+  <img src="{e(p.get('img') or '')}" style="max-width:82%;max-height:86%;object-fit:contain"></div>
+<div class="a" style="left:80px;top:960px;width:920px">
+  <div style="display:inline-block;font:800 34px ui-monospace,Consolas,monospace;color:{selo[1]};border:3px solid {selo[1]};border-radius:999px;padding:10px 26px">{selo[0].upper()}</div>
+  <div style="font:700 48px/1.25 'Segoe UI';margin-top:30px">{nome}</div>
+  <div style="font:900 110px ui-monospace,Consolas,monospace;margin-top:24px;letter-spacing:-3px">{tg.reais(p['cur'])}</div>
+  <div style="font:500 38px 'Segoe UI';color:#b7c2d8">à vista {('· ' + parc) if parc else ''}</div>
+  <div style="font:700 44px 'Segoe UI';margin-top:26px" class="l">📉 {round(-a['vs'] * 100)}% abaixo do preço normal</div>
+  <div style="font:600 40px 'Segoe UI';margin-top:12px;color:#e8eef9">{recorde} · {e(loja['nome'])}</div>
+</div>
+<div class="a dica" style="top:1600px">Toque no link para ver o histórico 👇</div>"""
+
+
+def final():
+    return CSS + marca() + f"""
+<div class="a" style="left:80px;top:560px;width:920px;text-align:center">
+  <div style="width:260px;height:260px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#2aabee,#1e88d0);display:grid;place-items:center;
+  box-shadow:0 0 120px rgba(42,171,238,.6);color:#fff"><div style="width:140px;height:140px">{TGI}</div></div>
+  <div style="font:900 104px/1.05 'Segoe UI';letter-spacing:-3px;margin-top:70px">Ofertas assim<br><span style="color:#2aabee">todo dia</span></div>
+  <div style="font:500 52px/1.4 'Segoe UI';color:#b7c2d8;margin-top:40px">No nosso canal do Telegram, com o histórico de preço de cada uma.</div>
+  <div style="font:800 64px 'Segoe UI';margin-top:50px">t.me/muquiranatech</div>
+</div>
+<div class="a dica" style="top:1500px">Toque no link para entrar 👇</div>"""
+
+
+def main():
+    dados, info = tg.carregar_dados(), tg.lojas()
+    escolha = tg.escolher(dados, N, {})
+    hoje = dt.date.today().strftime("%d/%m")
+    docs = [("1-capa", capa(len(escolha), hoje))]
+    for i, (p, a) in enumerate(escolha, 1):
+        docs.append((f"{i + 1}-oferta", oferta(i, len(escolha), p, a, info.get(p["st"], {"nome": p["st"]}))))
+    docs.append((f"{len(escolha) + 2}-telegram", final()))
+    links = []
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        pg = b.new_page(viewport={"width": 1080, "height": 1920})
+        for nome, doc in docs:
+            arq = SAIDA / "_tmp.html"
+            arq.write_text(doc, encoding="utf-8")
+            pg.goto(arq.as_uri())
+            pg.wait_for_timeout(1500)
+            pg.screenshot(path=str(SAIDA / f"story-{nome}.png"))
+        arq.unlink()
+        b.close()
+    for i, (p, a) in enumerate(escolha, 1):
+        links.append(f"story-{i + 1}-oferta: {p['n'][:70]}\n   link: {tg.SITE}?p={p['id']}")
+    links.append(f"story-{len(escolha) + 2}-telegram: link https://t.me/muquiranatech")
+    (SAIDA / "LINKS-DOS-STORIES.txt").write_text(
+        "Na figurinha de LINK de cada story, cole:\n\n" + "\n".join(links) + "\n\nCapa: sem link (ou o site: https://muquiranatech.com.br)\n",
+        encoding="utf-8")
+    print("\n".join(links))
+
+
+if __name__ == "__main__":
+    main()
