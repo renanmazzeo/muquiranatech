@@ -80,6 +80,11 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
 - Robô @MuquiranaTechBot; secret `TELEGRAM_BOT_TOKEN`, variável `TELEGRAM_CANAL` (@muquiranatech). Não faz commit:
   o que já foi postado fica no cache do GitHub. Teste: Run workflow com modo `previa` (não posta) ou `chats`.
 
+- **Stories do Instagram** (`marca/stories.py` + `.github/workflows/stories.yml`): todo dia às 17h gera 5 stories
+  (capa, 3 melhores ofertas pela mesma regra do canal, convite para o Telegram) e o robô manda as imagens e os links
+  ao dono no Telegram (secret `TELEGRAM_DONO`); o dono posta à mão (API da Meta não põe link em story).
+  Mosaicos do perfil: `marca/mosaico.py`.
+
 ## Cupons (janela do produto)
 - `collector/cupons.py`: junta `data/cupons.json` (cupons à mão, ex.: exclusivo que uma loja mandou) e
   `data/cupons-auto.json` (comando `cupons`, Lomadee, só marcas ligadas a uma loja do site pela chave `"lomadee"` da
