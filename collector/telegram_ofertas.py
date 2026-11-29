@@ -1,0 +1,202 @@
+"""Robô do canal do Telegram "MuquiranaTech Ofertas".
+
+Escolhe as melhores ofertas de verdade do `data.js`, com as MESMAS regras do site:
+- histórico de 30 dias ou mais (produto novo não tem veredito honesto);
+- Muquirômetro "Até o Muquirana compra" (no máximo 2% acima do menor preço já visto);
+- Black Firmeza: 8% ou mais abaixo do preço normal (mediana de 31 a 90 dias atrás). Reserva: 5% ou mais.
+Nunca posta oferta relâmpago que já acabou, nem o mesmo produto de novo em menos de 7 dias, e não repete categoria
+no mesmo horário. O link da loja é o mesmo do "Ver na loja" do site (link de comissão nas lojas parceiras).
+
+Comandos:
+  python collector/telegram_ofertas.py previa [--n 2]   mostra o que postaria (não posta nada)
+  python collector/telegram_ofertas.py postar [--n 2]   posta (precisa de TELEGRAM_BOT_TOKEN e TELEGRAM_CANAL)
+  python collector/telegram_ofertas.py chats            mostra o robô e os canais/grupos em que ele foi colocado
+O que já foi postado fica em `.telegram/postados.json` (o workflow guarda esse arquivo no cache do GitHub, sem commit).
+"""
+import argparse
+import datetime as dt
+import html
+import json
+import os
+import statistics
+import sys
+import urllib.parse
+from pathlib import Path
+
+import requests
+
+RAIZ = Path(__file__).resolve().parents[1]
+ESTADO = RAIZ / ".telegram" / "postados.json"
+SITE = "https://muquiranatech.com.br/"
+API = "https://api.telegram.org/bot{token}/{metodo}"
+CAT = {"game": "Jogos", "console": "Consoles", "notebook": "Notebooks e PCs", "monitor": "Monitores",
+       "gpu": "Placa de vídeo", "cpu": "Processador", "mobo": "Placa-mãe", "ram": "Memória", "ssd": "SSD e HD",
+       "fonte": "Fonte", "gab": "Gabinete e cooler", "celular": "Celulares", "tablet": "Tablets",
+       "wear": "Relógios", "tv": "TVs", "rede": "Redes", "casa": "Casa inteligente", "audio": "Áudio",
+       "perif": "Periféricos"}
+
+
+def _dia(d):
+    return dt.date.fromisoformat(d[:10]).toordinal()
+
+
+def reais(v):
+    return "R$ " + f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def carregar_dados():
+    s = (RAIZ / "data.js").read_text(encoding="utf-8")
+    return json.loads(s[s.index("{"):s.rindex("}") + 1])
+
+
+def lojas():
+    w = json.loads((RAIZ / "collector" / "watchlist.json").read_text(encoding="utf-8"))["lojas"]
+    return {k: {"nome": v.get("nome", k), "afil": bool(v.get("lomadee"))} for k, v in w.items()}
+
+
+def link_loja(p, loja):
+    """O mesmo do "Ver na loja" do site: link de comissão da Lomadee nas lojas parceiras."""
+    if loja.get("afil"):
+        if p["st"] == "lenovo":  # o link da Lenovo pela Lomadee só abre a página inicial
+            return ("https://lmdee.link/deep/muquirana-tech?url=" + urllib.parse.quote("https://www.lenovo.com/br/pt/", safe="")
+                    + "&mdasc=telegram")
+        return "https://lmdee.link/deep/muquirana-tech?url=" + urllib.parse.quote(p["url"], safe="") + "&mdasc=telegram"
+    return p["url"]
+
+
+def analisar(p, hoje):
+    """Mesmas contas do site (stats() e blackCheck() do index.html). None = sem veredito."""
+    h = p.get("hist") or []
+    if not h or hoje - _dia(h[0][0]) < 30:
+        return None
+    cur = p["cur"]
+    menor = min(v for _, v in h)
+    t = _dia(h[-1][0])
+    base = [v for d, v in h if 31 <= t - _dia(d) <= 90]
+    if len(base) < 2:
+        return None
+    normal = statistics.median(base)
+    dias = hoje - _dia(h[0][0])
+    return {"up": cur / menor - 1, "vs": cur / normal - 1, "normal": normal, "menor": menor, "dias": dias}
+
+
+def candidatos(dados, minimo=0.08):
+    hoje = dt.date.today().toordinal()
+    agora = dt.datetime.now(dt.timezone.utc)
+    out = []
+    for p in dados["produtos"]:
+        if p.get("ends") and p["ends"] <= agora.timestamp():  # "ends" = fim da oferta relâmpago (segundos Unix)
+            continue
+        a = analisar(p, hoje)
+        if a and a["up"] <= 0.02 and a["vs"] <= -minimo:
+            out.append((p, a))
+    out.sort(key=lambda x: x[1]["vs"])  # maior desconto real primeiro
+    return out
+
+
+def escolher(dados, n, postados):
+    limite = dt.date.today().toordinal() - 7
+    recentes = {k for k, d in postados.items() if _dia(d) > limite}
+    escolhidos, cats = [], set()
+    for minimo in (0.08, 0.05):
+        for p, a in candidatos(dados, minimo):
+            if len(escolhidos) >= n:
+                return escolhidos
+            if p["id"] in recentes or p["cat"] in cats or any(p["id"] == e[0]["id"] for e in escolhidos):
+                continue
+            escolhidos.append((p, a))
+            cats.add(p["cat"])
+    return escolhidos
+
+
+def texto(p, a, loja):
+    e = html.escape
+    linhas = ["🟢 <b>Até o Muquirana compra</b>" + (" · Black Firmeza" if a["vs"] <= -0.08 else ""), "",
+              f"<b>{e(p['n'])}</b>", ""]
+    preco = f"💰 <b>{reais(p['cur'])}</b> à vista"
+    if p.get("parc"):
+        c = p["parc"]
+        preco += f"\nou {c['n']}x de {reais(c['v'])} {'com' if c.get('juros') else 'sem'} juros"
+    linhas.append(preco)
+    meses = max(1, round(a["dias"] / 30))
+    linhas.append(f"📉 {round(-a['vs'] * 100)}% abaixo do preço normal ({reais(a['normal'])})")
+    linhas.append("🏆 Menor preço " + (f"dos últimos {meses} meses" if meses > 1 else "do último mês")
+                  if p["cur"] <= a["menor"] + 0.005 else f"🏆 A até 2% do menor preço já visto ({reais(a['menor'])})")
+    if p.get("ends"):
+        fim = dt.datetime.fromtimestamp(p["ends"], dt.timezone(dt.timedelta(hours=-3)))
+        linhas.append(f"⏱ Oferta até {fim:%d/%m às %Hh%M}")
+    linhas.append(f"🏪 {e(loja['nome'])} · {e(CAT.get(p['cat'], ''))}")
+    if p["st"] == "lenovo":
+        linhas.append(f"🔎 Na Lenovo, busque o código <code>{e(p['id'].split(':', 1)[1])}</code>")
+    linhas += ["", "<i>Preço conferido pelo Muquirana; pode mudar a qualquer momento.</i>"]
+    return "\n".join(linhas)[:1024]
+
+
+def botoes(p, loja):
+    return {"inline_keyboard": [[{"text": f"🛒 Ver na {loja['nome']}", "url": link_loja(p, loja)}],
+                                [{"text": "📊 Ver o histórico de preço", "url": SITE + "?p=" + urllib.parse.quote(p["id"], safe=":")}]]}
+
+
+def _api(metodo, **dados):
+    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    r = requests.post(API.format(token=token, metodo=metodo), json=dados, timeout=40)
+    j = r.json()
+    if not j.get("ok"):
+        raise RuntimeError(f"Telegram {metodo}: {j.get('description')}")
+    return j["result"]
+
+
+def ler_estado():
+    try:
+        return json.loads(ESTADO.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["previa", "postar", "chats"])
+    ap.add_argument("--n", type=int, default=2)
+    a = ap.parse_args()
+    if a.cmd == "chats":
+        eu = _api("getMe")
+        print(f"Robô: @{eu['username']} ({eu['first_name']})")
+        vistos = {}
+        for u in _api("getUpdates", allowed_updates=["my_chat_member", "channel_post"]):
+            ch = (u.get("my_chat_member") or u.get("channel_post") or {}).get("chat") or {}
+            if ch:
+                vistos[ch["id"]] = f"{ch.get('type')} · {ch.get('title')} · @{ch.get('username')} · id {ch['id']}"
+        print("\n".join(vistos.values()) or "Nenhum canal visto ainda (coloque o robô como administrador do canal).")
+        return
+    dados, info = carregar_dados(), lojas()
+    postados = ler_estado()
+    escolha = escolher(dados, a.n, postados)
+    if not escolha:
+        print("Nenhuma oferta boa de verdade agora: nada a postar.")
+        return
+    canal = os.environ.get("TELEGRAM_CANAL", "")
+    for p, an in escolha:
+        loja = info.get(p["st"], {"nome": p["st"], "afil": False})
+        msg, kb = texto(p, an, loja), botoes(p, loja)
+        if a.cmd == "previa":
+            print("=" * 60)
+            print(msg)
+            print("[botões]", " | ".join(b[0]["text"] + " → " + b[0]["url"] for b in kb["inline_keyboard"]))
+            continue
+        try:
+            if not p.get("img"):
+                raise RuntimeError("sem foto")
+            _api("sendPhoto", chat_id=canal, photo=p["img"], caption=msg, parse_mode="HTML", reply_markup=kb)
+        except RuntimeError as e:
+            print(f"  foto falhou ({e}); mando só o texto")
+            _api("sendMessage", chat_id=canal, text=msg, parse_mode="HTML", reply_markup=kb,
+                 link_preview_options={"is_disabled": True})
+        postados[p["id"]] = dt.date.today().isoformat()
+        print(f"postado: {p['n'][:70]}")
+    if a.cmd == "postar":
+        ESTADO.parent.mkdir(exist_ok=True)
+        ESTADO.write_text(json.dumps(postados, ensure_ascii=False, indent=0), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

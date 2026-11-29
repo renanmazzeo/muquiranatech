@@ -1,0 +1,45 @@
+# Canal do Telegram "MuquiranaTech Ofertas": posta as melhores ofertas de verdade nos horários de pico
+# (8h, 12h30, 18h30 e 22h15 de Brasília), 2 por vez. Não faz commit (não gasta build do Cloudflare): o que já foi
+# postado fica no cache do GitHub (.telegram/postados.json) para não repetir produto em 7 dias.
+# Secret TELEGRAM_BOT_TOKEN (token do @BotFather) e variável TELEGRAM_CANAL (ex.: @muquiranatechofertas).
+name: Telegram (ofertas)
+on:
+  schedule:
+    - cron: "0 11 * * *"    # 08h00 Brasília
+    - cron: "30 15 * * *"   # 12h30
+    - cron: "30 21 * * *"   # 18h30
+    - cron: "15 1 * * *"    # 22h15
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "previa (só mostra), postar ou chats (mostra o robô e os canais dele)"
+        default: "previa"
+      n:
+        description: "Quantas ofertas"
+        default: "2"
+concurrency: telegram
+permissions:
+  contents: read
+jobs:
+  ofertas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install requests
+      - uses: actions/cache@v4
+        with:
+          path: .telegram
+          key: telegram-postados-${{ github.run_id }}
+          restore-keys: telegram-postados-
+      - name: Ofertas
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CANAL: ${{ vars.TELEGRAM_CANAL }}
+        run: |
+          modo="${{ inputs.modo || 'postar' }}"
+          if [ "$modo" = "postar" ] && [ -z "$TELEGRAM_CANAL" ]; then echo "Falta a variável TELEGRAM_CANAL: só prévia"; modo=previa; fi
+          python collector/telegram_ofertas.py "$modo" --n "${{ inputs.n || '2' }}"

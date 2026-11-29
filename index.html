@@ -995,6 +995,8 @@ function openModal(p){
 
 renderBlack();
 render();
+// link direto para um produto (ex.: posts do Telegram): ?p=kabum:12345 abre a janela dele
+{const u=new URLSearchParams(location.search).get('p');if(u&&REAL){const p=P.find(x=>x.st+':'+x.cod===u);if(p)openModal(p)}}
 </script>
 </body>
 </html>
