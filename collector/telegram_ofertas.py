@@ -169,12 +169,22 @@ def main():
     if a.cmd == "chats":
         eu = _api("getMe")
         print(f"Robô: @{eu['username']} ({eu['first_name']})")
-        vistos = {}
-        for u in _api("getUpdates", allowed_updates=["my_chat_member", "channel_post"]):
-            ch = (u.get("my_chat_member") or u.get("channel_post") or {}).get("chat") or {}
-            if ch:
+        vistos, privados = {}, {}
+        for u in _api("getUpdates", allowed_updates=["my_chat_member", "channel_post", "message"]):
+            ch = (u.get("my_chat_member") or u.get("channel_post") or u.get("message") or {}).get("chat") or {}
+            if ch.get("type") == "private":
+                privados[ch["id"]] = ch
+            elif ch:
                 vistos[ch["id"]] = f"{ch.get('type')} · {ch.get('title')} · @{ch.get('username')} · id {ch['id']}"
         print("\n".join(vistos.values()) or "Nenhum canal visto ainda (coloque o robô como administrador do canal).")
+        # o ID de quem mandou /start vai só para a própria pessoa, no Telegram (o log do GitHub é público)
+        comando = r'&amp; "C:\Program Files\GitHub CLI\gh.exe" secret set TELEGRAM_DONO -R renanmazzeo/muquiranatech'
+        for cid in privados:
+            _api("sendMessage", chat_id=cid, parse_mode="HTML", text=(
+                f"Oi! Seu ID no Telegram é <code>{cid}</code>.\n"
+                "Para receber os stories do Instagram aqui, guarde-o no GitHub (PowerShell):\n"
+                f"<code>{comando}</code>\ne cole o número quando pedir."))
+        print(f"Mensagem com o ID enviada a {len(privados)} conversa(s) privada(s) (o número não aparece aqui).")
         return
     dados, info = carregar_dados(), lojas()
     postados = ler_estado()

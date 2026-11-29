@@ -1,0 +1,33 @@
+# Stories do Instagram: todo dia às 17h (Brasília) gera os stories com as 3 melhores ofertas do dia (as mesmas
+# regras do canal do Telegram) e o @MuquiranaTechBot manda as imagens e os links para o dono no Telegram.
+# O dono posta à mão (a API da Meta não põe figurinha de link em story). Não faz commit (não gasta build).
+# Secrets: TELEGRAM_BOT_TOKEN e TELEGRAM_DONO (ID do dono: rode "Telegram (ofertas)" com modo chats).
+name: Stories do Instagram
+on:
+  schedule:
+    - cron: "0 20 * * *"   # 17h00 Brasília
+  workflow_dispatch:
+    inputs:
+      n:
+        description: "Quantas ofertas"
+        default: "3"
+permissions:
+  contents: read
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install requests playwright && python -m playwright install --with-deps chromium
+      - run: sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null || true
+      - name: Gerar e mandar ao dono
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
+        run: |
+          if [ -z "$TELEGRAM_DONO" ]; then echo "Falta o secret TELEGRAM_DONO"; exit 1; fi
+          python marca/stories.py "$RUNNER_TEMP/stories" "${{ inputs.n || '3' }}" --enviar

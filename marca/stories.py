@@ -17,9 +17,11 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "collector"))
 import telegram_ofertas as tg  # noqa: E402
 
-SAIDA = pathlib.Path(sys.argv[1])
+ARGS = [x for x in sys.argv[1:] if not x.startswith("--")]
+SAIDA = pathlib.Path(ARGS[0])
 SAIDA.mkdir(parents=True, exist_ok=True)
-N = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+N = int(ARGS[1]) if len(ARGS) > 1 else 3
+ENVIAR = "--enviar" in sys.argv  # manda as imagens e os links ao dono pelo @MuquiranaTechBot (TELEGRAM_DONO)
 
 TAG = ('<svg viewBox="-0.5 -3.5 25 25" fill="none" stroke-linecap="round" stroke-linejoin="round">'
        '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" stroke="#00e5ff" stroke-width="2"/>'
@@ -90,6 +92,28 @@ def final():
 <div class="a dica" style="top:1500px">Toque no link para entrar 👇</div>"""
 
 
+def enviar(imagens, escolha):
+    """Manda os stories do dia para o dono no Telegram: as imagens em ordem e, depois, os links de cada uma."""
+    import json
+    import os
+
+    import requests
+    token, dono = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_DONO"]
+    api = f"https://api.telegram.org/bot{token}/"
+    media = [{"type": "photo", "media": f"attach://f{i}"} for i in range(len(imagens))]
+    media[0]["caption"] = "📲 Stories de hoje, na ordem. Salve as imagens e poste; os links vêm na próxima mensagem."
+    arqs = {f"f{i}": (img.name, img.read_bytes(), "image/png") for i, img in enumerate(imagens)}
+    r = requests.post(api + "sendMediaGroup", data={"chat_id": dono, "media": json.dumps(media)}, files=arqs, timeout=120)
+    r.raise_for_status()
+    linhas = ["🔗 <b>Links para a figurinha de LINK</b> (toque para copiar):", "", "1 · capa: <code>https://muquiranatech.com.br</code>"]
+    for i, (p, _) in enumerate(escolha, 2):
+        linhas.append(f"{i} · {html.escape(p['n'][:45])}…\n<code>{tg.SITE}?p={p['id']}</code>")
+    linhas.append(f"{len(escolha) + 2} · Telegram: <code>https://t.me/muquiranatech</code>")
+    requests.post(api + "sendMessage", json={"chat_id": dono, "text": "\n".join(linhas), "parse_mode": "HTML",
+                                              "link_preview_options": {"is_disabled": True}}, timeout=60).raise_for_status()
+    print(f"enviado ao dono: {len(imagens)} imagens + links")
+
+
 def main():
     dados, info = tg.carregar_dados(), tg.lojas()
     escolha = tg.escolher(dados, N, {})
@@ -113,6 +137,8 @@ def main():
     for i, (p, a) in enumerate(escolha, 1):
         links.append(f"story-{i + 1}-oferta: {p['n'][:70]}\n   link: {tg.SITE}?p={p['id']}")
     links.append(f"story-{len(escolha) + 2}-telegram: link https://t.me/muquiranatech")
+    if ENVIAR:
+        enviar([SAIDA / f"story-{nome}.png" for nome, _ in docs], escolha)
     (SAIDA / "LINKS-DOS-STORIES.txt").write_text(
         "Na figurinha de LINK de cada story, cole:\n\n" + "\n".join(links) + "\n\nCapa: sem link (ou o site: https://muquiranatech.com.br)\n",
         encoding="utf-8")
