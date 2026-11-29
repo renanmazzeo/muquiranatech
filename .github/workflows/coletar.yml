@@ -2,7 +2,8 @@ name: Coletar preços
 
 on:
   schedule:
-    - cron: "17 */6 * * *"   # a cada 6 horas (27/11: menos builds do Cloudflare enquanto o site é estruturado; voltar a */3 depois)
+    # a coleta normal (a cada 6 h) é disparada pelo "Relógio da coleta" (relogio.yml). Em 28/11 o schedule do GitHub
+    # voltou a disparar junto com o relógio e houve coleta dobrada (build a mais no Cloudflare): ficou só o relógio.
     - cron: "47 12 * * 0"    # domingo 09h: também busca histórico novo na Wayback
   workflow_dispatch:
     inputs:
