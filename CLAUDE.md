@@ -156,7 +156,7 @@ Preço normal = mediana dos preços de 31 a 90 dias atrás (`BF` em `index.html`
 | Kalunga | ✅ GitHub (HTML da busca + preço à vista da ficha do produto) |
 | Samsung | ✅ `collector/samsung.py`: API pública VTEX (`shop.samsung.com/br/api/catalog_system`), categorias de tecnologia inteiras, preço do Pix, só seller "1" (a Samsung), sem kits "A + B" |
 | Carrefour | ⏳ só o PC do dono passa (GitHub 403); coletor ainda não feito |
-| PlayStation Store | ✅ GitHub, com navegador (Playwright, job `coletar-navegador`); 20 jogos, 5 preços conferidos |
+| PlayStation Store | ⏸️ DESLIGADA em 29/11 (`"onde": "desligada"`): só ~20 jogos por busca manual; a página de categoria mostra o preço da edição em destaque. Volta com um método melhor |
 | Motorola | ✅ `collector/motorola.py`: API pública VTEX (`www.motorola.com.br/api/catalog_system`), categoria Smartphones, preço do Pix, só seller "1" |
 | Lenovo | ✅ `collector/lenovo.py`: API das páginas de categoria (`openapi.lenovo.com`, filtro `pageFilterId`) para a lista e `/detail/price/batch/get` (a da ficha) para o preço do Pix; notebooks, desktops e monitores. `/search` é proibido no robots.txt |
 | PCYes | ✅ `collector/pcyes.py`: 1ª página (12 itens) de cada categoria do sitemap, `__NEXT_DATA__` (Magento), `final_price` = preço da ficha (Pix = cartão em 10x sem juros); `/graphql` e `/search` proibidos. ~200 produtos. Link de comissão Lomadee (abre o produto) |

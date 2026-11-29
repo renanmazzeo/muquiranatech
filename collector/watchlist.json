@@ -175,7 +175,8 @@
     },
     "playstation": {
       "nome": "PlayStation Store",
-      "onde": "github-nav",
+      "onde": "desligada",
+      "desligada": "29/11/2026: só ~20 jogos por busca manual e a página de categoria mostra o preço da edição em destaque; volta quando houver um método melhor",
       "pausa": 4,
       "vendedores_confiaveis": ["PlayStation Store"],
       "not": ["trilha sonora", "soundtrack", "dlc", "demo", "upgrade", "pacote de", "moedas", "creditos", "avatar", "tema"],
