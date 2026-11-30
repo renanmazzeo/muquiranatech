@@ -157,10 +157,9 @@
     },
     "aliexpress": {
       "nome": "AliExpress",
-      "onde": "teste",
       "pausa": 1.2,
       "vendedores_confiaveis": ["lojas oficiais (Official/Flagship Store) e Magalu, só produtos já no Brasil"],
-      "not": ["recondicionado", "usado", "seminovo", "replica", "réplica", "compativel com", "capa ", "pelicula"],
+      "not": ["recondicionado", "usado", "seminovo", "replica", "compativel com", "capa ", "capinha", "pelicula", "suporte para", "ventilador", "case "],
       "buscas": [],
       "catalogo": [{"path": "enviado-do-brasil", "cat": "perif"}]
     },

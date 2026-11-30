@@ -19,9 +19,20 @@ import categorias
 URL = "https://api-sg.aliexpress.com/sync"
 LOJAS_GRANDES = {"Magalu Store"}  # lojas oficiais de varejistas brasileiros dentro do AliExpress
 OFICIAL = re.compile(r"official|flagship|oficial", re.I)
-# categorias de 1º nível do AliExpress com tecnologia (as outras: casa, roupas, ferramentas, automotivo...)
-CATS_TECH = ("Eletrônicos", "Computador e escritório", "Celulares e telecomunicações", "Acessórios para telefones",
-             "Eletrodomésticos e Portáteis", "Segurança e proteção")
+# categoria de 2º nível do AliExpress (second_level_category_id) -> categoria do site. "?" = decide pelo nome do
+# produto (categorias.classificar); o que não está aqui (capas, películas, câmeras, impressão 3D, cozinha...) fica de fora.
+CATS = {
+    701: "notebook", 702: "notebook", 70803003: "notebook", 200048142: "notebook",  # desktops, notebooks, mini PC
+    200154144: "ssd", 200001074: "ssd",                                            # armazenamento
+    200001081: "perif", 200001083: "?", 200001076: "?",                            # periféricos, peças de PC
+    200001086: "tablet", 200001077: "rede",
+    100000310: "console", 100000306: "audio", 100000308: "?", 200003803: "?", 629: "?",  # games, áudio, TV/vídeo
+    5090301: "celular", 100001205: "?",                                            # celulares, acessórios de celular
+    3011: "casa",                                                                  # câmeras de segurança
+    100000038: "?",                                                                # limpeza (só robô aspirador)
+}
+PADRAO = {200001083: None, 200001076: "gab", 100000308: "tv", 200003803: None, 629: None, 100001205: None,
+          100000038: None}
 
 
 class Blocked(Exception):
@@ -71,15 +82,18 @@ def _item(p):
     loja = str(p.get("shop_name") or "")
     if not (OFICIAL.search(loja) or loja in LOJAS_GRANDES):
         return None
-    if not any(str(p.get("first_level_category_name") or "").startswith(c) for c in CATS_TECH):
+    sub = int(p.get("second_level_category_id") or 0)
+    if sub not in CATS:
         return None
     if str(p.get("target_sale_price_currency") or "BRL") != "BRL":
         return None
     preco = _num(p.get("target_sale_price"))
     nome = " ".join(str(p.get("product_title") or "").split())
-    # o nome costuma começar pela marca ("UGREEN Hub USB-C..."): tenta também sem as 1-2 primeiras palavras
-    palavras = nome.split()
-    cat = next((c for c in (categorias.classificar(" ".join(palavras[k:]), None) for k in (0, 1, 2)) if c), None)
+    cat = CATS[sub]
+    if cat == "?":  # o nome costuma começar pela marca ("UGREEN Hub USB-C..."): tenta também sem a 1ª palavra
+        palavras = nome.split()
+        cat = next((c for c in (categorias.classificar(" ".join(palavras[k:]), None) for k in (0, 1)) if c),
+                   PADRAO.get(sub))
     if preco <= 0 or not nome or not cat:
         return None
     return {
