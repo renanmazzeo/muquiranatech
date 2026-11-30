@@ -46,6 +46,8 @@ jobs:
               if not resp:
                   print(f"== {termo}: HTTP {st} {json.dumps(j)[:300]}")
                   continue
+              if termo == "fone bluetooth":
+                  print("   resposta bruta:", json.dumps(j, ensure_ascii=False)[:1500])
               res = resp.get("resp_result") or {}
               print(f"== {termo}: código {res.get('resp_code')} {res.get('resp_msg')}")
               ps = (((res.get("result") or {}).get("products") or {}).get("product")) or []
