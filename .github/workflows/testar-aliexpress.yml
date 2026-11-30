@@ -39,21 +39,17 @@ jobs:
               except ValueError:
                   return r.status_code, {"texto": r.text[:300]}
 
-          # ENTREGA RÁPIDA (delivery_days) = estoque no Brasil? compara totais com e sem o filtro
-          for marca in ["Baseus", "Ugreen", "Xiaomi", "Redragon", "monitor", "ssd", "fone bluetooth"]:
-              for dias in (None, 7, 5, 3):
-                  extra = {"delivery_days": dias} if dias else {}
-                  st, j = chamar("aliexpress.affiliate.product.query", keywords=marca, target_currency="BRL",
-                                 target_language="PT", ship_to_country="BR", page_size=50, **extra,
-                                 **({"tracking_id": TID} if TID else {}))
-                  resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
-                  rr = (resp.get("resp_result") or {})
-                  ps = (((rr.get("result") or {}).get("products") or {}).get("product")) or []
-                  of = [p for p in ps if "official" in str(p.get("shop_name")).lower()]
-                  print(f"== '{marca}' entrega<={dias}: total={(rr.get('result') or {}).get('total_record_count')} pág={len(ps)} oficiais={len(of)} {rr.get('resp_msg') if not ps else ''}")
-                  if dias == 3:
-                      for p in (of or ps)[:3]:
-                          print(f"   R$ {p.get('target_sale_price')} loja={p.get('shop_name')} com={p.get('commission_rate')} | {str(p.get('product_title'))[:50]} | {str(p.get('product_detail_url')).split('?')[0]}")
+          # 1) listas de promoções oficiais (procurar algo como "Brasil", "nacional", "local")
+          st, j = chamar("aliexpress.affiliate.featuredpromo.get")
+          resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
+          promos = ((((resp.get("resp_result") or {}).get("result") or {}).get("promos") or {}).get("promo")) or []
+          print(f"== promoções: {len(promos)} {json.dumps(j, ensure_ascii=False)[:300] if not promos else ''}")
+          for pr in promos:
+              print(f"   promo: {pr.get('promo_name')} | produtos={pr.get('product_num')} | {str(pr.get('promo_desc'))[:80]}")
+          # 2) ficha detalhada de um produto: tem informação de onde sai o envio?
+          st, j = chamar("aliexpress.affiliate.productdetail.get", product_ids="32916531792", target_currency="BRL",
+                         target_language="PT", country="BR", **({"tracking_id": TID} if TID else {}))
+          print("== ficha detalhada:", json.dumps(j, ensure_ascii=False)[:1800])
           # quantos produtos vêm de LOJAS OFICIAIS das marcas (nome da loja com a marca e "official")
           import collections, re
           MARCAS = ["Xiaomi", "Redmi", "POCO", "Baseus", "Ugreen", "Anker", "Soundcore", "Edifier", "QCY", "Haylou",
@@ -61,7 +57,7 @@ jobs:
                     "Machenike", "Fifine", "Hollyland", "Insta360", "DJI", "Tp-link", "Mercusys", "Hoco", "Essager", "Lenovo ThinkPlus"]
           oficiais = collections.Counter()
           exemplos = {}
-          for marca in MARCAS:
+          for marca in MARCAS[:0]:
               for pagina in (1, 2):
                   st, j = chamar("aliexpress.affiliate.product.query", keywords=marca, target_currency="BRL",
                                  target_language="PT", ship_to_country="BR", page_size=50, page_no=pagina,
