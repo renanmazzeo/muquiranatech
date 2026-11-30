@@ -20,7 +20,7 @@ jobs:
         run: |
           pip install -q requests
           python - <<'EOF'
-          import hashlib, hmac, json, os, time, requests
+          import collections, hashlib, hmac, json, os, re, time, requests
           AK, AS, TID = [(os.environ.get(k) or "").strip() for k in ("AK", "AS", "TID")]
           print(f"tamanhos (sem mostrar as chaves): app_key={len(AK)} secret={len(AS)} tracking={len(TID)}; app_key só números={AK.isdigit()}")
           if not (AK and AS):
