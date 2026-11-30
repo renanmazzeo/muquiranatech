@@ -39,17 +39,32 @@ jobs:
               except ValueError:
                   return r.status_code, {"texto": r.text[:300]}
 
-          # 1) listas de promoções oficiais (procurar algo como "Brasil", "nacional", "local")
-          st, j = chamar("aliexpress.affiliate.featuredpromo.get")
-          resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
-          promos = ((((resp.get("resp_result") or {}).get("result") or {}).get("promos") or {}).get("promo")) or []
-          print(f"== promoções: {len(promos)} {json.dumps(j, ensure_ascii=False)[:300] if not promos else ''}")
-          for pr in promos:
-              print(f"   promo: {pr.get('promo_name')} | produtos={pr.get('product_num')} | {str(pr.get('promo_desc'))[:80]}")
-          # 2) ficha detalhada de um produto: tem informação de onde sai o envio?
-          st, j = chamar("aliexpress.affiliate.productdetail.get", product_ids="32916531792", target_currency="BRL",
-                         target_language="PT", country="BR", **({"tracking_id": TID} if TID else {}))
-          print("== ficha detalhada:", json.dumps(j, ensure_ascii=False)[:1800])
+          # lista oficial "enviado do Brasil": lojas, categorias e lojas oficiais
+          PROMO = "AEB_BR_ShipFromBR_20241114"
+          lojas, cats, ofi, amostra = collections.Counter(), collections.Counter(), collections.Counter(), []
+          total = None
+          for pagina in range(1, 41):
+              st, j = chamar("aliexpress.affiliate.featuredpromo.products.get", promotion_name=PROMO, page_no=pagina,
+                             page_size=50, target_currency="BRL", target_language="PT", country="BR",
+                             **({"tracking_id": TID} if TID else {}))
+              resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
+              res = ((resp.get("resp_result") or {}).get("result") or {})
+              ps = (res.get("products") or {}).get("product") or []
+              if total is None:
+                  total = res.get("total_record_count"); print("== lista ShipFromBR:", total, "produtos;", json.dumps(j, ensure_ascii=False)[:200] if not ps else "")
+              if not ps:
+                  break
+              for p in ps:
+                  loja = str(p.get("shop_name")); lojas[loja] += 1; cats[str(p.get("first_level_category_name"))] += 1
+                  if re.search(r"official|flagship|oficial", loja, re.I):
+                      ofi[loja] += 1
+                      if len(amostra) < 8: amostra.append(p)
+          print("== categorias:", cats.most_common(15))
+          print("== lojas oficiais nas", sum(lojas.values()), "lidas:", sum(ofi.values()))
+          for l, n in ofi.most_common(40): print(f"   {l}: {n}")
+          print("== maiores lojas:", lojas.most_common(25))
+          for p in amostra:
+              print(f"   R$ {p.get('target_sale_price')} {p.get('shop_name')} com={p.get('commission_rate')} | {str(p.get('product_title'))[:50]} | {str(p.get('product_detail_url')).split('?')[0]}")
           # quantos produtos vêm de LOJAS OFICIAIS das marcas (nome da loja com a marca e "official")
           import collections, re
           MARCAS = ["Xiaomi", "Redmi", "POCO", "Baseus", "Ugreen", "Anker", "Soundcore", "Edifier", "QCY", "Haylou",
