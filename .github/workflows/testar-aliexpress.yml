@@ -39,7 +39,33 @@ jobs:
               except ValueError:
                   return r.status_code, {"texto": r.text[:300]}
 
-          for termo in ["fone bluetooth", "carregador usb-c", "xiaomi", "baseus", "ugreen"]:
+          # quantos produtos vêm de LOJAS OFICIAIS das marcas (nome da loja com a marca e "official")
+          import collections, re
+          MARCAS = ["Xiaomi", "Redmi", "POCO", "Baseus", "Ugreen", "Anker", "Soundcore", "Edifier", "QCY", "Haylou",
+                    "Amazfit", "Lenovo", "Orico", "Kingston", "SanDisk", "Logitech", "Redragon", "Aula", "Attack Shark",
+                    "Machenike", "Fifine", "Hollyland", "Insta360", "DJI", "Tp-link", "Mercusys", "Hoco", "Essager", "Lenovo ThinkPlus"]
+          oficiais = collections.Counter()
+          exemplos = {}
+          for marca in MARCAS:
+              for pagina in (1, 2):
+                  st, j = chamar("aliexpress.affiliate.product.query", keywords=marca, target_currency="BRL",
+                                 target_language="PT", ship_to_country="BR", page_size=50, page_no=pagina,
+                                 **({"tracking_id": TID} if TID else {}))
+                  resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
+                  ps = ((((resp.get("resp_result") or {}).get("result") or {}).get("products") or {}).get("product")) or []
+                  for p in ps:
+                      loja = str(p.get("shop_name") or "")
+                      if "official" in loja.lower() and re.sub(r"[^a-z]", "", marca.lower()) in re.sub(r"[^a-z]", "", loja.lower()):
+                          oficiais[loja] += 1
+                          exemplos.setdefault(loja, (p.get("target_sale_price"), p.get("commission_rate"), str(p.get("product_title"))[:60], p.get("product_detail_url")))
+          print("== LOJAS OFICIAIS encontradas (loja: produtos | exemplo: preço, comissão, nome)")
+          for loja, n in oficiais.most_common():
+              print(f"   {loja}: {n} | R$ {exemplos[loja][0]}, comissão {exemplos[loja][1]}, {exemplos[loja][2]}")
+          print("   total:", sum(oficiais.values()))
+          for loja in list(exemplos)[:4]:
+              print("   link:", exemplos[loja][3])
+
+          for termo in ["fone bluetooth"]:
               st, j = chamar("aliexpress.affiliate.product.query", keywords=termo, target_currency="BRL",
                              target_language="PT", ship_to_country="BR", page_size=10,
                              **({"tracking_id": TID} if TID else {}))
