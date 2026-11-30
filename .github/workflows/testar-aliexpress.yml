@@ -21,7 +21,8 @@ jobs:
           pip install -q requests
           python - <<'EOF'
           import hashlib, hmac, json, os, time, requests
-          AK, AS, TID = os.environ.get("AK"), os.environ.get("AS"), os.environ.get("TID")
+          AK, AS, TID = [(os.environ.get(k) or "").strip() for k in ("AK", "AS", "TID")]
+          print(f"tamanhos (sem mostrar as chaves): app_key={len(AK)} secret={len(AS)} tracking={len(TID)}; app_key só números={AK.isdigit()}")
           if not (AK and AS):
               raise SystemExit("Faltam os secrets ALIEXPRESS_APP_KEY e ALIEXPRESS_APP_SECRET")
           URL = "https://api-sg.aliexpress.com/sync"
