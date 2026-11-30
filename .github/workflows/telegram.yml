@@ -4,14 +4,19 @@
 # Secret TELEGRAM_BOT_TOKEN (token do @BotFather) e variável TELEGRAM_CANAL (ex.: @muquiranatechofertas).
 name: Telegram (ofertas)
 on:
-  schedule:   # 7 horários x 4 ofertas = até 28 por dia (só posta o que for oferta boa de verdade)
+  schedule:   # 12 horários x 5 ofertas = até 60 por dia (só posta o que for oferta boa de verdade)
     - cron: "0 11 * * *"    # 08h00 Brasília
-    - cron: "30 13 * * *"   # 10h30
+    - cron: "30 12 * * *"   # 09h30
+    - cron: "0 14 * * *"    # 11h00
     - cron: "30 15 * * *"   # 12h30
-    - cron: "0 18 * * *"    # 15h00
+    - cron: "0 17 * * *"    # 14h00
+    - cron: "30 18 * * *"   # 15h30
+    - cron: "0 20 * * *"    # 17h00
     - cron: "30 21 * * *"   # 18h30
+    - cron: "0 23 * * *"    # 20h00
     - cron: "0 0 * * *"     # 21h00
-    - cron: "30 1 * * *"    # 22h30
+    - cron: "0 1 * * *"     # 22h00
+    - cron: "0 2 * * *"     # 23h00
   workflow_dispatch:
     inputs:
       modo:
@@ -19,7 +24,7 @@ on:
         default: "previa"
       n:
         description: "Quantas ofertas"
-        default: "4"
+        default: "5"
 concurrency: telegram
 permissions:
   contents: read
@@ -45,4 +50,4 @@ jobs:
         run: |
           modo="${{ inputs.modo || 'postar' }}"
           if [ "$modo" = "postar" ] && [ -z "$TELEGRAM_CANAL" ]; then echo "Falta a variável TELEGRAM_CANAL: só prévia"; modo=previa; fi
-          python collector/telegram_ofertas.py "$modo" --n "${{ inputs.n || '4' }}"
+          python collector/telegram_ofertas.py "$modo" --n "${{ inputs.n || '5' }}"

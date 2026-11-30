@@ -46,8 +46,8 @@ jobs:
           }
           inicio=$(date +%s)
           while [ $(( $(date +%s) - inicio )) -lt $(( 340 * 60 )) ]; do
-            reserva telegram.yml 11:00 13:30 15:30 18:00 21:30 00:00 01:30
-            reserva stories.yml 20:00
+            reserva telegram.yml 11:00 12:30 14:00 15:30 17:00 18:30 20:00 21:30 23:00 00:00 01:00 02:00
+            reserva stories.yml 14:00 20:00
             ultima=$(gh run list --workflow coletar.yml --limit 1 --json createdAt -q '.[0].createdAt' || true)
             idade=999999
             [ -n "$ultima" ] && idade=$(( $(date +%s) - $(date -d "$ultima" +%s) ))

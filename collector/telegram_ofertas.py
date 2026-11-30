@@ -126,26 +126,58 @@ def quedas(dados):
     return out
 
 
+LOJAS_JOGOS = ("steam", "gog", "nintendo", "xbox")
+
+
+def jogos(dados, minimo=0.30):
+    """Promoção oficial de loja de jogos: 30%+ abaixo do preço oficial do jogo (nessas lojas o "de" é o preço de
+    tabela da própria loja, não um preço inflado). Maior desconto primeiro."""
+    hoje = dt.date.today().toordinal()
+    agora = dt.datetime.now(dt.timezone.utc).timestamp()
+    out = []
+    for p in dados["produtos"]:
+        full = p.get("full") or 0
+        if p["st"] not in LOJAS_JOGOS or not full or p["cur"] > (1 - minimo) * full:
+            continue
+        if p.get("ends") and p["ends"] <= agora:
+            continue
+        h = p.get("hist") or []
+        out.append((p, {"up": 0.0, "vs": p["cur"] / full - 1, "normal": full, "menor": min((v for _, v in h), default=p["cur"]),
+                        "dias": hoje - _dia(h[0][0]) if h else 0, "tipo": "jogo"}))
+    out.sort(key=lambda x: x[1]["vs"])
+    return out
+
+
 def escolher(dados, n, postados):
-    """Primeiro as ofertas com veredito (FAIXAS), depois as que baixaram com histórico ainda curto (quedas)."""
+    """Mistura num mesmo horário: primeiro as ofertas com veredito (FAIXAS), depois as que baixaram com histórico
+    curto (quedas) e as promoções oficiais de jogos (até metade do horário). Não repete categoria no horário
+    (jogos: não repete a loja)."""
     limite = dt.date.today().toordinal() - REPETIR_DIAS
     recentes = {k for k, d in postados.items() if _dia(d) > limite}
-    escolhidos, cats = [], set()
-    grupos = [candidatos(dados, teto, minimo) for teto, minimo in FAIXAS] + [quedas(dados)]
-    for grupo in grupos:
-        for p, a in grupo:
-            if len(escolhidos) >= n:
-                return escolhidos
-            if p["id"] in recentes or p["cat"] in cats or any(p["id"] == e[0]["id"] for e in escolhidos):
+    escolhidos, chaves = [], set()
+    chave = lambda p: f"game:{p['st']}" if p["cat"] == "game" else p["cat"]  # noqa: E731
+    outros = [x for teto, minimo in FAIXAS for x in candidatos(dados, teto, minimo)] + quedas(dados)
+    reserva_jogos = max(1, (n * 2) // 5)  # ~40% do horário para promoções de jogos (se houver)
+
+    def pegar(lista, ate):
+        for p, a in lista:
+            if len(escolhidos) >= ate:
+                return
+            if p["id"] in recentes or chave(p) in chaves or any(p["id"] == e[0]["id"] for e in escolhidos):
                 continue
             escolhidos.append((p, a))
-            cats.add(p["cat"])
+            chaves.add(chave(p))
+    pegar(outros, n - reserva_jogos)
+    pegar(jogos(dados), n)
+    pegar(outros, n)  # faltaram jogos: completa com o resto
     return escolhidos
 
 
 def texto(p, a, loja):
     e = html.escape
-    if a.get("tipo") == "queda":
+    if a.get("tipo") == "jogo":
+        selo = "🎮 <b>Promoção de jogo</b>"
+    elif a.get("tipo") == "queda":
         selo = "📉 <b>Baixou de preço</b>"
     else:
         selo = ("🟢 <b>Até o Muquirana compra</b>" if a["up"] <= 0.02 else "🔵 <b>Muquirana aprova</b>") +             (" · Black Firmeza" if a["vs"] <= -0.08 else "")
@@ -157,14 +189,18 @@ def texto(p, a, loja):
         preco += f"\nou {c['n']}x de {reais(c['v'])} {'com' if c.get('juros') else 'sem'} juros"
     linhas.append(preco)
     meses = max(1, round(a["dias"] / 30))
-    if a.get("tipo") == "queda":
+    if a.get("tipo") == "jogo":
+        linhas.append(f"📉 {round(-a['vs'] * 100)}% abaixo do preço oficial ({reais(a['normal'])})")
+        if p["cur"] <= a["menor"] + 0.005 and a["dias"] >= 7:
+            linhas.append("🏆 Menor preço desde que o Muquirana começou a acompanhar")
+    elif a.get("tipo") == "queda":
         desde = dt.date.fromisoformat(a["desde"]).strftime("%d/%m")
         linhas.append(f"📉 {round(-a['vs'] * 100)}% abaixo do preço que vimos desde {desde} ({reais(a['normal'])})")
         linhas.append(f"🏆 Menor preço desde que o Muquirana começou a acompanhar ({desde})")
         linhas.append("ℹ️ Histórico ainda curto: o veredito do Muquirômetro sai com 30 dias")
     else:
         linhas.append(f"📉 {round(-a['vs'] * 100)}% abaixo do preço normal ({reais(a['normal'])})")
-    if a.get("tipo") == "queda":
+    if a.get("tipo") in ("queda", "jogo"):
         pass
     elif p["cur"] <= a["menor"] + 0.005:
         linhas.append("🏆 Menor preço " + (f"dos últimos {meses} meses" if meses > 1 else "do último mês"))

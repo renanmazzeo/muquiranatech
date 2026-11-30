@@ -21,6 +21,7 @@ ARGS = [x for x in sys.argv[1:] if not x.startswith("--")]
 SAIDA = pathlib.Path(ARGS[0])
 SAIDA.mkdir(parents=True, exist_ok=True)
 N = int(ARGS[1]) if len(ARGS) > 1 else 5
+LOTE = int(next((x.split("=")[1] for x in sys.argv if x.startswith("--lote=")), "1"))  # 1 = manhã, 2 = tarde (outras ofertas)
 ENVIAR = "--enviar" in sys.argv  # manda as imagens e os links ao dono pelo @MuquiranaTechBot (TELEGRAM_DONO)
 
 TAG = ('<svg viewBox="-0.5 -3.5 25 25" fill="none" stroke-linecap="round" stroke-linejoin="round">'
@@ -57,7 +58,9 @@ def capa(n, hoje):
 def oferta(i, total, p, a, loja):
     e = html.escape
     nome = e(p["n"] if len(p["n"]) <= 70 else p["n"][:68].rsplit(" ", 1)[0] + "…")
-    if a.get("tipo") == "queda":
+    if a.get("tipo") == "jogo":
+        selo = ("Promoção de jogo", "#2aabee")
+    elif a.get("tipo") == "queda":
         selo = ("Baixou de preço", "#ffb020")
     else:
         selo = ("Até o Muquirana compra", "#a6ff3b") if a["up"] <= 0.02 else ("Muquirana aprova", "#00e5ff")
@@ -66,7 +69,10 @@ def oferta(i, total, p, a, loja):
         c = p["parc"]
         parc = f"ou {c['n']}x de {tg.reais(c['v'])} {'com' if c.get('juros') else 'sem'} juros"
     meses = max(1, round(a["dias"] / 30))
-    if a.get("tipo") == "queda":  # histórico ainda curto: só "desde quando acompanhamos"
+    if a.get("tipo") == "jogo":  # promoção oficial da loja de jogos
+        recorde = "🎮 Promoção oficial da loja"
+        abaixo = f"📉 {round(-a['vs'] * 100)}% abaixo do preço oficial"
+    elif a.get("tipo") == "queda":  # histórico ainda curto: só "desde quando acompanhamos"
         desde = dt.date.fromisoformat(a["desde"]).strftime("%d/%m")
         recorde = f"🏆 Menor preço desde {desde}"
         abaixo = f"📉 {round(-a['vs'] * 100)}% abaixo do preço desde {desde}"
@@ -125,7 +131,7 @@ def enviar(imagens, escolha):
 
 def main():
     dados, info = tg.carregar_dados(), tg.lojas()
-    escolha = tg.escolher(dados, N, {})
+    escolha = tg.escolher(dados, N * LOTE, {})[(LOTE - 1) * N:]
     hoje = dt.date.today().strftime("%d/%m")
     docs = [("1-capa", capa(len(escolha), hoje))]
     for i, (p, a) in enumerate(escolha, 1):

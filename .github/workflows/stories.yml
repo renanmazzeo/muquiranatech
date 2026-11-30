@@ -5,12 +5,13 @@
 name: Stories do Instagram
 on:
   schedule:
-    - cron: "0 20 * * *"   # 17h00 Brasília
+    - cron: "0 14 * * *"   # 11h00 Brasília: 1º lote
+    - cron: "0 20 * * *"   # 17h00 Brasília: 2º lote (ofertas diferentes)
   workflow_dispatch:
     inputs:
       n:
         description: "Quantas ofertas"
-        default: "5"
+        default: "6"
 permissions:
   contents: read
 jobs:
@@ -30,4 +31,5 @@ jobs:
           TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
         run: |
           if [ -z "$TELEGRAM_DONO" ]; then echo "Falta o secret TELEGRAM_DONO"; exit 1; fi
-          python marca/stories.py "$RUNNER_TEMP/stories" "${{ inputs.n || '5' }}" --enviar
+          lote=1; [ "$(date -u +%H)" -ge 18 ] && lote=2
+          python marca/stories.py "$RUNNER_TEMP/stories" "${{ inputs.n || '6' }}" --enviar --lote=$lote
