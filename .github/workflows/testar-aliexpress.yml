@@ -39,32 +39,25 @@ jobs:
               except ValueError:
                   return r.status_code, {"texto": r.text[:300]}
 
-          # lista oficial "enviado do Brasil": lojas, categorias e lojas oficiais
-          PROMO = "AEB_BR_ShipFromBR_20241114"
-          lojas, cats, ofi, amostra = collections.Counter(), collections.Counter(), collections.Counter(), []
-          total = None
-          for pagina in range(1, 41):
-              st, j = chamar("aliexpress.affiliate.featuredpromo.products.get", promotion_name=PROMO, page_no=pagina,
-                             page_size=50, target_currency="BRL", target_language="PT", country="BR",
+          # categorias do AliExpress e quantos produtos da lista "enviado do Brasil" cada uma tem
+          st, j = chamar("aliexpress.affiliate.category.get")
+          resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
+          cats = ((((resp.get("resp_result") or {}).get("result") or {}).get("categories") or {}).get("category")) or []
+          print("== categorias:", len(cats))
+          pais = {c["category_id"]: c["category_name"] for c in cats if not c.get("parent_category_id")}
+          TECH = [cid for cid, n in pais.items() if re.search(r"Electron|Computer|Phone|Cellphone|Home Appliance|Security", n, re.I)]
+          print("== 1º nível de tecnologia:", [(cid, pais[cid]) for cid in TECH])
+          filhos = [c for c in cats if c.get("parent_category_id") in TECH]
+          print("== subcategorias de tecnologia:", len(filhos))
+          for c in filhos:
+              st, j = chamar("aliexpress.affiliate.featuredpromo.products.get", promotion_name="AEB_BR_ShipFromBR_20241114",
+                             category_id=c["category_id"], page_no=1, page_size=50, target_currency="BRL", country="BR",
                              **({"tracking_id": TID} if TID else {}))
               resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
               res = ((resp.get("resp_result") or {}).get("result") or {})
               ps = (res.get("products") or {}).get("product") or []
-              if total is None:
-                  total = res.get("total_record_count"); print("== lista ShipFromBR:", total, "produtos;", json.dumps(j, ensure_ascii=False)[:200] if not ps else "")
-              if not ps:
-                  break
-              for p in ps:
-                  loja = str(p.get("shop_name")); lojas[loja] += 1; cats[str(p.get("first_level_category_name"))] += 1
-                  if re.search(r"official|flagship|oficial", loja, re.I):
-                      ofi[loja] += 1
-                      if len(amostra) < 8: amostra.append(p)
-          print("== categorias:", cats.most_common(15))
-          print("== lojas oficiais nas", sum(lojas.values()), "lidas:", sum(ofi.values()))
-          for l, n in ofi.most_common(40): print(f"   {l}: {n}")
-          print("== maiores lojas:", lojas.most_common(25))
-          for p in amostra:
-              print(f"   R$ {p.get('target_sale_price')} {p.get('shop_name')} com={p.get('commission_rate')} | {str(p.get('product_title'))[:50]} | {str(p.get('product_detail_url')).split('?')[0]}")
+              of = sum(1 for p in ps if re.search(r"official|flagship", str(p.get("shop_name")), re.I))
+              print(f"   {c['category_id']} {pais.get(c['parent_category_id'])} > {c['category_name']}: total={res.get('total_record_count')} oficiais_na_1a_pág={of}/{len(ps)}")
           # quantos produtos vêm de LOJAS OFICIAIS das marcas (nome da loja com a marca e "official")
           import collections, re
           MARCAS = ["Xiaomi", "Redmi", "POCO", "Baseus", "Ugreen", "Anker", "Soundcore", "Edifier", "QCY", "Haylou",
