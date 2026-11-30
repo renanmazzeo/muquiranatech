@@ -39,19 +39,22 @@ jobs:
               except ValueError:
                   return r.status_code, {"texto": r.text[:300]}
 
-          # produtos ENVIADOS DO BRASIL (estoque nacional): sem imposto de importação?
-          for marca in ["Xiaomi", "Baseus", "Ugreen", "Fifine", "Orico", "fone bluetooth"]:
-              st, j = chamar("aliexpress.affiliate.product.query", keywords=marca, target_currency="BRL",
-                             target_language="PT", ship_to_country="BR", ship_from_country="BR", page_size=50,
-                             **({"tracking_id": TID} if TID else {}))
-              resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
-              rr = (resp.get("resp_result") or {})
-              ps = (((rr.get("result") or {}).get("products") or {}).get("product")) or []
-              of = [p for p in ps if "official" in str(p.get("shop_name")).lower()]
-              print(f"== enviado do Brasil '{marca}': {rr.get('resp_code')} total={(rr.get('result') or {}).get('total_record_count')} nesta página={len(ps)} oficiais={len(of)}")
-              for p in (of or ps)[:3]:
-                  print(f"   R$ {p.get('target_sale_price')} loja={p.get('shop_name')} com={p.get('commission_rate')} | {str(p.get('product_title'))[:55]} | {str(p.get('product_detail_url'))[:60]}")
-                    # quantos produtos vêm de LOJAS OFICIAIS das marcas (nome da loja com a marca e "official")
+          # ENTREGA RÁPIDA (delivery_days) = estoque no Brasil? compara totais com e sem o filtro
+          for marca in ["Baseus", "Ugreen", "Xiaomi", "Redragon", "monitor", "ssd", "fone bluetooth"]:
+              for dias in (None, 7, 5, 3):
+                  extra = {"delivery_days": dias} if dias else {}
+                  st, j = chamar("aliexpress.affiliate.product.query", keywords=marca, target_currency="BRL",
+                                 target_language="PT", ship_to_country="BR", page_size=50, **extra,
+                                 **({"tracking_id": TID} if TID else {}))
+                  resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
+                  rr = (resp.get("resp_result") or {})
+                  ps = (((rr.get("result") or {}).get("products") or {}).get("product")) or []
+                  of = [p for p in ps if "official" in str(p.get("shop_name")).lower()]
+                  print(f"== '{marca}' entrega<={dias}: total={(rr.get('result') or {}).get('total_record_count')} pág={len(ps)} oficiais={len(of)} {rr.get('resp_msg') if not ps else ''}")
+                  if dias == 3:
+                      for p in (of or ps)[:3]:
+                          print(f"   R$ {p.get('target_sale_price')} loja={p.get('shop_name')} com={p.get('commission_rate')} | {str(p.get('product_title'))[:50]} | {str(p.get('product_detail_url')).split('?')[0]}")
+          # quantos produtos vêm de LOJAS OFICIAIS das marcas (nome da loja com a marca e "official")
           import collections, re
           MARCAS = ["Xiaomi", "Redmi", "POCO", "Baseus", "Ugreen", "Anker", "Soundcore", "Edifier", "QCY", "Haylou",
                     "Amazfit", "Lenovo", "Orico", "Kingston", "SanDisk", "Logitech", "Redragon", "Aula", "Attack Shark",
