@@ -39,25 +39,24 @@ jobs:
               except ValueError:
                   return r.status_code, {"texto": r.text[:300]}
 
-          # categorias do AliExpress e quantos produtos da lista "enviado do Brasil" cada uma tem
-          st, j = chamar("aliexpress.affiliate.category.get")
-          resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
-          cats = ((((resp.get("resp_result") or {}).get("result") or {}).get("categories") or {}).get("category")) or []
-          print("== categorias:", len(cats))
-          pais = {c["category_id"]: c["category_name"] for c in cats if not c.get("parent_category_id")}
-          TECH = [cid for cid, n in pais.items() if re.search(r"Electron|Computer|Phone|Cellphone|Home Appliance|Security", n, re.I)]
-          print("== 1º nível de tecnologia:", [(cid, pais[cid]) for cid in TECH])
-          filhos = [c for c in cats if c.get("parent_category_id") in TECH]
-          print("== subcategorias de tecnologia:", len(filhos))
-          for c in filhos:
-              st, j = chamar("aliexpress.affiliate.featuredpromo.products.get", promotion_name="AEB_BR_ShipFromBR_20241114",
-                             category_id=c["category_id"], page_no=1, page_size=50, target_currency="BRL", country="BR",
-                             **({"tracking_id": TID} if TID else {}))
+          PR = "AEB_BR_ShipFromBR_20241114"
+          def pagina_lista(**kw):
+              st, j = chamar("aliexpress.affiliate.featuredpromo.products.get", promotion_name=PR, page_size=50,
+                             target_currency="BRL", country="BR", **kw, **({"tracking_id": TID} if TID else {}))
               resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
               res = ((resp.get("resp_result") or {}).get("result") or {})
-              ps = (res.get("products") or {}).get("product") or []
-              of = sum(1 for p in ps if re.search(r"official|flagship", str(p.get("shop_name")), re.I))
-              print(f"   {c['category_id']} {pais.get(c['parent_category_id'])} > {c['category_name']}: total={res.get('total_record_count')} oficiais_na_1a_pág={of}/{len(ps)}")
+              return res, (res.get("products") or {}).get("product") or []
+          for cid in (7, 44, 509, 202192403, 6, 30, 502):
+              res, ps = pagina_lista(category_id=cid, page_no=1)
+              print(f"== categoria {cid}: total={res.get('total_record_count')} nesta pág={len(ps)}")
+          # ordenações: quantos produtos DIFERENTES dá para ler com cada uma (páginas 1, 50, 89, 90)
+          vistos = {}
+          for sort in ("SALE_PRICE_ASC", "SALE_PRICE_DESC", "LAST_VOLUME_ASC", "LAST_VOLUME_DESC"):
+              for pg in (1, 89, 90, 120):
+                  res, ps = pagina_lista(sort=sort, page_no=pg)
+                  ids = {p.get("product_id") for p in ps}
+                  novos = len(ids - set(vistos)); vistos.update({i: sort for i in ids})
+                  print(f"== sort {sort} pág {pg}: {len(ps)} produtos, {novos} novos; preço 1º={ps[0].get('target_sale_price') if ps else None}")
           # quantos produtos vêm de LOJAS OFICIAIS das marcas (nome da loja com a marca e "official")
           import collections, re
           MARCAS = ["Xiaomi", "Redmi", "POCO", "Baseus", "Ugreen", "Anker", "Soundcore", "Edifier", "QCY", "Haylou",
