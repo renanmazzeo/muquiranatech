@@ -155,6 +155,15 @@
         {"path": "energia", "cat": "rede"}
       ]
     },
+    "aliexpress": {
+      "nome": "AliExpress",
+      "onde": "teste",
+      "pausa": 1.2,
+      "vendedores_confiaveis": ["lojas oficiais (Official/Flagship Store) e Magalu, só produtos já no Brasil"],
+      "not": ["recondicionado", "usado", "seminovo", "replica", "réplica", "compativel com", "capa ", "pelicula"],
+      "buscas": [],
+      "catalogo": [{"path": "enviado-do-brasil", "cat": "perif"}]
+    },
     "nintendo": {
       "nome": "Nintendo eShop",
       "pausa": 3,

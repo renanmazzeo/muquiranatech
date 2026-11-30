@@ -22,6 +22,9 @@ jobs:
       - name: Coletar numa cópia
         env:
           LOJA: ${{ inputs.loja }}
+          ALIEXPRESS_APP_KEY: ${{ secrets.ALIEXPRESS_APP_KEY }}
+          ALIEXPRESS_APP_SECRET: ${{ secrets.ALIEXPRESS_APP_SECRET }}
+          ALIEXPRESS_TRACKING_ID: ${{ secrets.ALIEXPRESS_TRACKING_ID }}
         run: |
           MUQ_DB="$RUNNER_TEMP/t.db" python collector/muq.py coletar --lojas "$LOJA"
           python - <<'PY'
