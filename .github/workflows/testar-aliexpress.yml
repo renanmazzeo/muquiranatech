@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/checkout@v4
       - name: Testar a API
         env:
           AK: ${{ secrets.ALIEXPRESS_APP_KEY }}
@@ -39,24 +40,18 @@ jobs:
               except ValueError:
                   return r.status_code, {"texto": r.text[:300]}
 
-          PR = "AEB_BR_ShipFromBR_20241114"
-          def pagina_lista(**kw):
-              st, j = chamar("aliexpress.affiliate.featuredpromo.products.get", promotion_name=PR, page_size=50,
-                             target_currency="BRL", country="BR", **kw, **({"tracking_id": TID} if TID else {}))
-              resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
-              res = ((resp.get("resp_result") or {}).get("result") or {})
-              return res, (res.get("products") or {}).get("product") or []
-          for cid in (7, 44, 509, 202192403, 6, 30, 502):
-              res, ps = pagina_lista(category_id=cid, page_no=1)
-              print(f"== categoria {cid}: total={res.get('total_record_count')} nesta pág={len(ps)}")
-          # ordenações: quantos produtos DIFERENTES dá para ler com cada uma (páginas 1, 50, 89, 90)
-          vistos = {}
-          for sort in ("SALE_PRICE_ASC", "SALE_PRICE_DESC", "LAST_VOLUME_ASC", "LAST_VOLUME_DESC"):
-              for pg in (1, 89, 90, 120):
-                  res, ps = pagina_lista(sort=sort, page_no=pg)
-                  ids = {p.get("product_id") for p in ps}
-                  novos = len(ids - set(vistos)); vistos.update({i: sort for i in ids})
-                  print(f"== sort {sort} pág {pg}: {len(ps)} produtos, {novos} novos; preço 1º={ps[0].get('target_sale_price') if ps else None}")
+          # resultado do coletor: lojas, categorias do site e amostra para conferir na página
+          import random, sys
+          sys.path.insert(0, "collector")
+          os.environ.update({"ALIEXPRESS_APP_KEY": AK, "ALIEXPRESS_APP_SECRET": AS, "ALIEXPRESS_TRACKING_ID": TID})
+          import aliexpress
+          its = aliexpress.catalogo()
+          print("== total:", len(its))
+          print("== lojas:", collections.Counter(i["seller"] for i in its).most_common(60))
+          print("== categorias do site:", collections.Counter(i["cat"] for i in its).most_common())
+          random.seed(7)
+          for i in random.sample(its, 10):
+              print(f"   AMOSTRA R$ {i['price']} | {i['seller']} | {i['cat']} | {i['name'][:60]} | https://pt.aliexpress.com/item/{i['code']}.html")
           # quantos produtos vêm de LOJAS OFICIAIS das marcas (nome da loja com a marca e "official")
           import collections, re
           MARCAS = ["Xiaomi", "Redmi", "POCO", "Baseus", "Ugreen", "Anker", "Soundcore", "Edifier", "QCY", "Haylou",
@@ -83,7 +78,7 @@ jobs:
           for loja in list(exemplos)[:4]:
               print("   link:", exemplos[loja][3])
 
-          for termo in ["fone bluetooth"]:
+          for termo in []:
               st, j = chamar("aliexpress.affiliate.product.query", keywords=termo, target_currency="BRL",
                              target_language="PT", ship_to_country="BR", page_size=10,
                              **({"tracking_id": TID} if TID else {}))
