@@ -96,22 +96,41 @@ def _item(p):
     }
 
 
-def catalogo(path="enviado-do-brasil", pausa=1.2, max_paginas=300):
-    """Todos os produtos de tecnologia de lojas oficiais da lista "enviado do Brasil" (sem repetir)."""
+# categorias de 1º nível com tecnologia: Computador e escritório, Eletrônicos, Celulares, Acessórios de celular,
+# Eletrodomésticos (só o que o classificador reconhece como tecnologia, ex.: robô aspirador) e Segurança
+CATEGORIAS = (7, 44, 509, 202192403, 6, 30)
+
+
+def catalogo(path="enviado-do-brasil", pausa=1.0, max_paginas_por_categoria=150):
+    """Os produtos de tecnologia de lojas oficiais da lista "enviado do Brasil", categoria por categoria.
+    A API às vezes devolve uma página vazia no meio da lista: ela é pulada (só para depois de 3 seguidas)."""
+    import math
     _, _, tid = _chaves()
     promo = lista_brasil()
-    out, pagina = {}, 1
-    while pagina <= max_paginas:
-        r = chamar("aliexpress.affiliate.featuredpromo.products.get", promotion_name=promo, page_no=pagina,
-                   page_size=50, target_currency="BRL", target_language="PT", country="BR", tracking_id=tid)
-        ps = (((((r.get("resp_result") or {}).get("result") or {}).get("products") or {}).get("product")) or [])
-        if not ps:
-            break
-        for p in ps:
-            it = _item(p)
-            if it:
-                out.setdefault(it["code"], it)
-        pagina += 1
-        time.sleep(pausa)
-    print(f"  AliExpress: lista {promo}, {pagina - 1} páginas lidas")
+    out, lidas = {}, 0
+    for cid in CATEGORIAS:
+        pagina, total_pags, vazias = 1, 1, 0
+        while pagina <= min(total_pags, max_paginas_por_categoria) and vazias < 3:
+            try:
+                r = chamar("aliexpress.affiliate.featuredpromo.products.get", promotion_name=promo, category_id=cid,
+                           page_no=pagina, page_size=50, target_currency="BRL", target_language="PT", country="BR",
+                           tracking_id=tid)
+            except Blocked:
+                raise
+            except Exception as e:  # noqa: BLE001 — uma página com erro não derruba a categoria
+                print(f"  ! AliExpress cat {cid} pág {pagina}: {e}")
+                r = {}
+            res = ((r.get("resp_result") or {}).get("result") or {})
+            if res.get("total_record_count"):
+                total_pags = math.ceil(int(res["total_record_count"]) / 50)
+            ps = ((res.get("products") or {}).get("product")) or []
+            vazias = 0 if ps else vazias + 1
+            for p in ps:
+                it = _item(p)
+                if it:
+                    out.setdefault(it["code"], it)
+            pagina += 1
+            lidas += 1
+            time.sleep(pausa)
+    print(f"  AliExpress: lista {promo}, {lidas} páginas lidas")
     return list(out.values())
