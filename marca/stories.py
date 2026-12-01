@@ -122,7 +122,7 @@ def enviar(imagens, escolha):
     r.raise_for_status()
     linhas = ["🔗 <b>Links para a figurinha de LINK</b> (toque para copiar):", "", "1 · capa: <code>https://muquiranatech.com.br</code>"]
     for i, (p, _) in enumerate(escolha, 2):
-        linhas.append(f"{i} · {html.escape(p['n'][:45])}…\n<code>{tg.SITE}?p={p['id']}</code>")
+        linhas.append(f"{i} · {html.escape(p['n'][:45])}…\n<code>{tg.SITE}?o=instagram&p={p['id']}</code>")
     linhas.append(f"{len(escolha) + 2} · Telegram: <code>https://t.me/muquiranatech</code>")
     requests.post(api + "sendMessage", json={"chat_id": dono, "text": "\n".join(linhas), "parse_mode": "HTML",
                                               "link_preview_options": {"is_disabled": True}}, timeout=60).raise_for_status()
@@ -150,7 +150,7 @@ def main():
         arq.unlink()
         b.close()
     for i, (p, a) in enumerate(escolha, 1):
-        links.append(f"story-{i + 1}-oferta: {p['n'][:70]}\n   link: {tg.SITE}?p={p['id']}")
+        links.append(f"story-{i + 1}-oferta: {p['n'][:70]}\n   link: {tg.SITE}?o=instagram&p={p['id']}")
     links.append(f"story-{len(escolha) + 2}-telegram: link https://t.me/muquiranatech")
     if ENVIAR:
         enviar([SAIDA / f"story-{nome}.png" for nome, _ in docs], escolha)

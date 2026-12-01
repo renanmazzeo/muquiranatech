@@ -9,3 +9,13 @@ create table if not exists alertas (
   primary key (chat_id, produto)
 );
 create index if not exists alertas_produto on alertas (produto);
+
+-- Contador de cliques nos botões das lojas (sem dados pessoais: só dia, produto, loja e de onde veio o clique).
+create table if not exists cliques (
+  dia text not null,               -- AAAA-MM-DD (Brasília)
+  produto text not null,           -- "loja:código"
+  loja text not null,
+  origem text not null,            -- site, telegram, alerta, instagram, google
+  n integer not null default 0,
+  primary key (dia, produto, origem)
+);

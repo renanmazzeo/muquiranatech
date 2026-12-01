@@ -216,9 +216,14 @@ def texto(p, a, loja):
     return "\n".join(linhas)[:1024]
 
 
+def via_contador(url, p, origem):
+    """Link que passa pelo muquiranatech.com.br/ir (functions/ir.js): conta o clique e manda para a loja."""
+    return SITE + "ir?o=" + origem + "&p=" + urllib.parse.quote(p["id"], safe=":") + "&u=" + urllib.parse.quote(url, safe="")
+
+
 def botoes(p, loja):
-    return {"inline_keyboard": [[{"text": f"🛒 Ver na {loja['nome']}", "url": link_loja(p, loja)}],
-                                [{"text": "📊 Ver o histórico de preço", "url": SITE + "?p=" + urllib.parse.quote(p["id"], safe=":")}]]}
+    return {"inline_keyboard": [[{"text": f"🛒 Ver na {loja['nome']}", "url": via_contador(link_loja(p, loja), p, "telegram")}],
+                                [{"text": "📊 Ver o histórico de preço", "url": SITE + "?o=telegram&p=" + urllib.parse.quote(p["id"], safe=":")}]]}
 
 
 def _api(metodo, **dados):

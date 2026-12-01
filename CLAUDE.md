@@ -107,6 +107,14 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   (Workers Scripts + D1, Edit), `TELEGRAM_BOT_TOKEN`; variável `CLOUDFLARE_ACCOUNT_ID`. Com o webhook ligado,
   `getUpdates` (modo `chats` do telegram_ofertas) não funciona mais. Privacidade: seção "Alertas de preço" em privacidade.html.
 
+## Contador de cliques (sem dados pessoais)
+- Tabela `cliques` (dia, produto, loja, origem, n) no D1 dos alertas. O Worker recebe `POST /clique` {p, o}.
+- Site: `clique(p)` (sendBeacon) nos botões com `data-c` (cartão e janela) e no botão do cupom; a origem vem de
+  `?o=` (telegram, instagram, alerta…) guardada na sessão, senão "site".
+- Telegram, avisos "Baixou!" e páginas do Google: o link da loja passa por `muquiranatech.com.br/ir?u=&p=&o=`
+  (`functions/ir.js`, Cloudflare Pages Function), que conta e redireciona só para lojas conhecidas.
+- Relatório: o dono manda `/cliques` ao @MuquiranaTechBot (só responde ao secret `DONO` = `TELEGRAM_DONO`).
+
 ## Cupons (janela do produto)
 - `collector/cupons.py`: junta `data/cupons.json` (cupons à mão, ex.: exclusivo que uma loja mandou) e
   `data/cupons-auto.json` (comando `cupons`, Lomadee, só marcas ligadas a uma loja do site pela chave `"lomadee"` da

@@ -12,7 +12,7 @@ const LIMITE = 20; // alertas por pessoa
 const LOJAS = {
   kabum: "KaBuM!", amazon: "Amazon", samsung: "Samsung", lenovo: "Lenovo", motorola: "Motorola", kalunga: "Kalunga",
   pcyes: "PCYes", concordia: "Concórdia", xiaomi: "Xiaomi", steam: "Steam", xbox: "Xbox Store",
-  playstation: "PlayStation Store", ml: "Mercado Livre",
+  playstation: "PlayStation Store", ml: "Mercado Livre", gog: "GOG", nintendo: "Nintendo eShop", aliexpress: "AliExpress",
 };
 
 const reais = (v) => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -98,6 +98,7 @@ async function tratar(env, u) {
     if (pedido) return criarAlerta(env, chat, pedido);
   }
   if (cmd === "/alertas") return listar(env, chat);
+  if (cmd === "/cliques" && env.DONO && String(chat) === String(env.DONO)) return relatorio(env, chat);
   if (cmd === "/parar") {
     await env.DB.prepare("delete from alertas where chat_id = ?").bind(chat).run();
     return enviar(env, chat, "🗑️ Pronto: apaguei todos os seus alertas e não vou mais te mandar avisos.");
@@ -110,9 +111,62 @@ async function tratar(env, u) {
                                         [{ text: "🏷️ Ofertas todo dia no canal", url: "https://t.me/muquiranatech" }]] } });
 }
 
+// ---------- contador de cliques (sem dados pessoais) ----------
+const ORIGENS = new Set(["site", "telegram", "alerta", "instagram", "google", "compartilhado"]);
+const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+
+async function contar(env, produto, origem) {
+  const m = /^([a-z]+):([A-Za-z0-9_.-]{1,80})$/.exec(produto || "");
+  if (!m || !LOJAS[m[1]]) return false;
+  const o = ORIGENS.has(origem) ? origem : "site";
+  await env.DB.prepare("insert into cliques (dia, produto, loja, origem, n) values (?, ?, ?, ?, 1) " +
+    "on conflict (dia, produto, origem) do update set n = n + 1").bind(hojeBR(), produto, m[1], o).run();
+  return true;
+}
+
+// /cliques (só o dono): resumo dos últimos 7 dias
+async function relatorio(env, chat) {
+  const desde = new Date(Date.now() - 3 * 3600e3 - 6 * 864e5).toISOString().slice(0, 10);
+  const q = (sql) => env.DB.prepare(sql).bind(desde).all().then((r) => r.results);
+  const [tot, lojas, origens, prods, dias] = await Promise.all([
+    q("select sum(n) n from cliques where dia >= ?"),
+    q("select loja, sum(n) n from cliques where dia >= ? group by loja order by n desc"),
+    q("select origem, sum(n) n from cliques where dia >= ? group by origem order by n desc"),
+    q("select produto, sum(n) n from cliques where dia >= ? group by produto order by n desc limit 10"),
+    q("select dia, sum(n) n from cliques where dia >= ? group by dia order by dia"),
+  ]);
+  const nomes = await Promise.all(prods.map((p) => nomeDo(p.produto)));
+  const L = (arr, f) => arr.map(f).join("\n") || "—";
+  return enviar(env, chat,
+    `📊 <b>Cliques nas lojas (últimos 7 dias)</b>: <b>${tot[0].n || 0}</b>
+
+` +
+    `<b>Por dia</b>
+${L(dias, (d) => `${d.dia.slice(8)}/${d.dia.slice(5, 7)}: ${d.n}`)}
+
+` +
+    `<b>Por loja</b>
+${L(lojas, (l) => `${esc(LOJAS[l.loja] || l.loja)}: ${l.n}`)}
+
+` +
+    `<b>De onde veio</b>
+${L(origens, (o) => `${o.origem}: ${o.n}`)}
+
+` +
+    `<b>Produtos mais clicados</b>
+${L(prods, (p, i) => `${i + 1}. ${esc((nomes[i] || p.produto).slice(0, 60))}: ${p.n}`)}`);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    if (req.method === "OPTIONS") return new Response(null, { headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "content-type" } });
+    if (req.method === "POST" && url.pathname === "/clique") {  // clique no site (sendBeacon) ou no /ir das páginas
+      let d = {};
+      try { d = JSON.parse(await req.text()); } catch (e) { /* vazio */ }
+      ctx.waitUntil(contar(env, d.p, d.o).catch((e) => console.log("clique", e && e.message)));
+      return new Response("", { status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
+    }
     if (req.method !== "POST" || url.pathname !== "/tg") return new Response("MuquiranaTech", { status: 200 });
     if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) return new Response("", { status: 403 });
     const u = await req.json();

@@ -130,7 +130,7 @@ compras qualificadas. <a href="/como-funciona">Como funciona</a> · <a href="/pr
 def pagina_produto(p, lojas, irmaos):
     loja = lojas.get(p["st"], {"nome": p["st"], "afil": False})
     v = veredito(p)
-    link = tg.link_loja(p, loja).replace("mdasc=telegram", "mdasc=google")
+    link = tg.via_contador(tg.link_loja(p, loja).replace("mdasc=telegram", "mdasc=google"), p, "google")
     cat = CATS.get(p["cat"], "")
     titulo = f"{p['n'][:70]}: histórico de preço e menor preço | MuquiranaTech"
     desc = (f"Hoje {reais(p['cur'])} na {loja['nome']}. Menor preço já visto: {reais(v['menor'])} ({dbr(v['menor_d'])}). "
