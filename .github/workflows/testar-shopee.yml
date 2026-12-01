@@ -61,7 +61,7 @@ jobs:
               print(f"== produtos da loja {sid}: {len(ns)} {json.dumps(j.get('errors'))[:150] if j.get('errors') else ''}")
               for p in ns[:6]:
                   print(f"   R$ {p['priceMin']}-{p['priceMax']} com={p['commissionRate']} vendas={p.get('sales')} | {p['productName'][:60]} | {p['productLink'][:60]}")
-                    campos = "itemId productName priceMin priceMax shopName shopId shopType ratingStar sales commissionRate productLink offerLink imageUrl"
+          campos = "itemId productName priceMin priceMax shopName shopId shopType ratingStar sales commissionRate productLink offerLink imageUrl"
           for termo in []:
               st, j = gql('{productOfferV2(keyword: "%s", limit: 8, page: 1) {nodes {%s} pageInfo {hasNextPage}}}' % (termo, campos))
               if j.get("errors") or "data" not in j:
