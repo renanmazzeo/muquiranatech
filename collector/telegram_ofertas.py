@@ -28,6 +28,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 ESTADO = RAIZ / ".telegram" / "postados.json"
 SITE = "https://muquiranatech.com.br/"
 AMAZON_TAG = "muquiranatech-20"
+AWIN_AFILIADO = 3168752
 API = "https://api.telegram.org/bot{token}/{metodo}"
 CAT = {"game": "Jogos", "console": "Consoles", "notebook": "Notebooks e PCs", "monitor": "Monitores",
        "gpu": "Placa de vídeo", "cpu": "Processador", "mobo": "Placa-mãe", "ram": "Memória", "ssd": "SSD e HD",
@@ -51,13 +52,16 @@ def carregar_dados():
 
 def lojas():
     w = json.loads((RAIZ / "collector" / "watchlist.json").read_text(encoding="utf-8"))["lojas"]
-    return {k: {"nome": v.get("nome", k), "afil": bool(v.get("lomadee"))} for k, v in w.items()}
+    return {k: {"nome": v.get("nome", k), "afil": bool(v.get("lomadee")), "awin": v.get("awin")} for k, v in w.items()}
 
 
 def link_loja(p, loja):
     """O mesmo do "Ver na loja" do site: link de comissão da Lomadee nas lojas parceiras."""
     if p["st"] == "amazon":  # Programa de Associados da Amazon: tag no link do próprio produto
         return p["url"] + ("&" if "?" in p["url"] else "?") + "tag=" + AMAZON_TAG
+    if loja.get("awin"):  # Awin (KaBuM!): o link abre a página do produto; clickref = de onde veio
+        return (f"https://www.awin1.com/cread.php?awinmid={loja['awin']}&awinaffid={AWIN_AFILIADO}&clickref=telegram&ued="
+                + urllib.parse.quote(p["url"], safe=""))
     if loja.get("afil"):
         if p["st"] == "lenovo":  # o link da Lenovo pela Lomadee só abre a página inicial
             return ("https://lmdee.link/deep/muquirana-tech?url=" + urllib.parse.quote("https://www.lenovo.com/br/pt/", safe="")

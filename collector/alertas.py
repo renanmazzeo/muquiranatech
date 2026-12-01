@@ -49,7 +49,7 @@ def mensagem(p, antes, loja):
 
 def botoes(p, loja):
     return {"inline_keyboard": [
-        [{"text": f"🛒 Ver na {loja['nome']}", "url": tg.via_contador(tg.link_loja(p, loja).replace("mdasc=telegram", "mdasc=alerta"), p, "alerta")}],
+        [{"text": f"🛒 Ver na {loja['nome']}", "url": tg.via_contador(tg.link_loja(p, loja).replace("mdasc=telegram", "mdasc=alerta").replace("clickref=telegram", "clickref=alerta"), p, "alerta")}],
         [{"text": "📊 Ver o histórico de preço", "url": tg.SITE + "?o=alerta&p=" + urllib.parse.quote(p["id"], safe=":")}],
         [{"text": "❌ Parar de avisar deste produto", "callback_data": ("del:" + p["id"])[:64]}]]}
 

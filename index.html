@@ -469,7 +469,7 @@ const CATS=[['all','Tudo'],['console','Consoles'],['game','Jogos'],['celular','C
 const slug=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const enc=encodeURIComponent;
 const STORES={
-  kabum:{n:'KaBuM!',c:'#ff6a00',d:'kabum.com.br',s:q=>`https://www.kabum.com.br/busca/${slug(q)}`},
+  kabum:{n:'KaBuM!',c:'#ff6a00',d:'kabum.com.br',s:q=>`https://www.kabum.com.br/busca/${slug(q)}`,awin:17729},
   pichau:{n:'Pichau',c:'#e3262e',d:'pichau.com.br',s:q=>`https://www.pichau.com.br/search?q=${enc(q)}`},
   terabyte:{n:'Terabyte',c:'#2f7bff',d:'terabyteshop.com.br',s:q=>`https://www.terabyteshop.com.br/busca?str=${enc(q)}`},
   ml:{n:'Mercado Livre',c:'#ffe600',d:'mercadolivre.com.br',s:q=>`https://lista.mercadolivre.com.br/${slug(q)}`},
@@ -699,7 +699,9 @@ function comCupom(p,c){const v=p.s.cur;if(c.minimo&&v<c.minimo)return null;
 const AFIL=u=>`https://lmdee.link/deep/muquirana-tech?url=${encodeURIComponent(u)}&mdasc=site`;
 // Amazon: Programa de Associados (tag no link do próprio produto)
 const comTag=(u,t)=>u+(u.includes('?')?'&':'?')+'tag='+t;
-const goUrl=p=>{const st=STORES[p.st];return st.apoio&&p.cod?st.apoio:st.afil?AFIL(p.url):st.tag?comTag(p.url,st.tag):p.url};
+// Awin (KaBuM!): link de rastreamento que abre a própria página do produto
+const AWIN=(u,mid)=>`https://www.awin1.com/cread.php?awinmid=${mid}&awinaffid=3168752&clickref=site&ued=${encodeURIComponent(u)}`;
+const goUrl=p=>{const st=STORES[p.st];return st.apoio&&p.cod?st.apoio:st.afil?AFIL(p.url):st.awin?AWIN(p.url,st.awin):st.tag?comTag(p.url,st.tag):p.url};
 const goClick=p=>STORES[p.st].apoio&&p.cod?` onclick="copiar('${p.cod}')"`:'';
 function copiar(t){try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch(e){}}
 // endereço da página do produto (gerada por collector/paginas.py; o slug tem que ser o mesmo de lá)

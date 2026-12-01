@@ -168,7 +168,7 @@ Preço normal = mediana dos preços de 31 a 90 dias atrás (`BF` em `index.html`
 ## Lojas (testes de 25/11/2026)
 | Loja | Situação |
 |---|---|
-| KaBuM! | ✅ GitHub (vendedores KaBuM!, Magalu e Fast Shop) |
+| KaBuM! | ✅ GitHub (vendedores KaBuM!, Magalu e Fast Shop). **Awin aprovada em 01/12**: anunciante 17729, afiliado 3168752; link `awin1.com/cread.php?awinmid=17729&awinaffid=3168752&clickref=<origem>&ued=<url>` abre a página do produto (`STORES.kabum.awin`, `"awin"` na watchlist). Regra do programa: só divulgar cupons enviados pela Awin |
 | Amazon | ✅ só pelo PC do dono (bloqueia o GitHub). Associados desde 29/11: ID `muquiranatech-20` (`STORES.amazon.tag`, aviso obrigatório no rodapé e na privacidade); 1 venda em 180 dias ou a conta é revogada. Quando liberar a API (PA-API), trocar a coleta por ela |
 | Mercado Livre | ⏸️ em espera (26/11): o botão "Criar nova aplicação" fica desabilitado na conta do dono, mesmo com os dados completos; o site manda robôs (até do PC) para "verificação de conta". Código e `testar-mercadolivre.yml` prontos para quando liberar |
 | Americanas | ❌ a API VTEX responde 400 "Scripts are not allowed" na rede do GitHub (26/11); sem preço confiável, não coletamos |

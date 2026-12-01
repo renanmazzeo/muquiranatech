@@ -2,6 +2,7 @@
   "lojas": {
     "kabum": {
       "nome": "KaBuM!",
+      "awin": 17729,
       "vendedores_confiaveis": ["KaBuM!", "Magalu", "Fast Shop"],
       "wayback_paginas": ["hardware/placa-de-video-vga", "hardware/processadores", "hardware/memoria-ram", "hardware/ssd-2-5", "hardware/placas-mae", "hardware/fontes", "monitores", "perifericos", "perifericos/-mouse-gamer", "perifericos/teclado-gamer", "perifericos/headset-gamer", "gamer", "gamer/playstation", "gamer/nintendo", "gamer/xbox", "celular-smartphone", "celular-smartphone/smartphones", "tv", "tv/smart-tv", "computadores/notebooks", "audio", "audio/caixa-de-som", ""],
       "catalogo": [
