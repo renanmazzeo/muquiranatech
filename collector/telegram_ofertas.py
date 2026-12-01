@@ -20,6 +20,8 @@ import json
 import os
 import statistics
 import sys
+import re
+import unicodedata
 import urllib.parse
 from pathlib import Path
 
@@ -152,12 +154,41 @@ def jogos(dados, minimo=0.30):
     return out
 
 
+GENERICAS = {"jogo", "game", "de", "da", "do", "para", "com", "the", "a", "o", "e", "of", "placa", "video", "kit",
+             "gamer", "sem", "fio", "edition", "edicao", "digital", "midia", "fisica", "nintendo", "switch", "ps4", "ps5",
+             "xbox", "pc", "novo", "nova", "original", "oficial",
+             # tipo de produto: a família é a marca + linha (ex.: "attack shark", "asus tuf"), não "mouse"
+             "mouse", "teclado", "mecanico", "fonte", "notebook", "monitor", "headset", "fone", "ouvido", "cadeira",
+             "gabinete", "controle", "mousepad", "mae", "processador", "memoria", "ssd", "smartphone", "celular",
+             "tablet", "caixa", "som", "cabo", "carregador", "suporte", "smart", "tv", "bluetooth", "usb", "rgb"}
+
+
+def _palavras(nome):
+    return [w for w in re.sub(r"[^a-z0-9 ]", " ", unicodedata.normalize("NFD", nome.lower()).encode("ascii", "ignore").decode()).split()
+            if w not in GENERICAS]
+
+
+def nome_chave(p):
+    """O "mesmo produto" em qualquer loja (ex.: Battlefield 1 na Steam e no Xbox)."""
+    return "nome:" + " ".join(_palavras(p["n"]))[:80]
+
+
+def familia(p):
+    """Série ou linha do produto (ex.: Battlefield 1/3/4/V; Suporte Ergofirst; MSI RTX): 1 vez por dia."""
+    ws = [w for w in _palavras(p["n"]) if not w.isdigit() and len(w) > 1]
+    if not ws:
+        return "fam:" + p["id"]
+    return "fam:" + " ".join(ws[:1] if p.get("cat") == "game" else ws[:2])  # jogos: a série pela 1ª palavra
+
+
 def escolher(dados, n, postados):
     """Mistura num mesmo horário: primeiro as ofertas com veredito (FAIXAS), depois as que baixaram com histórico
     curto (quedas) e as promoções oficiais de jogos (até metade do horário). Não repete categoria no horário
     (jogos: não repete a loja)."""
-    limite = dt.date.today().toordinal() - REPETIR_DIAS
-    recentes = {k for k, d in postados.items() if _dia(d) > limite}
+    hoje = dt.date.today().toordinal()
+    limite = hoje - REPETIR_DIAS
+    recentes = {k for k, d in postados.items() if _dia(d) > limite and not k.startswith("fam:")}
+    familias_hoje = {k for k, d in postados.items() if k.startswith("fam:") and _dia(d) >= hoje}
     escolhidos, chaves = [], set()
     chave = lambda p: f"game:{p['st']}" if p["cat"] == "game" else p["cat"]  # noqa: E731
     outros = [x for teto, minimo in FAIXAS for x in candidatos(dados, teto, minimo)] + quedas(dados)
@@ -167,7 +198,9 @@ def escolher(dados, n, postados):
         for p, a in lista:
             if len(escolhidos) >= ate:
                 return
-            if p["id"] in recentes or chave(p) in chaves or any(p["id"] == e[0]["id"] for e in escolhidos):
+            if (p["id"] in recentes or nome_chave(p) in recentes or familia(p) in familias_hoje or chave(p) in chaves
+                    or any(p["id"] == e[0]["id"] or familia(p) == familia(e[0]) or nome_chave(p) == nome_chave(e[0])
+                           for e in escolhidos)):
                 continue
             escolhidos.append((p, a))
             chaves.add(chave(p))
@@ -300,7 +333,8 @@ def main():
             print(f"  foto falhou ({e}); mando só o texto")
             _api("sendMessage", chat_id=canal, text=msg, parse_mode="HTML", reply_markup=kb,
                  link_preview_options={"is_disabled": True})
-        postados[p["id"]] = dt.date.today().isoformat()
+        hoje_iso = dt.date.today().isoformat()
+        postados[p["id"]] = postados[nome_chave(p)] = postados[familia(p)] = hoje_iso
         print(f"postado: {p['n'][:70]}")
     if a.cmd == "postar":
         ESTADO.parent.mkdir(exist_ok=True)

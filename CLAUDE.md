@@ -84,7 +84,7 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   Depois das FAIXAS entram as `quedas`: produto com menos de 30 dias de histórico que hoje está no menor preço visto e
   8%+ abaixo da mediana dos dias anteriores ("Baixou de preço", o post diz que o histórico ainda é curto).
   Só ofertas com 30+ dias de histórico, nas `FAIXAS` (compra/aprova + abaixo do preço normal), sem
-  oferta relâmpago vencida, sem repetir produto em 3 dias nem categoria no mesmo horário. No site: PC = botão "Ofertas no
+  oferta relâmpago vencida, sem repetir produto em 3 dias (nem o mesmo NOME em outra loja: `nome_chave`) nem categoria no mesmo horário; a mesma FAMÍLIA (`familia()`: marca+linha, ou a 1ª palavra nos jogos, ex. Battlefield) só 1 vez por dia. No site: PC = botão "Ofertas no
   Telegram" + ícone do Instagram no cabeçalho; celular = ícones Telegram/Instagram ao lado da busca + botão flutuante
   "Ofertas no Telegram" depois de rolar (`#flt`); rodapé com os dois. Instagram: instagram.com/muquiranatech. Botões: "Ver na loja" (link
   de comissão nas parceiras, `mdasc=telegram`; Amazon com `tag=muquiranatech-20`) e "Ver o histórico de preço" (`?p=loja:código` abre a janela no site).
