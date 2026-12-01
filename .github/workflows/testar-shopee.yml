@@ -39,8 +39,30 @@ jobs:
               except ValueError:
                   return r.status_code, {"texto": r.text[:300]}
 
-          campos = "itemId productName priceMin priceMax shopName shopId shopType ratingStar sales commissionRate productLink offerLink imageUrl"
-          for termo in ["fone bluetooth", "xiaomi redmi", "samsung galaxy", "ssd kingston", "jbl"]:
+          # lojas OFICIAIS (Shopee Mall = shopType 1) de tecnologia e quantos produtos cada uma tem
+          lojas = {}
+          for termo in ["xiaomi", "samsung", "jbl", "lenovo", "motorola", "kingston", "logitech", "multilaser", "intelbras",
+                        "tp-link", "baseus", "ugreen", "philips", "lg", "redragon", "positivo", "acer", "asus", "hp", "dell",
+                        "apple", "sony", "anker", "edifier", "haylou", "qcy", "sandisk", "wd", "seagate", "aoc", "philco", "mondial"]:
+              for pg in (1, 2):
+                  st, j = gql('{shopOfferV2(keyword: "%s", shopType: [1], limit: 50, page: %d) {nodes {shopId shopName shopType ratingStar commissionRate} pageInfo {hasNextPage}}}' % (termo, pg))
+                  ns = (((j.get("data") or {}).get("shopOfferV2") or {}).get("nodes")) or []
+                  if j.get("errors"): print(f"   ! {termo}: {json.dumps(j['errors'])[:150]}"); break
+                  for n in ns: lojas[n["shopId"]] = n
+                  if not ns: break
+          print(f"== lojas oficiais (Mall) achadas: {len(lojas)}")
+          for n in list(lojas.values())[:80]:
+              print(f"   loja {n['shopId']} {n['shopName']} tipo={n.get('shopType')} nota={n.get('ratingStar')} com={n.get('commissionRate')}")
+          # produtos de uma loja oficial
+          amostra = list(lojas)[:3]
+          for sid in amostra:
+              st, j = gql('{productOfferV2(shopId: %s, limit: 20, page: 1) {nodes {itemId productName priceMin priceMax shopName shopType commissionRate productLink offerLink sales} pageInfo {hasNextPage}}}' % sid)
+              ns = (((j.get("data") or {}).get("productOfferV2") or {}).get("nodes")) or []
+              print(f"== produtos da loja {sid}: {len(ns)} {json.dumps(j.get('errors'))[:150] if j.get('errors') else ''}")
+              for p in ns[:6]:
+                  print(f"   R$ {p['priceMin']}-{p['priceMax']} com={p['commissionRate']} vendas={p.get('sales')} | {p['productName'][:60]} | {p['productLink'][:60]}")
+                    campos = "itemId productName priceMin priceMax shopName shopId shopType ratingStar sales commissionRate productLink offerLink imageUrl"
+          for termo in []:
               st, j = gql('{productOfferV2(keyword: "%s", limit: 8, page: 1) {nodes {%s} pageInfo {hasNextPage}}}' % (termo, campos))
               if j.get("errors") or "data" not in j:
                   print(f"== {termo}: HTTP {st} {json.dumps(j)[:400]}")
