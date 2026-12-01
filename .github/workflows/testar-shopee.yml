@@ -20,7 +20,7 @@ jobs:
           pip install -q requests
           python - <<'EOF'
           import hashlib, json, os, time, requests
-          APP, SEC = os.environ.get("APP_ID"), os.environ.get("SECRET")
+          APP, SEC = [(os.environ.get(k) or "").strip() for k in ("APP_ID", "SECRET")]
           if not (APP and SEC):
               raise SystemExit("Faltam os secrets SHOPEE_APP_ID e SHOPEE_SECRET")
           URL = "https://open-api.affiliate.shopee.com.br/graphql"

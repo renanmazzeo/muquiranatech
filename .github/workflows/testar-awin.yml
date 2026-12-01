@@ -1,0 +1,33 @@
+# Teste da API da Awin (secret AWIN_API_TOKEN): programas aprovados e cupons/ofertas da KaBuM! (anunciante 17729).
+# Só leitura. Nunca imprime a chave.
+name: Testar Awin
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Testar a API
+        env:
+          TOKEN: ${{ secrets.AWIN_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          T = (os.environ.get("TOKEN") or "").strip()
+          if not T: raise SystemExit("Falta o secret AWIN_API_TOKEN")
+          def chamar(url, corpo=None):
+              req = urllib.request.Request(url, data=json.dumps(corpo).encode() if corpo else None,
+                                           headers={"Authorization": f"Bearer {T}", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r: return r.status, json.loads(r.read() or b"null")
+              except urllib.error.HTTPError as e: return e.code, e.read()[:300]
+          st, j = chamar("https://api.awin.com/publishers/3168752/programmes?relationship=joined")
+          print("== programas aprovados:", st)
+          for p in (j if isinstance(j, list) else []): print(f"   {p.get('id')} {p.get('name')} {p.get('primaryRegion', {}).get('countryCode')}")
+          st, j = chamar("https://api.awin.com/publisher/3168752/promotions",
+                         {"filters": {"advertiserIds": [17729], "membership": "joined", "status": "active"}, "pagination": {"page": 1, "pageSize": 50}})
+          print("== ofertas/cupons da KaBuM!:", st, json.dumps(j, ensure_ascii=False)[:300] if not isinstance(j, dict) else "")
+          for o in (j.get("data") if isinstance(j, dict) else []) or []:
+              print(f"   {o.get('type')} | código={o.get('voucher', {}).get('code')} | {str(o.get('title'))[:70]} | até {o.get('endDate')} | {o.get('urlTracking')}")
+          PY
