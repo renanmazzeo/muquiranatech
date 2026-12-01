@@ -1045,7 +1045,7 @@ function openModal(p){
       <div class="box"><h5>Hoje (${fmtc(s.cur)}) comparado com</h5><table>${rows}</table></div>
       <div class="box"><h5>Por que essa loja é confiável</h5><ul>
         ${(p.st==='ml'?[p.seller,'Reputação verde no Mercado Livre','+10 mil vendas concluídas','Compra garantida pelo Mercado Livre']:[p.seller||'Vendido e entregue por '+st.n,'Nota fiscal e garantia oficial','Boa reputação em sites de reclamação']).map(x=>`<li>${shield(13)}${x}</li>`).join('')}
-        </ul><a class="cta" href="${goUrl(p)}" target="_blank" rel="noopener sponsored"${goClick(p)}>Ir para a ${st.n} →</a></div>
+        </ul></div>
     </div>`;
   if(!$('ov').classList.contains('open'))history.pushState({muq:1},'');
   $('ov').classList.add('open');m.scrollTop=0;
