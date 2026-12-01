@@ -305,3 +305,9 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - Lojas: GOG (718 jogos) e Nintendo eShop (281) entraram; PlayStation Store desligada; livros fora da Amazon.
 - Páginas para o Google (`collector/paginas.py`) geradas na publicação do Cloudflare (Build command configurado pelo dono).
 
+### 30/11/2026 — conversa com o dono
+- AliExpress no ar (`collector/aliexpress.py`): só a lista oficial "enviado do Brasil" (sem imposto de importação) e lojas oficiais/Magalu; ~1.300 produtos, comissão ~7%; 4 de 6 preços iguais à página.
+- Canal do Telegram: 12 horários x 5 (até 60/dia), com "🎮 Promoção de jogo" (Steam/GOG/Nintendo/Xbox 30%+ abaixo do preço oficial). Stories em 2 lotes (11h e 17h).
+- Site: botão Compartilhar (link da página do produto, foto na prévia do WhatsApp); tirado o botão repetido "Ir para a loja".
+- Awin respondeu: a aprovação da KaBuM! depende só da KaBuM!.
+
