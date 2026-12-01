@@ -1,0 +1,40 @@
+# Reels do Instagram: segunda, quarta e sexta às 10h (Brasília) gera um vídeo "Essa promoção é fraude?" com um produto
+# real (segunda e sexta: fraude desmascarada; quarta: promoção de verdade) e o @MuquiranaTechBot manda o vídeo e a
+# legenda ao dono no Telegram. O dono posta como Reel e escolhe a música no Instagram. Não faz commit (não gasta build);
+# os produtos já usados ficam no cache do GitHub (.reels/feitos.json) para não repetir.
+name: Reels do Instagram
+on:
+  schedule:
+    - cron: "0 13 * * 1,3,5"   # 10h00 Brasília, segunda, quarta e sexta
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "fraude ou firmeza"
+        default: "fraude"
+permissions:
+  contents: read
+concurrency: reels
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install requests playwright imageio-ffmpeg && python -m playwright install --with-deps chromium
+      - run: sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null || true
+      - uses: actions/cache@v4
+        with:
+          path: .reels
+          key: reels-feitos-${{ github.run_id }}
+          restore-keys: reels-feitos-
+      - name: Gerar o Reel e mandar ao dono
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
+        run: |
+          tipo="${{ inputs.tipo }}"
+          if [ -z "$tipo" ]; then [ "$(date -u +%u)" = 3 ] && tipo=firmeza || tipo=fraude; fi
+          python marca/reels.py "$RUNNER_TEMP/reels" "$tipo" --enviar || python marca/reels.py "$RUNNER_TEMP/reels" "$([ "$tipo" = fraude ] && echo firmeza || echo fraude)" --enviar
