@@ -43,6 +43,9 @@ jobs:
           lojas = {}
           for termo in ["xiaomi", "samsung", "jbl", "lenovo", "motorola", "kingston", "logitech", "multilaser", "intelbras",
                         "tp-link", "baseus", "ugreen", "philips", "lg", "redragon", "positivo", "acer", "asus", "hp", "dell",
+                        "mercusys", "hyperx", "corsair", "razer", "husky", "fortrek", "pichau", "kabum", "aoc", "samsung oficial",
+                        "xiaomi oficial", "realme", "honor", "oppo", "tcl", "britania", "mondial", "elg", "geonav", "i2go", "pisc",
+                        "c3tech", "knup", "hoco", "wap", "electrolux", "ezviz", "imou", "tapo", "multi", "goldentec", "pcyes", "rise mode",
                         "apple", "sony", "anker", "edifier", "haylou", "qcy", "sandisk", "wd", "seagate", "aoc", "philco", "mondial"]:
               for pg in (1, 2):
                   st, j = gql('{shopOfferV2(keyword: "%s", shopType: [1], limit: 50, page: %d) {nodes {shopId shopName shopType ratingStar commissionRate} pageInfo {hasNextPage}}}' % (termo, pg))
@@ -51,10 +54,10 @@ jobs:
                   for n in ns: lojas[n["shopId"]] = n
                   if not ns: break
           print(f"== lojas oficiais (Mall) achadas: {len(lojas)}")
-          for n in list(lojas.values())[:80]:
+          for n in sorted(lojas.values(), key=lambda x: x["shopName"]):
               print(f"   loja {n['shopId']} {n['shopName']} tipo={n.get('shopType')} nota={n.get('ratingStar')} com={n.get('commissionRate')}")
           # produtos de uma loja oficial
-          amostra = list(lojas)[:3]
+          amostra = []
           for sid in amostra:
               st, j = gql('{productOfferV2(shopId: %s, limit: 20, page: 1) {nodes {itemId productName priceMin priceMax shopName shopType commissionRate productLink offerLink sales} pageInfo {hasNextPage}}}' % sid)
               ns = (((j.get("data") or {}).get("productOfferV2") or {}).get("nodes")) or []
