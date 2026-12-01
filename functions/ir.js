@@ -2,7 +2,7 @@
 // Conta o clique (Worker de alertas, banco D1, sem dados pessoais) e manda a pessoa para a loja.
 // Usado pelos botões "Ver na loja" do Telegram, dos avisos "Baixou!" e das páginas do Google.
 // Só redireciona para lojas e programas de afiliados conhecidos (não vira redirecionador aberto).
-const PERMITIDOS = /(^|\.)(awin1\.com|kabum\.com\.br|amazon\.com\.br|lmdee\.link|aliexpress\.com|s\.click\.aliexpress\.com|samsung\.com|motorola\.com\.br|lenovo\.com|pcyes\.com\.br|concordia\.inf\.br|mibrasil\.com\.br|kalunga\.com\.br|store\.steampowered\.com|steampowered\.com|xbox\.com|microsoft\.com|gog\.com|nintendo\.com|playstation\.com|mercadolivre\.com\.br|muquiranatech\.com\.br)$/;
+const PERMITIDOS = /(^|\.)(awin1\.com|shopee\.com\.br|shope\.ee|s\.shopee\.com\.br|kabum\.com\.br|amazon\.com\.br|lmdee\.link|aliexpress\.com|s\.click\.aliexpress\.com|samsung\.com|motorola\.com\.br|lenovo\.com|pcyes\.com\.br|concordia\.inf\.br|mibrasil\.com\.br|kalunga\.com\.br|store\.steampowered\.com|steampowered\.com|xbox\.com|microsoft\.com|gog\.com|nintendo\.com|playstation\.com|mercadolivre\.com\.br|muquiranatech\.com\.br)$/;
 const CONTADOR = "https://muquirana-alertas.renanmazzeo.workers.dev/clique";
 
 export async function onRequestGet({ request, waitUntil }) {

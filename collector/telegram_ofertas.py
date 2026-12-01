@@ -187,7 +187,7 @@ def texto(p, a, loja):
         selo = ("🟢 <b>Até o Muquirana compra</b>" if a["up"] <= 0.02 else "🔵 <b>Muquirana aprova</b>") +             (" · Black Firmeza" if a["vs"] <= -0.08 else "")
     linhas = [selo, "",
               f"<b>{e(p['n'])}</b>", ""]
-    preco = f"💰 <b>{reais(p['cur'])}</b> à vista"
+    preco = f"💰 <b>{reais(p['cur'])}</b> " + ("(preço cheio; no Pix sai mais barato)" if p["st"] == "shopee" else "à vista")
     if p.get("parc"):
         c = p["parc"]
         preco += f"\nou {c['n']}x de {reais(c['v'])} {'com' if c.get('juros') else 'sem'} juros"

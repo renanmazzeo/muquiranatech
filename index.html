@@ -486,6 +486,7 @@ const STORES={
   // afil: o link de comissão (Lomadee) abre a própria página do produto (testado em 27/11)
   pcyes:{n:'PCYes',c:'#00a3e0',d:'pcyes.com.br',s:q=>`https://www.pcyes.com.br/search?q=${enc(q)}`,afil:1},
   concordia:{n:'Concórdia',c:'#0057b8',d:'concordia.inf.br',s:q=>`https://www.concordia.inf.br/loja/busca.php?loja=740836&palavra_busca=${enc(q)}`,afil:1},
+  shopee:{n:'Shopee',c:'#ee4d2d',d:'shopee.com.br',s:q=>`https://shopee.com.br/search?keyword=${enc(q)}`,pixExtra:1},
   aliexpress:{n:'AliExpress',c:'#ff4747',d:'aliexpress.com',s:q=>`https://pt.aliexpress.com/w/wholesale-${enc(q)}.html`},
   nintendo:{n:'Nintendo eShop',c:'#e60012',d:'nintendo.com',s:q=>`https://www.nintendo.com/pt-br/search/#q=${enc(q)}`},
   gog:{n:'GOG',c:'#86328a',d:'gog.com',s:q=>`https://www.gog.com/en/games?query=${enc(q)}`},
@@ -1033,7 +1034,7 @@ function openModal(p){
   m.innerHTML=`<button class="x" aria-label="Fechar">×</button>
     <div class="mh"><div class="thumb" style="--c:${t.c};color:${t.c}">${thumb(p,34)}</div>
       <div><span class="store">${logo(p.st,18)}${st.n}</span><h2>${p.n}</h2><div class="trust" style="margin-top:4px">${shield(13)}${p.seller||'Vendido e entregue por '+st.n}</div></div></div>
-    <div class="mprice"><div class="now"><strong>${fmtc(s.cur)}</strong><span class="pix">à vista no Pix</span>
+    <div class="mprice"><div class="now"><strong>${fmtc(s.cur)}</strong><span class="pix">${st.pixExtra?'preço cheio · no Pix pode sair mais barato':'à vista no Pix'}</span>
         ${s.off>=.01?`<div class="sub"><s>${fmtc(s.full)}</s> · <span class="off">−${Math.round(s.off*100)}% vs preço cheio</span></div>`:''}
         ${parcTxt(p,1)}
         <div class="seen">${p.at?`Preço visto na loja ${dia(new Date(p.at))} às ${hm(new Date(p.at))}. Pode ter mudado desde então.`:''}${endsTxt(p)?` <b>⏱ ${endsTxt(p)}</b>`:''}</div></div>

@@ -88,7 +88,7 @@ def oferta(i, total, p, a, loja):
   <div style="display:inline-block;font:800 34px ui-monospace,Consolas,monospace;color:{selo[1]};border:3px solid {selo[1]};border-radius:999px;padding:10px 26px">{selo[0].upper()}</div>
   <div style="font:700 48px/1.25 'Segoe UI';margin-top:30px">{nome}</div>
   <div style="font:900 110px ui-monospace,Consolas,monospace;margin-top:24px;letter-spacing:-3px">{tg.reais(p['cur'])}</div>
-  <div style="font:500 38px 'Segoe UI';color:#b7c2d8">à vista {('· ' + parc) if parc else ''}</div>
+  <div style="font:500 38px 'Segoe UI';color:#b7c2d8">{'preço cheio · no Pix sai mais barato' if p['st'] == 'shopee' else 'à vista'} {('· ' + parc) if parc else ''}</div>
   <div style="font:700 44px 'Segoe UI';margin-top:26px" class="l">{abaixo}</div>
   <div style="font:600 40px 'Segoe UI';margin-top:12px;color:#e8eef9">{recorde} · {e(loja['nome'])}</div>
 </div>

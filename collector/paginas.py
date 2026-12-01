@@ -153,7 +153,7 @@ def pagina_produto(p, lojas, irmaos):
                      "url": p["url"], "seller": {"@type": "Organization", "name": loja["nome"]}}}
     corpo = f"""<nav class="bc"><a href="/">Início</a> › <a href="/categoria/{p['cat']}/">{e(cat)}</a></nav>
 <h1>{e(p['n'])}</h1>
-<div class="box pr"><div><div class="v">{reais(p['cur'])}</div>{de}{parc}{fim}<div class="sm">à vista na <b>{e(loja['nome'])}</b> ·
+<div class="box pr"><div><div class="v">{reais(p['cur'])}</div>{de}{parc}{fim}<div class="sm">{'preço cheio (no Pix pode sair mais barato)' if p['st'] == 'shopee' else 'à vista'} na <b>{e(loja['nome'])}</b> ·
 conferido em {dbr(p['at'])}</div></div><div style="min-width:240px;flex:1;max-width:330px">
 <a class="bt go" href="{e(link)}" rel="nofollow sponsored noopener" target="_blank">Ver na {e(loja['nome'])} →</a>
 <a class="bt tg" href="{alerta}" rel="nofollow noopener" target="_blank">✈ Me avise quando baixar</a></div></div>
