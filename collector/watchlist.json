@@ -156,6 +156,15 @@
         {"path": "energia", "cat": "rede"}
       ]
     },
+    "shopee": {
+      "nome": "Shopee",
+      "onde": "teste",
+      "pausa": 1.2,
+      "vendedores_confiaveis": ["só lojas oficiais de marcas com selo Shopee Mall (collector/shopee.py, LOJAS)"],
+      "not": ["recondicionado", "usado", "seminovo", "capa ", "capinha", "pelicula", "kit 2", "kit 3"],
+      "buscas": [],
+      "catalogo": [{"path": "lojas-oficiais", "cat": "perif"}]
+    },
     "aliexpress": {
       "nome": "AliExpress",
       "pausa": 1.2,
