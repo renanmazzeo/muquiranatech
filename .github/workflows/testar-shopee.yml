@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/checkout@v4
       - name: Testar a API
         env:
           APP_ID: ${{ secrets.SHOPEE_APP_ID }}
@@ -39,6 +40,17 @@ jobs:
               except ValueError:
                   return r.status_code, {"texto": r.text[:300]}
 
+          # amostra do coletor para conferir preço na página
+          import random, sys
+          sys.path.insert(0, "collector")
+          os.environ.update({"SHOPEE_APP_ID": APP, "SHOPEE_SECRET": SEC})
+          import shopee
+          shopee.LOJAS = {k: v for k, v in shopee.LOJAS.items() if v in ("Logitech", "Redragon", "TP-Link", "Edifier", "Intelbras")}
+          its = shopee.catalogo(max_paginas=2)
+          random.seed(5)
+          for i in random.sample(its, min(8, len(its))):
+              print(f"   AMOSTRA R$ {i['price']} | {i['seller']} | {i['cat']} | {i['name'][:55]} | https://shopee.com.br/product/{[k for k,v in shopee.LOJAS.items() if v+' (loja oficial)'==i['seller']][0]}/{i['code']}")
+          raise SystemExit(0)
           # lojas OFICIAIS (Shopee Mall = shopType 1) de tecnologia e quantos produtos cada uma tem
           lojas = {}
           for termo in ["xiaomi", "samsung", "jbl", "lenovo", "motorola", "kingston", "logitech", "multilaser", "intelbras",

@@ -161,7 +161,7 @@
       "onde": "teste",
       "pausa": 1.2,
       "vendedores_confiaveis": ["só lojas oficiais de marcas com selo Shopee Mall (collector/shopee.py, LOJAS)"],
-      "not": ["recondicionado", "usado", "seminovo", "capa ", "capinha", "pelicula", "kit 2", "kit 3"],
+      "not": ["recondicionado", "usado", "seminovo", "capa ", "capinha", "pelicula", "kit 2", "kit 3", "automotiva", "automotivo", "pulseira relogio", "pulseira para", "pulseira de", "lampada"],
       "buscas": [],
       "catalogo": [{"path": "lojas-oficiais", "cat": "perif"}]
     },
