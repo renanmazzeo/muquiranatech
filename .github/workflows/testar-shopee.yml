@@ -21,6 +21,7 @@ jobs:
           python - <<'EOF'
           import hashlib, json, os, time, requests
           APP, SEC = [(os.environ.get(k) or "").strip() for k in ("APP_ID", "SECRET")]
+          print(f"tamanhos (sem mostrar): app_id={len(APP)} só números={APP.isdigit()} | secret={len(SEC)} só letras/números={SEC.isalnum()}")
           if not (APP and SEC):
               raise SystemExit("Faltam os secrets SHOPEE_APP_ID e SHOPEE_SECRET")
           URL = "https://open-api.affiliate.shopee.com.br/graphql"
