@@ -138,6 +138,8 @@ header .wrap{display:flex;align-items:center;gap:20px;height:66px}
 a.cta{display:block;text-align:center;text-decoration:none}
 /* "Me avise quando baixar": abre o @MuquiranaTechBot com o produto (alertas/worker.js) */
 .alerta{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-top:10px;padding:11px 14px;border-radius:12px;color:#fff;font-weight:700;font-size:14.5px;background:linear-gradient(90deg,#2aabee,#1e88d0);box-shadow:0 6px 20px -6px rgba(42,171,238,.7);transition:.15s}
+.share{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:11px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--txt);font-weight:700;font-size:14px;cursor:pointer}
+.share:hover{border-color:#38466a}
 .alerta:hover{transform:translateY(-1px);box-shadow:0 10px 26px -6px rgba(42,171,238,.9)}.alerta small{font-weight:500;color:rgba(255,255,255,.8)}
 .tag{font:700 11px var(--mono);letter-spacing:.6px;padding:4px 8px;border-radius:6px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);white-space:nowrap}
 .prod{display:flex;gap:12px;align-items:center}
@@ -700,6 +702,12 @@ const comTag=(u,t)=>u+(u.includes('?')?'&':'?')+'tag='+t;
 const goUrl=p=>{const st=STORES[p.st];return st.apoio&&p.cod?st.apoio:st.afil?AFIL(p.url):st.tag?comTag(p.url,st.tag):p.url};
 const goClick=p=>STORES[p.st].apoio&&p.cod?` onclick="copiar('${p.cod}')"`:'';
 function copiar(t){try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch(e){}}
+// endereço da página do produto (gerada por collector/paginas.py; o slug tem que ser o mesmo de lá)
+const urlProduto=p=>`https://muquiranatech.com.br/produto/${slug(p.n).slice(0,80).replace(/-+$/,'')}-${p.st}-${slug(p.cod)}/`;
+// celular: menu de compartilhar do aparelho (WhatsApp, Telegram...); PC: copia o link
+function compartilhar(i,btn){const p=P[i],url=urlProduto(p),txt=`${p.n} por ${fmtc(p.s.cur)} na ${STORES[p.st].n}. Veja o histórico de preço no MuquiranaTech:`;
+  if(navigator.share){navigator.share({title:p.n,text:txt,url}).catch(()=>{});return}
+  copiar(url);const o=btn.innerHTML;btn.textContent='✅ Link copiado! Cole onde quiser';setTimeout(()=>btn.innerHTML=o,2500)}
 const goDica=p=>STORES[p.st].apoio&&p.cod?`<div class="dica">📋 Ao clicar, copiamos o código <b>${p.cod}</b>: cole na busca da ${STORES[p.st].n} para achar este produto.</div>`:'';
 function parcTxt(p,longo){const c=p.parc;if(!c)return '';
   const j=c.juros?'com juros':'sem juros';
@@ -1022,7 +1030,7 @@ function openModal(p){
         ${s.off>=.01?`<div class="sub"><s>${fmtc(s.full)}</s> · <span class="off">−${Math.round(s.off*100)}% vs preço cheio</span></div>`:''}
         ${parcTxt(p,1)}
         <div class="seen">${p.at?`Preço visto na loja ${dia(new Date(p.at))} às ${hm(new Date(p.at))}. Pode ter mudado desde então.`:''}${endsTxt(p)?` <b>⏱ ${endsTxt(p)}</b>`:''}</div></div>
-      <a class="cta" href="${goUrl(p)}" target="_blank" rel="noopener sponsored"${goClick(p)}>Ver na ${st.n} →</a>${goDica(p)}${REAL?`<a class="alerta" href="https://t.me/MuquiranaTechBot?start=a_${p.st}_${p.cod}_${Math.round(p.s.cur*100)}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1 1.4 11.6c-1-.3-1.1-1 .2-1.5L20.5 2.8c.9-.3 1.7.2 1.4 1.5z"/></svg> Me avise quando baixar <small>pelo Telegram</small></a>`:''}</div>
+      <a class="cta" href="${goUrl(p)}" target="_blank" rel="noopener sponsored"${goClick(p)}>Ver na ${st.n} →</a>${goDica(p)}${REAL?`<a class="alerta" href="https://t.me/MuquiranaTechBot?start=a_${p.st}_${p.cod}_${Math.round(p.s.cur*100)}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1 1.4 11.6c-1-.3-1.1-1 .2-1.5L20.5 2.8c.9-.3 1.7.2 1.4 1.5z"/></svg> Me avise quando baixar <small>pelo Telegram</small></a>`:''}${REAL?`<button class="share" onclick="compartilhar(${p.id},this)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Compartilhar</button>`:''}</div>
     ${cupsDe(p).length?`<div class="box cupm"><h5><svg class="tagi" width="16" height="16" viewBox="-0.5 -3.5 25 25" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" stroke="#00e5ff" stroke-width="2.2"/><path d="M8 8C5.6 6.4 3.4 4.2 2.2 1.8 1.2-.2 2.4-2.2 4.6-2.2 6.6-2.2 8-.8 8.4 1" stroke="#a6ff3b" stroke-width="1.8"/><circle cx="8" cy="8" r="1.8" fill="#a6ff3b"/></svg> Cupom de desconto do Muquirana</h5>${cupsDe(p).map(c=>{const v=comCupom(p,c),i=CUP.indexOf(c);
       return `<div class="cupr"><code>${c.codigo}</code><div class="ct">${c.titulo}<small>${c.ate?'Válido até '+dia(new Date(c.ate))+' às '+hm(new Date(c.ate)):''}${c.minimo?(c.ate?' · ':'')+'compra mínima '+fmt(c.minimo):''}</small>${v!=null?`<div class="cp">Com o cupom: <b>${fmtc(v)}</b> <small style="color:var(--dim)">(estimado)</small></div>`:''}</div>
         <button class="cupgo" data-pid="${p.id}" onclick="cupGo(${i},this)">Copiar cupom e ver o produto na loja →</button></div>`}).join('')}

@@ -39,7 +39,8 @@ e = html.escape
 
 
 def slug(t):
-    t = unicodedata.normalize("NFD", t).encode("ascii", "ignore").decode().lower()
+    """Igual ao slug() do index.html (o botão Compartilhar monta o mesmo endereço): tira acentos e troca o resto por "-"."""
+    t = "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c)).lower()
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:80].strip("-")
 
 
@@ -115,10 +116,10 @@ td{padding:7px 4px;border-top:1px solid #1c2538}td:last-child{text-align:right;f
 footer{color:#5d6a85;font-size:12.5px;padding:30px 0}h2{font-size:18px;margin:22px 0 8px}"""
 
 
-def pagina(titulo, desc, canonico, corpo, extra_head=""):
+def pagina(titulo, desc, canonico, corpo, extra_head="", imagem=None):
     return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titulo)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{SITE}{canonico}">
-<meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{SITE}/og.png">
+<meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{e(imagem or SITE + '/og.png')}"><meta property="og:url" content="{SITE}{canonico}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><style>{CSS}</style>{extra_head}</head><body>
 <header><div class="w"><a class="lg" href="/">Muquirana<b>Tech</b></a></div></header><main class="w">{corpo}</main>
 <footer class="w">Preços conferidos pelo MuquiranaTech nas páginas das lojas; podem mudar a qualquer momento. Alguns links são de
@@ -163,7 +164,7 @@ conferido em {dbr(p['at'])}</div></div><div style="min-width:240px;flex:1;max-wi
 <h2>Menor preço de cada mês</h2><div class="box"><table>{tabela}</table></div>
 {f'<h2>Mais {e(cat.lower())} no MuquiranaTech</h2><div class="box lst">{outros}</div>' if outros else ''}"""
     return pagina(titulo, desc, url_produto(p), corpo,
-                  f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
+                  f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>', p.get("img"))
 
 
 def nota(p):
