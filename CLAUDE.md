@@ -98,7 +98,7 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   Mosaicos do perfil: `marca/mosaico.py`.
 - **Stories:** 3 lotes por dia (11h, 17h, 20h), com memória (`.stories/` no cache): não repete produto em 3 dias.
 - **Carrossel da semana** (`marca/carrossel.py` + `carrossel.yml`): domingo 10h, "Top 5 ofertas da semana" (7 imagens
-  1080x1350 + legenda) mandado ao dono; é 1 post na grade (o dono protege o mosaico: Reels fora da grade).
+  1080x1350 + legenda) mandado ao dono; é 1 post na grade. Reels ficam NA GRADE (no Instagram do dono, "remover da grade" esconde o Reel dos visitantes; 02/12).
 - **Reels** (`marca/reels.py` + `.github/workflows/reels.yml`): todo dia 10h (dia par fraude, ímpar firmeza), vídeo 18 s "Essa promoção é fraude?"
   com produto real de histórico LIMPO (sem saltos > 45%/dia nem máx/mín > 1,8); quadros
   pelo navegador + ffmpeg (imageio-ffmpeg); robô manda vídeo + legenda ao dono; sem som (música no Instagram).
