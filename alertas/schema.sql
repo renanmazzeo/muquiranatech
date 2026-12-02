@@ -19,3 +19,16 @@ create table if not exists cliques (
   n integer not null default 0,
   primary key (dia, produto, origem)
 );
+
+-- Vendas pelos nossos links (APIs de afiliados), sem dados do comprador. Atualizado por collector/vendas.py.
+create table if not exists vendas (
+  id text primary key,             -- "loja:pedido:item"
+  loja text not null,
+  dia text not null,               -- AAAA-MM-DD da compra
+  produto text,
+  valor real,                      -- valor da compra (na moeda abaixo)
+  comissao real,                   -- comissão estimada ou confirmada
+  moeda text,
+  status text,                     -- pendente, confirmada, cancelada
+  visto text                       -- quando o robô viu pela 1ª vez
+);

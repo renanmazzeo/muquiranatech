@@ -118,6 +118,10 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
 - Telegram, avisos "Baixou!" e páginas do Google: o link da loja passa por `muquiranatech.com.br/ir?u=&p=&o=`
   (`functions/ir.js`, Cloudflare Pages Function), que conta e redireciona só para lojas conhecidas.
 - Relatório: o dono manda `/cliques` ao @MuquiranaTechBot (só responde ao secret `DONO` = `TELEGRAM_DONO`).
+- **Vendas** (`collector/vendas.py` + `.github/workflows/vendas.yml`, a cada 3 h): pedidos dos últimos 30 dias nas APIs
+  de afiliados (AliExpress `order.list`, Shopee `conversionReport`, Awin `transactions`), tabela `vendas` do D1 (sem
+  dados do comprador); venda nova = aviso "💰 Nova venda" ao dono; resumo no fim do `/cliques`. Amazon e Lomadee não
+  têm API de pedidos (ver nos painéis). 1ª venda: controle GameSir no AliExpress, 01/12 (US$ 2,63 de comissão).
 
 ## Cupons (janela do produto)
 - `collector/cupons.py`: junta `data/cupons.json` (cupons à mão, ex.: exclusivo que uma loja mandou) e

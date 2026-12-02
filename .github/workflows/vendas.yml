@@ -1,0 +1,33 @@
+# Vendas pelos nossos links: a cada 3 h busca os pedidos nas APIs de afiliados (AliExpress, Shopee, Awin/KaBuM!),
+# guarda no banco D1 (sem dados do comprador) e avisa o dono no Telegram quando aparece venda nova.
+# O resumo aparece no /cliques do @MuquiranaTechBot. Não faz commit (não gasta build).
+name: Vendas
+on:
+  schedule:
+    - cron: "40 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: vendas
+jobs:
+  vendas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install requests
+      - name: Buscar vendas e avisar
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
+          ALIEXPRESS_APP_KEY: ${{ secrets.ALIEXPRESS_APP_KEY }}
+          ALIEXPRESS_APP_SECRET: ${{ secrets.ALIEXPRESS_APP_SECRET }}
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
+          AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
+        run: python collector/vendas.py

@@ -135,6 +135,9 @@ async function relatorio(env, chat) {
     q("select produto, sum(n) n from cliques where dia >= ? group by produto order by n desc limit 10"),
     q("select dia, sum(n) n from cliques where dia >= ? group by dia order by dia"),
   ]);
+  const desde30 = new Date(Date.now() - 3 * 3600e3 - 29 * 864e5).toISOString().slice(0, 10);
+  const vendas = (await env.DB.prepare("select loja, moeda, status, count(*) n, sum(valor) v, sum(comissao) c from vendas " +
+    "where dia >= ? group by loja, moeda, status order by loja").bind(desde30).all()).results;
   const nomes = await Promise.all(prods.map((p) => nomeDo(p.produto)));
   const L = (arr, f) => arr.map(f).join("\n") || "—";
   return enviar(env, chat,
@@ -154,7 +157,15 @@ ${L(origens, (o) => `${o.origem}: ${o.n}`)}
 
 ` +
     `<b>Produtos mais clicados</b>
-${L(prods, (p, i) => `${i + 1}. ${esc((nomes[i] || p.produto).slice(0, 60))}: ${p.n}`)}`);
+${L(prods, (p, i) => `${i + 1}. ${esc((nomes[i] || p.produto).slice(0, 60))}: ${p.n}`)}` +
+    `
+
+💰 <b>Vendas pelos seus links (30 dias)</b>
+` +
+    (vendas.length ? vendas.map((v) => `${esc(LOJAS[v.loja] || v.loja)} · ${v.status}: ${v.n} pedido(s), comissão ` +
+      `${v.moeda === "USD" ? "US$" : "R$"} ${Number(v.c || 0).toFixed(2)}`).join("\n") : "nenhuma ainda") +
+    `
+<i>Amazon e Lomadee: veja nos painéis deles.</i>`);
 }
 
 export default {
