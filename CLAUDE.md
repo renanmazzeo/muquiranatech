@@ -96,8 +96,11 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   (capa, 6 ofertas pela mesma regra do canal, 2 lotes: 11h e 17h com ofertas diferentes, convite para o Telegram) e o robô manda as imagens e os links
   ao dono no Telegram (secret `TELEGRAM_DONO`); o dono posta à mão (API da Meta não põe link em story).
   Mosaicos do perfil: `marca/mosaico.py`.
-- **Reels** (`marca/reels.py` + `.github/workflows/reels.yml`): seg/qua/sex 10h, vídeo 18 s "Essa promoção é fraude?"
-  (seg/sex fraude, qua firmeza) com produto real de histórico LIMPO (sem saltos > 45%/dia nem máx/mín > 1,8); quadros
+- **Stories:** 3 lotes por dia (11h, 17h, 20h), com memória (`.stories/` no cache): não repete produto em 3 dias.
+- **Carrossel da semana** (`marca/carrossel.py` + `carrossel.yml`): domingo 10h, "Top 5 ofertas da semana" (7 imagens
+  1080x1350 + legenda) mandado ao dono; é 1 post na grade (o dono protege o mosaico: Reels fora da grade).
+- **Reels** (`marca/reels.py` + `.github/workflows/reels.yml`): todo dia 10h (dia par fraude, ímpar firmeza), vídeo 18 s "Essa promoção é fraude?"
+  com produto real de histórico LIMPO (sem saltos > 45%/dia nem máx/mín > 1,8); quadros
   pelo navegador + ffmpeg (imageio-ffmpeg); robô manda vídeo + legenda ao dono; sem som (música no Instagram).
 
 ## Alertas "Me avise quando baixar" (robô do Telegram, sem login no site)

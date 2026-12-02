@@ -1,11 +1,11 @@
-# Reels do Instagram: segunda, quarta e sexta às 10h (Brasília) gera um vídeo "Essa promoção é fraude?" com um produto
+# Reels do Instagram: todo dia às 10h (Brasília) gera um vídeo "Essa promoção é fraude?" com um produto
 # real (segunda e sexta: fraude desmascarada; quarta: promoção de verdade) e o @MuquiranaTechBot manda o vídeo e a
 # legenda ao dono no Telegram. O dono posta como Reel e escolhe a música no Instagram. Não faz commit (não gasta build);
 # os produtos já usados ficam no cache do GitHub (.reels/feitos.json) para não repetir.
 name: Reels do Instagram
 on:
   schedule:
-    - cron: "0 13 * * 1,3,5"   # 10h00 Brasília, segunda, quarta e sexta
+    - cron: "0 13 * * *"   # 10h00 Brasília, todo dia (dia par: fraude; dia ímpar: firmeza)
   workflow_dispatch:
     inputs:
       tipo:
@@ -36,5 +36,5 @@ jobs:
           TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
         run: |
           tipo="${{ inputs.tipo }}"
-          if [ -z "$tipo" ]; then [ "$(date -u +%u)" = 3 ] && tipo=firmeza || tipo=fraude; fi
+          if [ -z "$tipo" ]; then [ $(( $(date -u +%-d) % 2 )) = 0 ] && tipo=fraude || tipo=firmeza; fi
           python marca/reels.py "$RUNNER_TEMP/reels" "$tipo" --enviar || python marca/reels.py "$RUNNER_TEMP/reels" "$([ "$tipo" = fraude ] && echo firmeza || echo fraude)" --enviar

@@ -1,0 +1,25 @@
+# Carrossel semanal do feed do Instagram "Top 5 ofertas da semana": domingo às 10h (Brasília) o robô gera 7 imagens
+# (capa, 5 ofertas e convite) e manda ao dono no Telegram com a legenda. Um carrossel é UM post na grade.
+name: Carrossel da semana
+on:
+  schedule:
+    - cron: "0 13 * * 0"   # domingo 10h00 Brasília
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  carrossel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install requests playwright && python -m playwright install --with-deps chromium
+      - run: sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null || true
+      - name: Gerar e mandar ao dono
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
+        run: python marca/carrossel.py "$RUNNER_TEMP/carrossel" --enviar

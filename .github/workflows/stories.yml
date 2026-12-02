@@ -7,6 +7,7 @@ on:
   schedule:
     - cron: "0 14 * * *"   # 11h00 Brasília: 1º lote
     - cron: "0 20 * * *"   # 17h00 Brasília: 2º lote (ofertas diferentes)
+    - cron: "0 23 * * *"   # 20h00 Brasília: 3º lote
   workflow_dispatch:
     inputs:
       n:
