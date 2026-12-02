@@ -40,6 +40,17 @@ jobs:
               except ValueError:
                   return r.status_code, {"texto": r.text[:300]}
 
+          # PEDIDOS feitos pelos nossos links (últimos 7 dias, qualquer status)
+          import datetime as dtm
+          fim = dtm.datetime.utcnow() + dtm.timedelta(hours=8)  # a API usa o horário da China (UTC+8)
+          ini = fim - dtm.timedelta(days=7)
+          for status in ("Payment Completed", "Buyer Confirmed Receipt", ""):
+              extra = {"status": status} if status else {}
+              st, j = chamar("aliexpress.affiliate.order.list", start_time=ini.strftime("%Y-%m-%d %H:%M:%S"),
+                             end_time=fim.strftime("%Y-%m-%d %H:%M:%S"), page_size=50, page_no=1, **extra,
+                             fields="order_id,order_status,paid_amount,estimated_paid_commission,commission_rate,product_title,paid_time,tracking_id,sub_order_id")
+              print(f"== pedidos ({status or 'sem filtro'}):", json.dumps(j, ensure_ascii=False)[:1500])
+          raise SystemExit(0)
           # resultado do coletor: lojas, categorias do site e amostra para conferir na página
           import random, sys
           sys.path.insert(0, "collector")
