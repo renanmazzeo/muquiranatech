@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      contents: read
     outputs:
       rodar: ${{ steps.c.outputs.rodar }}
     steps:
@@ -34,9 +35,13 @@ jobs:
         run: |
           rodar=true
           if [ "${{ github.event.schedule }}" = "17 */6 * * *" ]; then
-            ultima=$(gh run list --workflow coletar.yml --limit 5 --json databaseId,createdAt,conclusion               -q "[.[] | select(.databaseId != ${{ github.run_id }}) | select(.conclusion != \"skipped\")][0].createdAt" || true)
-            if [ -n "$ultima" ] && [ $(( $(date +%s) - $(date -d "$ultima" +%s) )) -lt $(( 5 * 3600 )) ]; then
-              echo "Outra coleta começou em $ultima (menos de 5 h): esta fica de fora"; rodar=false
+            # pula se os preços foram atualizados há menos de 5 h (commit "Preços de") ou se outra coleta está rodando
+            ultima=$(gh api "repos/$GH_REPO/commits?path=data.js&per_page=30" -q '[.[] | select(.commit.message | startswith("Preços de"))][0].commit.committer.date' || true)
+            rodando=$(gh run list --workflow coletar.yml --limit 5 --json databaseId,status -q "[.[] | select(.databaseId != ${{ github.run_id }}) | select(.status != \"completed\")] | length" || echo 0)
+            if [ "${rodando:-0}" != 0 ]; then
+              echo "Outra coleta está rodando: esta fica de fora"; rodar=false
+            elif [ -n "$ultima" ] && [ $(( $(date +%s) - $(date -d "$ultima" +%s) )) -lt $(( 5 * 3600 )) ]; then
+              echo "Preços atualizados em $ultima (menos de 5 h): esta fica de fora"; rodar=false
             fi
           fi
           echo "rodar=$rodar" >> "$GITHUB_OUTPUT"
