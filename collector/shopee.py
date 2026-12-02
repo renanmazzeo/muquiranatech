@@ -31,7 +31,7 @@ class Blocked(Exception):
     pass
 
 
-def gql(query, tentativas=3):
+def gql(query, tentativas=5):
     app, sec = [(os.environ.get(k) or "").strip() for k in ("SHOPEE_APP_ID", "SHOPEE_SECRET")]
     if not (app and sec):
         raise RuntimeError("faltam os secrets da Shopee")
@@ -49,7 +49,7 @@ def gql(query, tentativas=3):
         msg = json.dumps(j["errors"])[:200]
         if "10000" not in msg or i == tentativas - 1:  # 10000 = "System Error" passageiro: tenta de novo
             raise RuntimeError(f"Shopee: {msg}")
-        time.sleep(3 * (i + 1))
+        time.sleep(5 * (i + 1))  # 5, 10, 15, 20 s
     return {}
 
 
@@ -70,23 +70,35 @@ def _item(p, loja):
             "available": True, "offer_ends": None, "cat": cat}
 
 
+def _loja(sid, loja, out, pausa, max_paginas):
+    """Lê as páginas de uma loja. Devolve False se a API falhou no meio (para tentar de novo depois)."""
+    for pg in range(1, max_paginas + 1):
+        try:
+            d = gql('{productOfferV2(shopId: %d, limit: 50, page: %d) {nodes {%s} pageInfo {hasNextPage}}}' % (sid, pg, CAMPOS))
+        except Blocked:
+            raise
+        except Exception as e:  # noqa: BLE001
+            print(f"  ! Shopee {loja} pág {pg}: {str(e)[:120]}")
+            return False
+        res = d.get("productOfferV2") or {}
+        for p in res.get("nodes") or []:
+            it = _item(p, loja)
+            if it:
+                out.setdefault(it["code"], it)
+        time.sleep(pausa)
+        if not (res.get("pageInfo") or {}).get("hasNextPage"):
+            return True
+    return True
+
+
 def catalogo(path="lojas-oficiais", pausa=1.2, max_paginas=20):
-    out = {}
-    for sid, loja in LOJAS.items():
-        for pg in range(1, max_paginas + 1):
-            try:
-                d = gql('{productOfferV2(shopId: %d, limit: 50, page: %d) {nodes {%s} pageInfo {hasNextPage}}}' % (sid, pg, CAMPOS))
-            except Blocked:
-                raise
-            except Exception as e:  # noqa: BLE001 — uma loja com erro não derruba as outras
-                print(f"  ! Shopee {loja} pág {pg}: {e}")
-                break
-            res = d.get("productOfferV2") or {}
-            for p in res.get("nodes") or []:
-                it = _item(p, loja)
-                if it:
-                    out.setdefault(it["code"], it)
-            time.sleep(pausa)
-            if not (res.get("pageInfo") or {}).get("hasNextPage"):
-                break
+    """As lojas oficiais; as que falharam (erro passageiro "System Error" da API) ganham mais 2 passadas no fim."""
+    out, falhas = {}, list(LOJAS.items())
+    for passada in range(3):
+        if passada:
+            print(f"  Shopee: nova tentativa em {len(falhas)} loja(s)")
+            time.sleep(30)
+        falhas = [(sid, loja) for sid, loja in falhas if not _loja(sid, loja, out, pausa, max_paginas)]
+        if not falhas:
+            break
     return list(out.values())
