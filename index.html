@@ -597,7 +597,8 @@ const monthPts=h=>h.map((v,i)=>v==null?null:[`${Math.floor((M0+i)/12)}-${String(
    FIRMEZA : hoje está 8%+ abaixo do normal                                                              */
 /* ---------- calendário das datas de promoção (Brasil) ----------
    A conta de Fraude × Firmeza roda o ano todo (os preços são gravados todo dia). O que muda com a data é a vitrine:
-   na temporada da Black (1/11 até 1 semana depois da Cyber Monday) aparece tudo como "Black Fraude × Black Firmeza";
+   como nas grandes lojas: Black (1/11 até o domingo depois da Black Friday) = "Black Fraude × Black Firmeza", Cyber Monday
+   (da segunda até 1 semana depois) = "Cyber Fraude × Cyber Firmeza", depois Natal;
    nas outras datas, a mesma seção com o nome da data; fora delas, a seção e o botão do cabeçalho somem e ficam só os
    avisos dentro de cada produto ("Desconto maquiado" / "Desconto real"). Teste: ?temporada=black|maes|fora */
 function temporada(hoje){
@@ -605,19 +606,23 @@ function temporada(hoje){
   const nDom=(m,n)=>{const d=D(m,1);return mais(d,(7-d.getDay())%7+7*(n-1))}; // n-ésimo domingo do mês
   const qui=D(11,1),bf=mais(qui,(4-qui.getDay()+7)%7+21+1),cm=mais(bf,3); // Black Friday = sexta depois da 4ª quinta de novembro
   const L=[
+    {k:'aulas',nome:'Volta às Aulas',curto:'Volta às aulas',de:D(1,15),ate:D(2,15)},
     {k:'consumidor',nome:'Dia do Consumidor',curto:'Consumidor',de:D(3,10),ate:D(3,20)},
     {k:'maes',nome:'Dia das Mães',curto:'Mães',de:mais(nDom(5,2),-12),ate:mais(nDom(5,2),1)},
     {k:'namorados',nome:'Dia dos Namorados',curto:'Namorados',de:D(6,1),ate:D(6,12)},
     {k:'pais',nome:'Dia dos Pais',curto:'Pais',de:mais(nDom(8,2),-12),ate:mais(nDom(8,2),1)},
     {k:'brasil',nome:'Semana do Brasil',curto:'Semana BR',de:D(9,1),ate:D(9,15)},
+    {k:'gamer',nome:'Dia do Gamer',curto:'Gamer',de:D(8,22),ate:D(8,31)},
     {k:'criancas',nome:'Dia das Crianças',curto:'Crianças',de:D(10,1),ate:D(10,12)},
-    {k:'black',nome:'Black Friday',de:D(11,1),ate:mais(cm,7),black:1},
+    // como as grandes lojas: Black até o domingo, Cyber Monday da segunda até 1 semana depois, aí Natal
+    {k:'black',nome:'Black Friday',de:D(11,1),ate:mais(cm,-1),black:1,marca:'Black'},
+    {k:'cyber',nome:'Cyber Monday',curto:'Cyber',de:cm,ate:mais(cm,7),marca:'Cyber'},
     {k:'natal',nome:'Natal',curto:'Natal',de:mais(cm,8),ate:D(12,25)},
   ];
   const forcar=new URLSearchParams(location.search).get('temporada');
   const t=forcar?L.find(x=>x.k===forcar):L.find(x=>hoje>=x.de&&hoje<mais(x.ate,1));
   if(!t)return{on:false,fr:'Desconto maquiado',fi:'Desconto real'};
-  return t.black?{...t,on:true,fr:'Black Fraude',fi:'Black Firmeza'}:{...t,on:true,fr:'Fraude',fi:'Firmeza'};
+  return t.marca?{...t,on:true,fr:t.marca+' Fraude',fi:t.marca+' Firmeza'}:{...t,on:true,fr:'Fraude',fi:'Firmeza'};
 }
 const TEMP=temporada(new Date());
 const BF={normalDe:90,normalAte:31,esquenta:30,subiu:.08,quaseNormal:-.03,real:-.08,deFalso:.25};
@@ -977,7 +982,12 @@ function renderBlack(){
   // vitrine conforme a data (ver temporada())
   $('optFr').textContent='Só '+TEMP.fr;$('optFi').textContent='Só '+TEMP.fi;
   if(!TEMP.on){$('black').style.display='none';$('navbf').hidden=true;return}
-  if(!TEMP.black){
+  if(TEMP.marca&&!TEMP.black){  // ex.: Cyber Monday = "Cyber Fraude × Cyber Firmeza", como a Black
+    $('navbf').textContent=`${TEMP.marca.toUpperCase()} FRAUDE?`;
+    $('bfTit').innerHTML=`${TEMP.marca} <span class="fr">Fraude</span><span class="vs">×</span>${TEMP.marca} <span class="fi">Firmeza</span>`;
+    $('bfTxt').innerHTML=`Na ${TEMP.nome} tem loja que sobe o preço antes só para “baixar” na promoção e anunciar um descontão. O Muquirana compara o preço de hoje com o <b>preço normal dos 3 meses anteriores</b> e mostra quem está enganando e quem está dando desconto de verdade.`;
+    $('bfH4fr').textContent=TEMP.fr.toUpperCase();$('bfH4fi').textContent=TEMP.fi.toUpperCase();
+  }else if(!TEMP.black){
     // no celular, nome curto (ex.: "MÃES: FRAUDE?") para caber no cabeçalho
     $('navbf').innerHTML=`<span class="nl">${TEMP.nome.toUpperCase()}</span><span class="nc">${TEMP.curto.toUpperCase()}</span>: FRAUDE?`;
     $('bfTit').innerHTML=`${TEMP.nome}: <span class="fr">Fraude</span><span class="vs">×</span><span class="fi">Firmeza</span>`;

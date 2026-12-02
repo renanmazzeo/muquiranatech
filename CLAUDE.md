@@ -152,8 +152,10 @@ Faixa pelo quanto o preço de hoje está acima do menor preço já visto (`up`):
 
 ## Black Fraude × Black Firmeza
 - **Temporadas** (`temporada()` em `index.html`): a conta roda o ano todo; a seção e o botão do cabeçalho só aparecem
-  nas datas de promoção (Consumidor 10-20/3, Mães e Pais: 12 dias antes do 2º domingo até o dia seguinte, Namorados
-  1-12/6, Semana do Brasil 1-15/9, Crianças 1-12/10, Black 1/11 até Cyber Monday + 7, Natal até 25/12). Fora da Black
+  nas datas de promoção, no calendário das grandes lojas (Volta às Aulas 15/1-15/2, Consumidor 10-20/3, Mães e Pais:
+  12 dias antes do 2º domingo até o dia seguinte, Namorados 1-12/6, Dia do Gamer 22-31/8, Semana do Brasil 1-15/9,
+  Crianças 1-12/10, Black 1/11 até o domingo depois da Black Friday, Cyber Monday da segunda até +7 dias ("Cyber Fraude ×
+  Cyber Firmeza", campo `marca`), Natal até 25/12). Fora da Black
   os nomes viram "Fraude"/"Firmeza"; fora de temporada, só os avisos no produto ("Desconto maquiado"/"Desconto real").
   Teste: `?temporada=black|maes|fora`. Se mudar as datas, mude também `como-funciona.html`.
 Preço normal = mediana dos preços de 31 a 90 dias atrás (`BF` em `index.html`).
