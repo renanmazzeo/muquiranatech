@@ -311,3 +311,10 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - Site: botão Compartilhar (link da página do produto, foto na prévia do WhatsApp); tirado o botão repetido "Ir para a loja".
 - Awin respondeu: a aprovação da KaBuM! depende só da KaBuM!.
 
+### 01/12/2026 — conversa com o dono
+- KaBuM! aprovada na Awin (anunciante 17729): links de comissão no site, Telegram, avisos e páginas do Google. Awin API ok (sem cupons com código por enquanto; regra: só cupons enviados pela Awin).
+- Shopee no ar (`collector/shopee.py`): só lojas oficiais Mall de tecnologia, preço cheio (dono conferiu 4 de 4; Pix mais barato, com aviso no site). 599 produtos na 1ª coleta; robô agora tenta de novo as lojas com erro passageiro da API.
+- Contador de cliques (`/cliques` no robô), Reels automáticos seg/qua/sex, botão Compartilhar, sem botão repetido "Ir para a loja".
+- Canal e stories sem ofertas repetidas (mesmo nome em outra loja e mesma família/série).
+- Amazon: coletas de 30/11 e 1/12 às 19h vieram com 0 (bloqueio temporário); rodada manual às 20h27 trouxe 1.358. A tarefa do Windows agora acorda o PC suspenso.
+
