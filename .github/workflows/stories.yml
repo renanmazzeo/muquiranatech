@@ -25,6 +25,11 @@ jobs:
           python-version: "3.13"
       - run: pip install requests playwright && python -m playwright install --with-deps chromium
       - run: sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null || true
+      - uses: actions/cache@v4
+        with:
+          path: .stories
+          key: stories-postados-${{ github.run_id }}
+          restore-keys: stories-postados-
       - name: Gerar e mandar ao dono
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

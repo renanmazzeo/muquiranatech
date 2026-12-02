@@ -8,6 +8,7 @@ Sai: 1-capa, 2..N ofertas (uma por story) e um final "entre no canal". As partes
 """
 import datetime as dt
 import html
+import json
 import pathlib
 import sys
 
@@ -131,7 +132,19 @@ def enviar(imagens, escolha):
 
 def main():
     dados, info = tg.carregar_dados(), tg.lojas()
-    escolha = tg.escolher(dados, N * LOTE, {})[(LOTE - 1) * N:]
+    # memória do que já foi para os stories (cache do GitHub): mesmas regras do canal (3 dias por produto/nome,
+    # família 1 vez por dia), então o 2º lote e os dias seguintes trazem ofertas novas
+    estado = RAIZ / ".stories" / "postados.json"
+    try:
+        postados = json.loads(estado.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        postados = {}
+    escolha = tg.escolher(dados, N, postados)
+    hoje_iso = dt.date.today().isoformat()
+    for p, _ in escolha:
+        postados[p["id"]] = postados[tg.nome_chave(p)] = postados[tg.familia(p)] = hoje_iso
+    estado.parent.mkdir(exist_ok=True)
+    estado.write_text(json.dumps(postados), encoding="utf-8")
     hoje = dt.date.today().strftime("%d/%m")
     docs = [("1-capa", capa(len(escolha), hoje))]
     for i, (p, a) in enumerate(escolha, 1):
