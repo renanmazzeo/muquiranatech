@@ -160,7 +160,7 @@ conferido em {dbr(p['at'])}</div></div><div style="min-width:240px;flex:1;max-wi
 <div class="box"><span class="sel" style="--c:{v['cor']}">{e(v['nome']).upper()}</span>
 <p style="margin-top:10px">{e(v['txt'])} Menor preço já visto: <b>{reais(v['menor'])}</b> em {dbr(v['menor_d'])}{'' if v['up'] <= 0.005 else f" (hoje está {round(v['up'] * 100)}% acima)"}.</p></div>
 <h2>Histórico de preço</h2><div class="box">{grafico(p['hist'])}
-<p class="sm" style="margin-top:8px"><a href="/?p={urllib.parse.quote(p['id'], safe=':')}">Ver o gráfico interativo e comparar com outras lojas →</a></p></div>
+<p class="sm" style="margin-top:8px"><a rel="nofollow" href="/?p={urllib.parse.quote(p['id'], safe=':')}">Ver o gráfico interativo e comparar com outras lojas →</a></p></div>
 <h2>Menor preço de cada mês</h2><div class="box"><table>{tabela}</table></div>
 {f'<h2>Mais {e(cat.lower())} no MuquiranaTech</h2><div class="box lst">{outros}</div>' if outros else ''}"""
     return pagina(titulo, desc, url_produto(p), corpo,

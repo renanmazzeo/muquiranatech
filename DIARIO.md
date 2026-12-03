@@ -318,3 +318,9 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - Canal e stories sem ofertas repetidas (mesmo nome em outra loja e mesma família/série).
 - Amazon: coletas de 30/11 e 1/12 às 19h vieram com 0 (bloqueio temporário); rodada manual às 20h27 trouxe 1.358. A tarefa do Windows agora acorda o PC suspenso.
 
+
+## 03/12/2026: Search Console, "Página alternativa com tag canônica adequada"
+- 674 páginas nesse motivo: são os links `/?p=loja:código` que cada página de produto tinha ("Ver o gráfico interativo"),
+  todos com canônica para a página inicial (correto). Para o Google não gastar o rastreio com ~8 mil desses endereços,
+  o link agora tem `rel="nofollow"` (collector/paginas.py). O número vai parar de crescer e cair aos poucos.
+- Outros motivos do relatório são de propósito: `/ir` (robots.txt + noindex), redirecionamentos http/www/barra final.
