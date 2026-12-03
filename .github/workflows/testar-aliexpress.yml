@@ -1,6 +1,5 @@
 # Teste da API de afiliados do AliExpress (secrets ALIEXPRESS_APP_KEY, ALIEXPRESS_APP_SECRET, ALIEXPRESS_TRACKING_ID).
-# Só leitura: busca alguns produtos com envio para o Brasil e mostra loja, preço em reais e avaliação,
-# para decidir como filtrar só lojas oficiais. Nunca imprime as chaves.
+# Só leitura: procura cupons (promo_code_info) nos produtos da lista "enviado do Brasil". Nunca imprime as chaves.
 name: Testar AliExpress
 on: workflow_dispatch
 permissions:
@@ -21,92 +20,50 @@ jobs:
         run: |
           pip install -q requests
           python - <<'EOF'
-          import collections, hashlib, hmac, json, os, re, time, requests
-          AK, AS, TID = [(os.environ.get(k) or "").strip() for k in ("AK", "AS", "TID")]
-          print(f"tamanhos (sem mostrar as chaves): app_key={len(AK)} secret={len(AS)} tracking={len(TID)}; app_key só números={AK.isdigit()}")
-          if not (AK and AS):
-              raise SystemExit("Faltam os secrets ALIEXPRESS_APP_KEY e ALIEXPRESS_APP_SECRET")
-          URL = "https://api-sg.aliexpress.com/sync"
-
-          def chamar(metodo, **p):
-              p = {"method": metodo, "app_key": AK, "sign_method": "sha256",
-                   "timestamp": str(int(time.time() * 1000)), **{k: str(v) for k, v in p.items()}}
-              base = "".join(k + p[k] for k in sorted(p))
-              p["sign"] = hmac.new(AS.encode(), base.encode(), hashlib.sha256).hexdigest().upper()
-              time.sleep(1.5)
-              r = requests.post(URL, data=p, timeout=40)
-              try:
-                  return r.status_code, r.json()
-              except ValueError:
-                  return r.status_code, {"texto": r.text[:300]}
-
-          # PEDIDOS feitos pelos nossos links (últimos 7 dias, qualquer status)
-          import datetime as dtm
-          fim = dtm.datetime.utcnow() + dtm.timedelta(hours=8)  # a API usa o horário da China (UTC+8)
-          ini = fim - dtm.timedelta(days=7)
-          for status in ("Payment Completed", "Buyer Confirmed Receipt", ""):
-              extra = {"status": status} if status else {}
-              st, j = chamar("aliexpress.affiliate.order.list", start_time=ini.strftime("%Y-%m-%d %H:%M:%S"),
-                             end_time=fim.strftime("%Y-%m-%d %H:%M:%S"), page_size=50, page_no=1, **extra,
-                             fields="order_id,order_status,paid_amount,estimated_paid_commission,commission_rate,product_title,paid_time,tracking_id,sub_order_id")
-              print(f"== pedidos ({status or 'sem filtro'}):", json.dumps(j, ensure_ascii=False)[:1500])
-          raise SystemExit(0)
-          # resultado do coletor: lojas, categorias do site e amostra para conferir na página
-          import random, sys
+          import collections, json, os, sys, time
           sys.path.insert(0, "collector")
-          os.environ.update({"ALIEXPRESS_APP_KEY": AK, "ALIEXPRESS_APP_SECRET": AS, "ALIEXPRESS_TRACKING_ID": TID})
-          import aliexpress
-          its = aliexpress.catalogo()
-          print("== total:", len(its))
-          print("== lojas:", collections.Counter(i["seller"] for i in its).most_common(60))
-          print("== categorias do site:", collections.Counter(i["cat"] for i in its).most_common())
-          random.seed(7)
-          for i in random.sample(its, 10):
-              print(f"   AMOSTRA R$ {i['price']} | {i['seller']} | {i['cat']} | {i['name'][:60]} | https://pt.aliexpress.com/item/{i['code']}.html")
-          # quantos produtos vêm de LOJAS OFICIAIS das marcas (nome da loja com a marca e "official")
-          import collections, re
-          MARCAS = ["Xiaomi", "Redmi", "POCO", "Baseus", "Ugreen", "Anker", "Soundcore", "Edifier", "QCY", "Haylou",
-                    "Amazfit", "Lenovo", "Orico", "Kingston", "SanDisk", "Logitech", "Redragon", "Aula", "Attack Shark",
-                    "Machenike", "Fifine", "Hollyland", "Insta360", "DJI", "Tp-link", "Mercusys", "Hoco", "Essager", "Lenovo ThinkPlus"]
-          oficiais = collections.Counter()
-          exemplos = {}
-          for marca in MARCAS[:0]:
-              for pagina in (1, 2):
-                  st, j = chamar("aliexpress.affiliate.product.query", keywords=marca, target_currency="BRL",
-                                 target_language="PT", ship_to_country="BR", page_size=50, page_no=pagina,
-                                 **({"tracking_id": TID} if TID else {}))
-                  resp = next((v for k, v in j.items() if k.endswith("_response")), {}) or {}
-                  ps = ((((resp.get("resp_result") or {}).get("result") or {}).get("products") or {}).get("product")) or []
+          os.environ.update({"ALIEXPRESS_APP_KEY": (os.environ.get("AK") or "").strip(),
+                             "ALIEXPRESS_APP_SECRET": (os.environ.get("AS") or "").strip(),
+                             "ALIEXPRESS_TRACKING_ID": (os.environ.get("TID") or "").strip()})
+          import aliexpress as ae
+          _, _, tid = ae._chaves()
+          # CUPONS: quantos produtos da lista "enviado do Brasil" (lojas oficiais) trazem promo_code_info
+          promo = ae.lista_brasil()
+          print("== lista:", promo)
+          total, oficiais, com_cupom, exemplos, campos = 0, 0, 0, [], set()
+          for cid in ae.CATEGORIAS:
+              for pagina in (1, 2, 3):
+                  r = ae.chamar("aliexpress.affiliate.featuredpromo.products.get", promotion_name=promo, category_id=cid,
+                                page_no=pagina, page_size=50, target_currency="BRL", target_language="PT", country="BR",
+                                tracking_id=tid)
+                  ps = ((((r.get("resp_result") or {}).get("result") or {}).get("products") or {}).get("product")) or []
                   for p in ps:
-                      loja = str(p.get("shop_name") or "")
-                      if "official" in loja.lower() and re.sub(r"[^a-z]", "", marca.lower()) in re.sub(r"[^a-z]", "", loja.lower()):
-                          oficiais[loja] += 1
-                          exemplos.setdefault(loja, (p.get("target_sale_price"), p.get("commission_rate"), str(p.get("product_title"))[:60], p.get("product_detail_url")))
-          print("== LOJAS OFICIAIS encontradas (loja: produtos | exemplo: preço, comissão, nome)")
-          for loja, n in oficiais.most_common():
-              print(f"   {loja}: {n} | R$ {exemplos[loja][0]}, comissão {exemplos[loja][1]}, {exemplos[loja][2]}")
-          print("   total:", sum(oficiais.values()))
-          for loja in list(exemplos)[:4]:
-              print("   link:", exemplos[loja][3])
-
-          for termo in []:
-              st, j = chamar("aliexpress.affiliate.product.query", keywords=termo, target_currency="BRL",
-                             target_language="PT", ship_to_country="BR", page_size=10,
-                             **({"tracking_id": TID} if TID else {}))
-              resp = next((v for k, v in j.items() if k.endswith("_response")), None)
-              if not resp:
-                  print(f"== {termo}: HTTP {st} {json.dumps(j)[:300]}")
-                  continue
-              if termo == "fone bluetooth":
-                  print("   resposta bruta:", json.dumps(j, ensure_ascii=False)[:1500])
-              res = resp.get("resp_result") or {}
-              print(f"== {termo}: código {res.get('resp_code')} {res.get('resp_msg')}")
-              ps = (((res.get("result") or {}).get("products") or {}).get("product")) or []
-              if ps:
-                  print("   campos:", sorted(ps[0].keys()))
-              for p in ps[:6]:
-                  print(f"   R$ {p.get('target_sale_price')} (de {p.get('target_original_price')}) "
-                        f"loja={p.get('shop_name') or p.get('shop_id')} aval={p.get('evaluate_rate')} "
-                        f"vendas={p.get('lastest_volume')} cat={p.get('first_level_category_name')} "
-                        f"| {str(p.get('product_title'))[:70]}")
+                      total += 1
+                      campos |= set(p.keys())
+                      of = bool(ae._item(p))
+                      oficiais += of
+                      pc = p.get("promo_code_info")
+                      if pc:
+                          com_cupom += 1
+                          if len(exemplos) < 15:
+                              exemplos.append((of, p.get("shop_name"), p.get("target_sale_price"), str(p.get("product_title"))[:50], pc))
+                  time.sleep(1.2)
+          print(f"== produtos lidos: {total} | de loja oficial (entram no site): {oficiais} | com promo_code_info: {com_cupom}")
+          print("== campos que a API devolve:", sorted(campos))
+          for e in exemplos:
+              print("   CUPOM", "OFICIAL" if e[0] else "outra loja", "|", e[1], "| R$", e[2], "|", e[3], "|", json.dumps(e[4], ensure_ascii=False)[:400])
+          # o detalhe do produto às vezes traz o cupom mesmo quando a lista não traz
+          its = ae.catalogo(max_paginas_por_categoria=1)
+          ids = [i["code"] for i in its][:40]
+          det = 0
+          for k in range(0, len(ids), 20):
+              r = ae.chamar("aliexpress.affiliate.productdetail.get", product_ids=",".join(ids[k:k + 20]), target_currency="BRL",
+                            target_language="PT", country="BR", tracking_id=tid)
+              ps = ((((r.get("resp_result") or {}).get("result") or {}).get("products") or {}).get("product")) or []
+              for p in ps:
+                  if p.get("promo_code_info"):
+                      det += 1
+                      print("   DETALHE CUPOM |", p.get("shop_name"), "|", str(p.get("product_title"))[:50], "|", json.dumps(p["promo_code_info"], ensure_ascii=False)[:400])
+              time.sleep(1.5)
+          print(f"== productdetail: {det} de {len(ids)} produtos oficiais com cupom")
           EOF
