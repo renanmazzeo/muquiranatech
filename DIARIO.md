@@ -328,3 +328,11 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   Muitas buscas pelo nome exato do produto já aparecem na 1ª página (posição 6-9), mas sem clique. Título das páginas
   de produto encurtado: nome até ~48 letras (sem "[Produto no Brasil]") + "menor preço e histórico na <loja>", para
   a parte que diferencia o site aparecer no resultado do Google (antes o nome longo empurrava isso para fora).
+
+## 03/12/2026: cupons do AliExpress por produto
+- Painel de afiliados: "Centro de código" vazio (cupons exclusivos só com mais vendas). Teste na API: 825 produtos da
+  lista "enviado do Brasil", 160 de loja oficial, 5 deles com `promo_code_info` (FIFINE `FFBR110`, EMEET `NCA40S`, ~10%).
+- A coleta agora guarda o cupom de cada produto (`aliexpress._cupom`/`gravar_cupons` → `data/cupons-aliexpress.json`),
+  o `exportar` manda para o `data.js` com a lista `produtos` e o site mostra só no produto certo (`cupsDe`). Só em R$,
+  compra mínima atingida, validade em horário da China (some antes de vencer). Título avisa "pode acabar antes".
+  Testes: tests/test_aliexpress_cupons.py.

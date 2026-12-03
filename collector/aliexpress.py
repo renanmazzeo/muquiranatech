@@ -5,10 +5,15 @@ lida por `aliexpress.affiliate.featuredpromo.products.get`): a página mostra "P
 de importação, então o preço é comparável ao das lojas brasileiras (conferido em 30/11/2026); e (2) é vendido por LOJA
 OFICIAL de marca ("... Official Store"/"Flagship") ou por uma grande loja conhecida (LOJAS_GRANDES). Vendedor comum fica
 de fora. Preço = `target_sale_price` em reais; link = `promotion_link` (já com o nosso rastreio de comissão).
+Cupons: alguns produtos vêm com o cupom da loja (`promo_code_info`, liberado para afiliados). O catálogo grava esses
+cupons em `cupons-aliexpress.json` (ao lado do banco da coleta) e o `exportar` mostra cada um só no produto dele.
 """
+import datetime as dt
 import hashlib
 import hmac
+import json
 import os
+import pathlib
 import re
 import time
 
@@ -107,7 +112,61 @@ def _item(p):
         "available": True,
         "offer_ends": None,
         "cat": cat,
+        "cupom": _cupom(p.get("promo_code_info"), preco),
     }
+
+
+def _cupom(pc, preco):
+    """Cupom da loja que a API manda junto com o produto: só em reais, ainda válido e com a compra mínima atingida."""
+    if not isinstance(pc, dict) or not pc.get("promo_code"):
+        return None
+    txt = str(pc.get("code_value") or "")
+    m = re.search(r"BRL\s*([\d.]+)\s*off", txt, re.I)
+    pct = re.search(r"(\d+(?:\.\d+)?)\s*%\s*off", txt, re.I)
+    if not (m or pct):
+        return None
+    minimo = _num(pc.get("code_mini_spend"))
+    if minimo and preco < minimo:
+        return None
+    try:  # o AliExpress usa o horário da China (UTC+8): assim o cupom some do site antes de vencer, nunca depois
+        ate = dt.datetime.strptime(str(pc.get("code_availabletime_end")), "%Y-%m-%d %H:%M:%S").replace(
+            tzinfo=dt.timezone(dt.timedelta(hours=8)))
+    except ValueError:
+        return None
+    if ate <= dt.datetime.now(dt.timezone.utc):
+        return None
+    c = {"codigo": str(pc["promo_code"]).strip(), "ate": ate.isoformat(), "minimo": minimo or None}
+    if m:
+        c["valor"] = _num(m.group(1))
+    else:
+        c["pct"] = _num(pct.group(1))
+    return c
+
+
+def _reais(v):
+    return "R$ " + f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def gravar_cupons(itens, arq):
+    """Agrupa os cupons por código e regra e grava no formato de collector/cupons.py, com a lista de produtos."""
+    grupos = {}
+    for it in itens:
+        c = it.get("cupom")
+        if not c:
+            continue
+        k = (c["codigo"], c.get("valor"), c.get("pct"), c.get("minimo"), c["ate"])
+        grupos.setdefault(k, {**c, "produtos": []})["produtos"].append(it["code"])
+    out = []
+    for c in grupos.values():
+        desc = f"{_reais(c['valor'])} de desconto" if c.get("valor") else f"{c['pct']:g}% de desconto"
+        if c.get("minimo"):
+            desc += f" em compras acima de {_reais(c['minimo'])}"
+        out.append({"loja": "aliexpress", "codigo": c["codigo"], "titulo": desc + " (cupom da loja, pode acabar antes)",
+                    "ate": c["ate"], "minimo": c.get("minimo"), "valor": c.get("valor"), "pct": c.get("pct"),
+                    "produtos": sorted(c["produtos"]), "fonte": "aliexpress"})
+    out.sort(key=lambda c: (c["codigo"], c["produtos"][0]))
+    pathlib.Path(arq).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"  AliExpress: {len(out)} cupons em {sum(len(c['produtos']) for c in out)} produtos -> {arq}")
 
 
 # categorias de 1º nível com tecnologia: Computador e escritório, Eletrônicos, Celulares, Acessórios de celular,
@@ -147,4 +206,9 @@ def catalogo(path="enviado-do-brasil", pausa=1.0, max_paginas_por_categoria=150)
             lidas += 1
             time.sleep(pausa)
     print(f"  AliExpress: lista {promo}, {lidas} páginas lidas")
-    return list(out.values())
+    itens = list(out.values())
+    if itens:  # coleta que não trouxe nada não apaga os cupons de antes
+        base = os.environ.get("MUQ_DB")
+        arq = pathlib.Path(base).resolve().parent / "cupons-aliexpress.json" if base else             pathlib.Path(__file__).resolve().parents[1] / "data" / "cupons-aliexpress.json"
+        gravar_cupons(itens, arq)
+    return itens

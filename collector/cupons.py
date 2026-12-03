@@ -4,6 +4,8 @@ Duas fontes, juntadas no `exportar`:
 - `data/cupons.json`: cupons cadastrados à mão (ex.: um cupom exclusivo que a loja mandou para o MuquiranaTech).
 - `data/cupons-auto.json`: gerado pelo comando `cupons` a partir da API da Lomadee (precisa do LOMADEE_API_KEY).
   Só entram cupons de marcas ligadas a uma loja do site pela chave "lomadee" da loja na watchlist.
+- `data/cupons-aliexpress.json`: cupons das lojas oficiais do AliExpress, por produto (gerado pela coleta, ver
+  collector/aliexpress.py).
 
 Formato de cada cupom (os campos com * são obrigatórios):
   loja*      chave da loja no site (ex.: "lenovo")
@@ -16,7 +18,8 @@ Formato de cada cupom (os campos com * são obrigatórios):
   minimo     compra mínima em reais para o desconto valer
   cat        lista de categorias do site em que vale (ex.: ["notebook"]); sem ela, vale para a loja toda
   palavras   lista de palavras que o nome do produto precisa ter (qualquer uma); sem ela, vale para todos
-  fonte      "manual" ou "lomadee"
+  produtos   lista de códigos de produto da loja em que vale; sem ela, vale para todos
+  fonte      "manual", "lomadee" ou "aliexpress"
 O "preço com cupom" só é calculado no site quando há `pct` ou `valor` (regra simples e segura).
 """
 import datetime as dt
@@ -30,6 +33,7 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 MANUAL = ROOT / "data" / "cupons.json"
 AUTO = ROOT / "data" / "cupons-auto.json"
+ALIEXPRESS = ROOT / "data" / "cupons-aliexpress.json"
 API = "https://api.lomadee.com.br"
 
 
@@ -44,7 +48,7 @@ def validos(agora=None):
     """Cupons das duas fontes que ainda valem, sem repetir o mesmo código na mesma loja (o manual ganha)."""
     agora = agora or dt.datetime.now(dt.timezone.utc)
     out, vistos = [], set()
-    for c in _ler(MANUAL) + _ler(AUTO):
+    for c in _ler(MANUAL) + _ler(AUTO) + _ler(ALIEXPRESS):
         if not (c.get("loja") and c.get("codigo") and c.get("titulo")):
             continue
         if c.get("ate"):
@@ -53,12 +57,13 @@ def validos(agora=None):
                     continue
             except ValueError:
                 continue
-        chave = (c["loja"], c["codigo"].upper())
+        chave = (c["loja"], c["codigo"].upper(), tuple(c.get("produtos") or ()))
         if chave in vistos:
             continue
         vistos.add(chave)
         out.append({k: v for k, v in c.items() if k in
-                    ("loja", "codigo", "titulo", "ate", "link", "pct", "valor", "minimo", "cat", "palavras", "fonte")})
+                    ("loja", "codigo", "titulo", "ate", "link", "pct", "valor", "minimo", "cat", "palavras", "produtos", "fonte")
+                    if v is not None})
     return out
 
 

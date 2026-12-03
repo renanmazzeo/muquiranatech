@@ -695,7 +695,7 @@ const disjuntos=(a,b)=>a.size&&b.size&&![...a].some(x=>b.has(x));
 const CUP=(REAL&&REAL.cupons||[]);
 function cupsDe(p){
   if(!CUP.length)return [];
-  if(!p._cup){const n=nrm(p.n);p._cup=CUP.filter(c=>c.loja===p.st&&(!c.cat||c.cat.includes(p.cat))&&(!c.palavras||c.palavras.some(w=>n.includes(nrm(w)))))}
+  if(!p._cup){const n=nrm(p.n);p._cup=CUP.filter(c=>c.loja===p.st&&(!c.cat||c.cat.includes(p.cat))&&(!c.palavras||c.palavras.some(w=>n.includes(nrm(w))))&&(!c.produtos||c.produtos.includes(String(p.cod))))}
   return p._cup.filter(c=>!c.ate||Date.parse(c.ate)>Date.now());
 }
 // preço com cupom só quando a regra é simples (% ou R$) e a compra mínima é atingida

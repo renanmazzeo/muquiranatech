@@ -127,6 +127,9 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   têm API de pedidos (ver nos painéis). 1ª venda: controle GameSir no AliExpress, 01/12 (US$ 2,63 de comissão).
 
 ## Cupons (janela do produto)
+- **AliExpress:** cupom da loja por produto (`promo_code_info` da API, só em R$, compra mínima atingida,
+  validade lida como horário da China): `aliexpress.gravar_cupons` → `data/cupons-aliexpress.json` (campo `produtos`),
+  levado do job `coletar` ao `salvar` junto com a cópia do banco. Centro de código do painel vazio até ter mais vendas.
 - `collector/cupons.py`: junta `data/cupons.json` (cupons à mão, ex.: exclusivo que uma loja mandou) e
   `data/cupons-auto.json` (comando `cupons`, Lomadee, só marcas ligadas a uma loja do site pela chave `"lomadee"` da
   loja na watchlist). O `exportar` põe os válidos em `data.js` (`cupons`). Formato no topo de `cupons.py`.

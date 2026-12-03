@@ -84,7 +84,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coleta-github
-          path: ${{ runner.temp }}/coleta.db
+          path: |  # o banco e os cupons do AliExpress (por produto) que vieram nesta coleta
+            ${{ runner.temp }}/coleta.db
+            ${{ runner.temp }}/cupons-aliexpress.json
           retention-days: 1
 
   # lojas que só mostram o preço com navegador de verdade (PlayStation Store): job separado, é mais lento
@@ -148,10 +150,11 @@ jobs:
             # sempre parte da versão mais nova do repositório e mescla só o que estas coletas trouxeram
             git fetch -q origin main && git reset -q --hard origin/main
             [ -f "$G" ] && python collector/muq.py mesclar "$G" --lojas "$(python collector/muq.py lojas github)" --wayback
+            [ -f "$RUNNER_TEMP/github/cupons-aliexpress.json" ] && cp "$RUNNER_TEMP/github/cupons-aliexpress.json" data/
             [ -f "$N" ] && python collector/muq.py mesclar "$N" --lojas "$(python collector/muq.py lojas github-nav)"
             python collector/muq.py cupons
             python collector/muq.py exportar
-            git add data/muquirana.db data.js data/cupons-auto.json
+            git add data/muquirana.db data.js data/cupons-auto.json data/cupons-aliexpress.json
             git diff --cached --quiet && exit 0
             git commit -q -m "Preços de $(TZ=America/Sao_Paulo date '+%F %Hh%M')"
             git push -q && exit 0
