@@ -132,7 +132,14 @@ def pagina_produto(p, lojas, irmaos):
     v = veredito(p)
     link = tg.via_contador(tg.link_loja(p, loja).replace("mdasc=telegram", "mdasc=google").replace("clickref=telegram", "clickref=google"), p, "google")
     cat = CATS.get(p["cat"], "")
-    titulo = f"{p['n'][:70]}: histórico de preço e menor preço | MuquiranaTech"
+    # o Google mostra ~60 letras do título: nome curto primeiro, para "menor preço" e a loja aparecerem no resultado
+    nome = re.sub(r"^\[[^\]]*\]\s*", "", p["n"])  # tira "[Produto no Brasil]" do AliExpress
+    if len(nome) > 48:
+        pal = nome[:48].rsplit(" ", 1)[0].split()
+        while len(pal) > 2 and pal[-1].lower() in {"para", "de", "da", "do", "com", "e", "em", "-", "–", "|", "/"}:
+            pal.pop()
+        nome = " ".join(pal).rstrip(",-–")
+    titulo = f"{nome}: menor preço e histórico na {loja['nome']} | MuquiranaTech"
     desc = (f"Hoje {reais(p['cur'])} na {loja['nome']}. Menor preço já visto: {reais(v['menor'])} ({dbr(v['menor_d'])}). "
             f"Veja o gráfico do histórico e se vale comprar agora.")
     parc = ""

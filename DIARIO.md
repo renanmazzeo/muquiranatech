@@ -324,3 +324,7 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   todos com canônica para a página inicial (correto). Para o Google não gastar o rastreio com ~8 mil desses endereços,
   o link agora tem `rel="nofollow"` (collector/paginas.py). O número vai parar de crescer e cair aos poucos.
 - Outros motivos do relatório são de propósito: `/ir` (robots.txt + noindex), redirecionamentos http/www/barra final.
+- Search Console "Desempenho" (28/11-01/12): 1.131 impressões, 4 cliques, posição média 30 (celular 37, PC 10).
+  Muitas buscas pelo nome exato do produto já aparecem na 1ª página (posição 6-9), mas sem clique. Título das páginas
+  de produto encurtado: nome até ~48 letras (sem "[Produto no Brasil]") + "menor preço e histórico na <loja>", para
+  a parte que diferencia o site aparecer no resultado do Google (antes o nome longo empurrava isso para fora).
