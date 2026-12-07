@@ -122,6 +122,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
+      actions: write  # dispara o Top Firmeza no canal do Telegram
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -169,3 +170,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python collector/alertas.py
+      - name: Top Firmeza no canal do Telegram (o painel do site acabou de mudar)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |  # só das 8h às 22h de Brasília; sem Firmeza nova, o robô não posta nada
+          h=$(TZ=America/Sao_Paulo date +%-H)
+          if [ "$h" -ge 8 ] && [ "$h" -le 22 ]; then gh workflow run telegram.yml -R "${{ github.repository }}" -f modo=postar -f n=10 -f tema=firmeza; else echo "fora do horário ($h h)"; fi

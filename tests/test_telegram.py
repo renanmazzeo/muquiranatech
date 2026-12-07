@@ -65,3 +65,17 @@ class TestTemas(unittest.TestCase):
         jbl = {"id": "x:1", "n": "Fone JBL Tune 520", "cat": "audio", "cur": 100}
         cabo = {"id": "x:2", "n": "Cabo USB-C genérico", "cat": "audio", "cur": 100}
         self.assertGreater(tg.nota(jbl, a), tg.nota(cabo, a))
+
+
+class TestFirmeza(unittest.TestCase):
+    def test_nome_da_temporada(self):
+        self.assertEqual(tg.nome_firmeza(dt.date(2026, 11, 27)), "Black Firmeza")
+        self.assertEqual(tg.nome_firmeza(dt.date(2026, 12, 7)), "Cyber Firmeza")
+        self.assertEqual(tg.nome_firmeza(dt.date(2026, 12, 8)), "Natal Firmeza")
+        self.assertEqual(tg.nome_firmeza(dt.date(2027, 1, 5)), "Firmeza do Muquirana")
+
+    def test_so_firmeza_e_sem_voltar_para_destaques(self):
+        dados = {"produtos": [prod("a", "cpu", 800), prod("b", "gpu", 900), prod("c", "ssd", 850), prod("d", "ram", 940)]}
+        e = tg.escolher(dados, 10, {}, "firmeza")
+        self.assertEqual(sorted(p["id"] for p, _ in e), ["a", "b", "c"])  # d: só 6% abaixo do normal
+        self.assertEqual(tg.escolher(dados, 10, {k: dt.date.today().isoformat() for k in "abc"}, "firmeza"), [])

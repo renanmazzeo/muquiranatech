@@ -26,6 +26,8 @@ N = int(ARGS[1]) if len(ARGS) > 1 else 8
 TEMA = next((x.split("=")[1] for x in sys.argv if x.startswith("--tema=")), "destaques")
 ROTACAO = {"a": ["pechincha", "abaixo100", "historia", "descontos", "pechincha", "abaixo100", "procurados"],
            "b": ["abaixo100", "descontos", "pechincha", "procurados", "historia", "pechincha", "descontos"]}
+if TEMA == "a" and tg.temporada():  # em temporada (Black, Cyber, Natal...) o lote das 14h é o Top Firmeza
+    TEMA = "firmeza"
 if TEMA in ROTACAO:
     TEMA = ROTACAO[TEMA][(dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).weekday()]
 ENVIAR = "--enviar" in sys.argv  # manda as imagens e os links ao dono pelo @MuquiranaTechBot (TELEGRAM_DONO)
@@ -61,7 +63,7 @@ def capa(n, hoje, tema="destaques"):
   <div style="font:800 60px 'Segoe UI';margin-top:80px">Toca para ver ▶</div>
 </div>"""
     titulo, sub = tg.TEMAS[tema]
-    emoji, nome = titulo.split(" ", 1)
+    emoji, nome = titulo.replace("Top 10", f"Top {n}").split(" ", 1)
     return CSS + marca() + f"""
 <div class="a" style="left:80px;top:520px;width:920px">
   <div style="font:200px/1 'Segoe UI'">{emoji}</div>
@@ -161,7 +163,7 @@ def main():
         postados = json.loads(estado.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         postados = {}
-    escolha = tg.escolher(dados, N, postados, TEMA)
+    escolha = tg.escolher(dados, N, postados, TEMA) or tg.escolher(dados, N, postados)  # sem Firmeza nova: destaques
     tema = escolha[0][1].get("tema", "destaques") if escolha else "destaques"
     print(f"tema: {tema}")
     hoje_iso = dt.date.today().isoformat()

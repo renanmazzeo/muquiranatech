@@ -257,6 +257,39 @@ def jogos_nota(dados, minimo=0.30):
     return sorted(out, key=lambda x: -x[1]["nota"])
 
 
+def temporada(hoje=None):
+    """A mesma agenda de temporadas do site (temporada() em index.html). None = fora de temporada."""
+    hoje = hoje or (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).date()
+    y, D, mais = hoje.year, (lambda m, d: dt.date(hoje.year, m, d)), (lambda d, n: d + dt.timedelta(days=n))
+
+    def ndom(m, n):  # n-ésimo domingo do mês
+        d = D(m, 1)
+        return mais(d, (6 - d.weekday()) % 7 + 7 * (n - 1))
+    qui = D(11, 1)
+    bf = mais(qui, (3 - qui.weekday()) % 7 + 22)  # sexta depois da 4ª quinta de novembro
+    cm = mais(bf, 3)
+    L = [("aulas", "Volta às Aulas", D(1, 15), D(2, 15), None), ("consumidor", "Dia do Consumidor", D(3, 10), D(3, 20), None),
+         ("maes", "Dia das Mães", mais(ndom(5, 2), -12), mais(ndom(5, 2), 1), None),
+         ("namorados", "Dia dos Namorados", D(6, 1), D(6, 12), None),
+         ("pais", "Dia dos Pais", mais(ndom(8, 2), -12), mais(ndom(8, 2), 1), None),
+         ("brasil", "Semana do Brasil", D(9, 1), D(9, 15), None), ("gamer", "Dia do Gamer", D(8, 22), D(8, 31), None),
+         ("criancas", "Dia das Crianças", D(10, 1), D(10, 12), None),
+         ("black", "Black Friday", D(11, 1), mais(cm, -1), "Black"), ("cyber", "Cyber Monday", cm, mais(cm, 7), "Cyber"),
+         ("natal", "Natal", mais(cm, 8), D(12, 25), "Natal")]
+    for k, nome, de, ate, marca in L:
+        if de <= hoje <= ate:
+            return {"k": k, "nome": nome, "marca": marca}
+    return None
+
+
+def nome_firmeza(hoje=None):
+    """Black Firmeza, Cyber Firmeza, Natal Firmeza, Firmeza do Dia das Mães... ou Firmeza do Muquirana."""
+    t = temporada(hoje)
+    if not t:
+        return "Firmeza do Muquirana"
+    return f"{t['marca']} Firmeza" if t["marca"] else f"Firmeza: {t['nome']}"
+
+
 # temas (canal, stories e Reels): título, frase da capa
 TEMAS = {
     "destaques": ("Ofertas do dia", "As melhores ofertas de verdade agora"),
@@ -266,6 +299,9 @@ TEMAS = {
     "descontos": ("🔥 Maiores descontos reais", "Os maiores descontos contra o preço normal, sem desconto maquiado"),
     "procurados": ("👀 Os mais procurados", "Os mais clicados no MuquiranaTech na semana, com preço bom"),
     "jogos": ("🎮 Jogos em promoção", "Promoções oficiais de 50% ou mais"),
+    # muda com a temporada do site; o Top 10 sai depois de cada coleta (o painel do site acabou de mudar)
+    "firmeza": (f"🛡️ Top 10 {nome_firmeza()}", "8% ou mais abaixo do preço normal dos últimos 3 meses, com o "
+                "maior desconto e os mais procurados primeiro"),
 }
 FAIXAS_PECHINCHA = (10, 20, 30, 40, 50)
 
@@ -283,6 +319,10 @@ def lista_tema(dados, tema):
         return [x for x in base if x[1].get("tipo") == "veredito" and x[0]["cur"] <= x[1]["menor"] + 0.005]
     if tema == "descontos":
         return sorted(base, key=lambda x: x[1]["vs"])
+    if tema == "firmeza":  # a mesma regra do selo Firmeza do site: 8%+ abaixo do normal e Muquirana aprova
+        c = cliques()
+        return sorted([x for x in base if x[1].get("tipo") == "veredito" and x[1]["vs"] <= -0.08 and x[1]["up"] <= 0.10],
+                      key=lambda x: -(x[1]["nota"] + min(10, 2 * c.get(x[0]["id"], 0))))
     if tema == "procurados":
         c = cliques()
         return sorted([x for x in base if c.get(x[0]["id"])], key=lambda x: (-c[x[0]["id"]], -x[1]["nota"]))
@@ -327,6 +367,8 @@ def escolher(dados, n, postados, tema="destaques"):
             for _, a in escolhidos:
                 a["tema"] = tema
             return escolhidos
+        if tema == "firmeza":  # o Top Firmeza nunca vira "ofertas do dia": sem ofertas novas, não posta
+            return []
         escolhidos.clear()
         chaves.clear()
     outros = boas(dados)
@@ -345,7 +387,7 @@ def texto(p, a, loja):
     elif a.get("tipo") == "queda":
         selo = "📉 <b>Baixou de preço</b>"
     else:
-        selo = ("🟢 <b>Até o Muquirana compra</b>" if a["up"] <= 0.02 else "🔵 <b>Muquirana aprova</b>") +             (" · Black Firmeza" if a["vs"] <= -0.08 else "")
+        selo = ("🟢 <b>Até o Muquirana compra</b>" if a["up"] <= 0.02 else "🔵 <b>Muquirana aprova</b>") +             (f" · {nome_firmeza() if temporada() else 'Desconto real'}" if a["vs"] <= -0.08 else "")
     linhas = [selo, "",
               f"<b>{e(p['n'])}</b>", ""]
     preco = f"💰 <b>{reais(p['cur'])}</b> " + ("(preço cheio; no Pix sai mais barato)" if p["st"] == "shopee" else "à vista")
@@ -455,6 +497,7 @@ def main():
     canal = os.environ.get("TELEGRAM_CANAL", "")
     if escolha[0][1].get("tema", "destaques") != "destaques":  # abertura do tema (ex.: "Pechincha do Muquirana")
         titulo, sub = TEMAS[a.tema]
+        titulo = titulo.replace("Top 10", f"Top {len(escolha)}")
         abertura = f"<b>{html.escape(titulo.upper())}</b>\n{html.escape(sub)} 👇"
         print(abertura)
         if a.cmd == "postar":
