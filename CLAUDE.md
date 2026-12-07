@@ -87,6 +87,10 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   (1 por faixa até R$ 10/20/30/40/50), abaixo100, historia, descontos, procurados, jogos; com menos de 3 ofertas novas
   volta para destaques (`a["tema"]` diz o usado). Canal: 12h30 pechincha, 14h procurados, 18h30 abaixo100, 21h
   historia/descontos (pelo `github.event.schedule`), com mensagem de abertura do tema.
+  **Top 10 Firmeza** (tema `firmeza`, 07/12): depois de cada coleta (job `salvar`, só 8h-22h) o canal recebe o Top 10 do
+  selo Firmeza do site (8%+ abaixo do normal e Muquirana aprova; ordem: nota + cliques), com o nome da temporada
+  (`temporada()`/`nome_firmeza()` em telegram_ofertas.py, cópia da do index.html: Black/Cyber/Natal Firmeza...); pode repetir
+  produto de outro dia, nunca vira "destaques". Em temporada, o lote das 14h dos stories é o Top Firmeza.
   ~40% de cada horário é "🎮 Promoção de jogo" (`jogos()`: Steam/GOG/Nintendo/Xbox 30%+ abaixo do preço OFICIAL da loja, que não é inflado).
   Depois das FAIXAS entram as `quedas`: produto com menos de 30 dias de histórico que hoje está no menor preço visto e
   8%+ abaixo da mediana dos dias anteriores ("Baixou de preço", o post diz que o histórico ainda é curto).

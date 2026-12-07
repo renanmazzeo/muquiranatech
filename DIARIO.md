@@ -351,3 +351,4 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   dias); cresce sozinho nas próximas semanas. "Mais procurados" depende dos cliques do site (D1).
 
 - 07/12 (tarde): Reel em lista mais lento (4,5 s por produto, ~28 s) e legenda dos Reels com o link do histórico de cada produto (`?o=instagram&p=`), a pedido do dono. Telegram conferido: os horários rodaram (12h55 postou 3 ofertas pela regra antiga; a nova vale a partir das 14h).
+- 07/12 (tarde): Top 10 Firmeza da temporada no canal depois de cada coleta (8h-22h) e no lote das 14h dos stories em temporada; selo do post usa o nome da temporada (fora dela, "Desconto real"). 1º post: Top 10 Cyber Firmeza.
