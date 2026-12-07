@@ -1,16 +1,18 @@
-# Reels do Instagram: todo dia às 10h (Brasília) gera um vídeo "Essa promoção é fraude?" com um produto
-# real (segunda e sexta: fraude desmascarada; quarta: promoção de verdade) e o @MuquiranaTechBot manda o vídeo e a
+# Reels do Instagram: 2 por dia. 10h (Brasília): "Essa promoção é fraude?" com um produto real (dia par: fraude
+# desmascarada; dia ímpar: promoção de verdade). 15h: lista em rodízio (Pechincha do Muquirana, Top abaixo de R$ 100,
+# Jogos 50% OFF, Menor preço da história, Maiores descontos). O @MuquiranaTechBot manda o vídeo e a
 # legenda ao dono no Telegram. O dono posta como Reel e escolhe a música no Instagram. Não faz commit (não gasta build);
 # os produtos já usados ficam no cache do GitHub (.reels/feitos.json) para não repetir.
 name: Reels do Instagram
 on:
   schedule:
-    - cron: "0 13 * * *"   # 10h00 Brasília, todo dia (dia par: fraude; dia ímpar: firmeza)
+    - cron: "0 13 * * *"   # 10h00 Brasília: fraude (dia par) ou firmeza (dia ímpar)
+    - cron: "0 18 * * *"   # 15h00 Brasília: lista do dia (rodízio)
   workflow_dispatch:
     inputs:
       tipo:
-        description: "fraude ou firmeza"
-        default: "fraude"
+        description: "fraude, firmeza, pechincha, abaixo100, historia, descontos, jogos ou procurados (vazio = pelo horário)"
+        default: ""
 permissions:
   contents: read
 concurrency: reels
@@ -34,7 +36,23 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           tipo="${{ inputs.tipo }}"
-          if [ -z "$tipo" ]; then [ $(( $(date -u +%-d) % 2 )) = 0 ] && tipo=fraude || tipo=firmeza; fi
-          python marca/reels.py "$RUNNER_TEMP/reels" "$tipo" --enviar || python marca/reels.py "$RUNNER_TEMP/reels" "$([ "$tipo" = fraude ] && echo firmeza || echo fraude)" --enviar
+          slot="${{ github.event.schedule }}"
+          [ -z "$slot" ] && slot="$(date -u +%-H)"
+          listas=(pechincha abaixo100 jogos historia descontos pechincha abaixo100)
+          lista=${listas[$(( $(date -u +%-j) % 7 ))]}
+          if [ -z "$tipo" ]; then
+            case "$slot" in
+              "0 18 * * *"|18|19|20|21|22|23) tipo=$lista ;;
+              *) [ $(( $(date -u +%-d) % 2 )) = 0 ] && tipo=fraude || tipo=firmeza ;;
+            esac
+          fi
+          echo "tipo: $tipo"
+          # se o tipo não tiver produtos bons hoje, tenta os outros
+          for t in "$tipo" abaixo100 pechincha jogos firmeza fraude; do
+            python marca/reels.py "$RUNNER_TEMP/reels" "$t" --enviar && exit 0
+          done
+          exit 1

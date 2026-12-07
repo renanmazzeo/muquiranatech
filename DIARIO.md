@@ -341,3 +341,11 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - Tudo rodando (coleta 4x/dia, Telegram, stories, reels, carrossel, vendas). 10.965 produtos; 51 cupons do AliExpress
   em 137 produtos do site. Um horário do Telegram (07/12 01h) caiu por queda de conexão: `_api` agora tenta 3 vezes.
   Amazon do PC: 05/12 15h veio vazia (bloqueio passageiro), 06/12 e 07/12 normais.
+
+## 07/12/2026: mais conteúdo e ofertas que chamam atenção
+- Pedido do dono: Instagram com as mesmas ofertas boas do canal, regra mais robusta, temas (pechincha até R$ 10-50,
+  top abaixo de R$ 100...), muito mais itens e Reels diferentes.
+- `nota()` + `TEMAS` em telegram_ofertas.py (canal, stories, Reels e carrossel usam). Canal 8 por horário (até 96/dia)
+  com 4 horários temáticos; stories 4 lotes de 8 (11h, 14h, 17h, 20h); Reels 2 por dia (10h fraude/firmeza, 15h lista).
+  Relógio é reserva também de stories 17:00 e Reels. Limite atual: só ~270 produtos têm veredito (histórico de 30+
+  dias); cresce sozinho nas próximas semanas. "Mais procurados" depende dos cliques do site (D1).

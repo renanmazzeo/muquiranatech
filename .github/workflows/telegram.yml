@@ -4,17 +4,17 @@
 # Secret TELEGRAM_BOT_TOKEN (token do @BotFather) e variável TELEGRAM_CANAL (ex.: @muquiranatechofertas).
 name: Telegram (ofertas)
 on:
-  schedule:   # 12 horários x 5 ofertas = até 60 por dia (só posta o que for oferta boa de verdade)
+  schedule:   # 12 horários x 8 ofertas = até 96 por dia (só posta o que for oferta boa de verdade); alguns horários têm TEMA
     - cron: "0 11 * * *"    # 08h00 Brasília
     - cron: "30 12 * * *"   # 09h30
     - cron: "0 14 * * *"    # 11h00
-    - cron: "30 15 * * *"   # 12h30
-    - cron: "0 17 * * *"    # 14h00
+    - cron: "30 15 * * *"   # 12h30 (tema: Pechincha do Muquirana)
+    - cron: "0 17 * * *"    # 14h00 (tema: os mais procurados)
     - cron: "30 18 * * *"   # 15h30
     - cron: "0 20 * * *"    # 17h00
-    - cron: "30 21 * * *"   # 18h30
+    - cron: "30 21 * * *"   # 18h30 (tema: Top abaixo de R$ 100)
     - cron: "0 23 * * *"    # 20h00
-    - cron: "0 0 * * *"     # 21h00
+    - cron: "0 0 * * *"     # 21h00 (tema: menor preço da história / maiores descontos, dia sim, dia não)
     - cron: "0 1 * * *"     # 22h00
     - cron: "0 2 * * *"     # 23h00
   workflow_dispatch:
@@ -24,7 +24,10 @@ on:
         default: "previa"
       n:
         description: "Quantas ofertas"
-        default: "5"
+        default: "8"
+      tema:
+        description: "destaques, pechincha, abaixo100, historia, descontos, procurados ou jogos (vazio = pelo horário)"
+        default: ""
 concurrency: telegram
 permissions:
   contents: read
@@ -47,7 +50,22 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CANAL: ${{ vars.TELEGRAM_CANAL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}  # cliques do site entram na nota das ofertas
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
+          tema="${{ inputs.tema }}"
+          if [ -z "$tema" ]; then  # pelo horário agendado (ou, se veio da reserva, pela hora UTC de agora)
+            slot="${{ github.event.schedule }}"
+            [ -z "$slot" ] && slot="$(date -u +%-H)"
+            case "$slot" in
+              "30 15 * * *"|15|16) tema=pechincha ;;
+              "0 17 * * *"|17) tema=procurados ;;
+              "30 21 * * *"|21|22) tema=abaixo100 ;;
+              "0 0 * * *"|0) [ $(( $(date -u +%-d) % 2 )) = 0 ] && tema=historia || tema=descontos ;;
+              *) tema=destaques ;;
+            esac
+          fi
+          echo "tema: $tema"
           modo="${{ inputs.modo || 'postar' }}"
           if [ "$modo" = "postar" ] && [ -z "$TELEGRAM_CANAL" ]; then echo "Falta a variável TELEGRAM_CANAL: só prévia"; modo=previa; fi
-          python collector/telegram_ofertas.py "$modo" --n "${{ inputs.n || '5' }}"
+          python collector/telegram_ofertas.py "$modo" --n "${{ inputs.n || '8' }}" --tema "$tema"

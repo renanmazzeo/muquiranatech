@@ -80,7 +80,13 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   `--amostra` gera só 3 produtos para conferir o visual. O `sitemap.xml` do git é só o reserva (3 páginas).
 
 ## Canal do Telegram (t.me/muquiranatech, "MuquiranaTech Ofertas")
-- `collector/telegram_ofertas.py` + `.github/workflows/telegram.yml`: 12 horários de 8h a 23h (Brasília), 5 por vez (até 60/dia; o dono pediu muito mais em 30/11).
+- `collector/telegram_ofertas.py` + `.github/workflows/telegram.yml`: 12 horários de 8h a 23h (Brasília), 8 por vez (até 96/dia; o dono pediu muito mais em 30/11 e 07/12).
+  **Nota** (`nota()`, 07/12): ordena as ofertas que já passaram nas regras por desconto real (máx. 40), +8 menor preço,
+  categoria procurada (`POP`), +5 marca conhecida (`MARCAS`), −8 acessório genérico (`ACESSORIO`), +2 por clique no site
+  em 7 dias (D1, até +10; precisa de CLOUDFLARE_* no workflow). **Temas** (`TEMAS`/`escolher(..., tema)`): pechincha
+  (1 por faixa até R$ 10/20/30/40/50), abaixo100, historia, descontos, procurados, jogos; com menos de 3 ofertas novas
+  volta para destaques (`a["tema"]` diz o usado). Canal: 12h30 pechincha, 14h procurados, 18h30 abaixo100, 21h
+  historia/descontos (pelo `github.event.schedule`), com mensagem de abertura do tema.
   ~40% de cada horário é "🎮 Promoção de jogo" (`jogos()`: Steam/GOG/Nintendo/Xbox 30%+ abaixo do preço OFICIAL da loja, que não é inflado).
   Depois das FAIXAS entram as `quedas`: produto com menos de 30 dias de histórico que hoje está no menor preço visto e
   8%+ abaixo da mediana dos dias anteriores ("Baixou de preço", o post diz que o histórico ainda é curto).
@@ -96,10 +102,12 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   (capa, 6 ofertas pela mesma regra do canal, 2 lotes: 11h e 17h com ofertas diferentes, convite para o Telegram) e o robô manda as imagens e os links
   ao dono no Telegram (secret `TELEGRAM_DONO`); o dono posta à mão (API da Meta não põe link em story).
   Mosaicos do perfil: `marca/mosaico.py`.
-- **Stories:** 3 lotes por dia (11h, 17h, 20h), com memória (`.stories/` no cache): não repete produto em 3 dias.
+- **Stories:** 4 lotes de 8 por dia (11h destaques, 14h tema rodízio a, 17h rodízio b, 20h jogos; `ROTACAO` em stories.py),
+  capa com o tema e selo "ATÉ R$ X" na Pechincha; memória (`.stories/` no cache): não repete produto em 3 dias.
 - **Carrossel da semana** (`marca/carrossel.py` + `carrossel.yml`): domingo 10h, "Top 5 ofertas da semana" (7 imagens
   1080x1350 + legenda) mandado ao dono; é 1 post na grade. Reels ficam NA GRADE (no Instagram do dono, "remover da grade" esconde o Reel dos visitantes; 02/12).
-- **Reels** (`marca/reels.py` + `.github/workflows/reels.yml`): todo dia 10h (dia par fraude, ímpar firmeza), vídeo 18 s "Essa promoção é fraude?"
+- **Reels** (`marca/reels.py` + `.github/workflows/reels.yml`): 2 por dia. 15h: LISTA (capa + 5 ofertas + final, ~18 s) em rodízio
+  pechincha/abaixo100/jogos/historia/descontos (`pagina_lista`); se faltar oferta, tenta outro tipo. 10h (dia par fraude, ímpar firmeza), vídeo 18 s "Essa promoção é fraude?"
   com produto real de histórico LIMPO (sem saltos > 45%/dia nem máx/mín > 1,8); quadros
   pelo navegador + ffmpeg (imageio-ffmpeg); robô manda vídeo + legenda ao dono; sem som (música no Instagram).
 

@@ -1,6 +1,9 @@
-"""Gera um Reel (vídeo vertical 1080x1920, ~18 s, sem som) "Essa promoção é fraude?" com um produto real do site.
+"""Gera um Reel (vídeo vertical 1080x1920, ~18 s, sem som) com produtos reais do site.
 
-Uso: .venv/Scripts/python marca/reels.py <pasta de saída> [fraude|firmeza] [--enviar]
+Uso: .venv/Scripts/python marca/reels.py <pasta de saída> [tipo] [--enviar]
+Tipos: fraude, firmeza ("Essa promoção é fraude?", 1 produto com o gráfico) e as LISTAS dos temas do canal
+(collector/telegram_ofertas.TEMAS): pechincha (até R$ 10/20/30/40/50), abaixo100, historia, descontos, jogos,
+procurados. Lista = capa + 5 ofertas (2,6 s cada) + final.
 
 Escolhe o produto pelas mesmas contas do site (Black Fraude × Black Firmeza: preço normal = mediana de 31 a 90 dias
 atrás), monta as cenas em HTML, tira um quadro por vez (24 por segundo) com o navegador e junta com o ffmpeg.
@@ -141,6 +144,86 @@ window.quadro=t=>{{
 </script>"""
 
 
+LISTAS = {"pechincha", "abaixo100", "historia", "descontos", "jogos", "procurados"}
+CAPA = {  # (linha de cima, título grande, frase)
+    "pechincha": ("ACHADOS ATÉ R$ 50", "Pechincha do<br><em>Muquirana</em> 🪙", "Preço conferido no histórico. Nada de desconto maquiado."),
+    "abaixo100": ("TOP 5", "Abaixo de<br><em>R$ 100</em> 💯", "As melhores ofertas de verdade de hoje."),
+    "historia": ("HOJE", "Menor preço<br>da <em>história</em> 📉", "O menor preço que o Muquirana já viu."),
+    "descontos": ("SEM MAQUIAGEM", "Descontos<br><em>de verdade</em> 🔥", "Contra o preço normal dos últimos meses."),
+    "jogos": ("PROMOÇÃO OFICIAL", "Jogos com<br><em>50% OFF</em> ou mais 🎮", "Steam, GOG, Nintendo e Xbox."),
+    "procurados": ("NA SEMANA", "Os mais<br><em>procurados</em> 👀", "Os mais clicados no MuquiranaTech, com preço bom."),
+}
+
+
+def linha_lista(p, a, tema):
+    if a.get("tipo") == "jogo":
+        return f"{round(-a['vs'] * 100)}% OFF no preço oficial"
+    if tema == "historia" or p["cur"] <= a["menor"] + 0.005:
+        return f"Menor preço já visto · {round(-a['vs'] * 100)}% abaixo do normal"
+    return f"{round(-a['vs'] * 100)}% abaixo do preço normal"
+
+
+def pagina_lista(itens, tema, info):
+    e = html.escape
+    cima, titulo, frase = CAPA[tema]
+    n = len(itens)
+    cards = []
+    for i, (p, a) in enumerate(itens):
+        loja = info.get(p["st"], {"nome": p["st"]})["nome"]
+        nome = e(p["n"] if len(p["n"]) <= 60 else p["n"][:58].rsplit(" ", 1)[0] + "…")
+        if tema == "pechincha":
+            selo = f"ATÉ R$ {next(t for t in tg.FAIXAS_PECHINCHA if p['cur'] <= t)}"
+        else:
+            selo = f"#{n - i}"
+        cards.append(f"""<div class="c it" id="i{i}" style="top:400px"><div class="foto"><img src="{e(p['img'])}"><span class="selo">{selo}</span></div>
+  <div class="nome">{nome}</div><div class="preco">{tg.reais(p['cur'])}</div>
+  <div class="lin">{e(linha_lista(p, a, tema))}</div><div class="loja">{e(loja)}</div></div>""")
+    T0, PASSO = 2.5, 2.6
+    fim = T0 + n * PASSO
+    cenas = [["s1", 0, T0]] + [[f"i{i}", T0 + i * PASSO, T0 + (i + 1) * PASSO] for i in range(n)] + [["s5", fim, fim + 2.5]]
+    return f"""<!doctype html><meta charset="utf-8"><style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{width:1080px;height:1920px;overflow:hidden;background:#06080d;color:#e8eef9;font-family:'Segoe UI',system-ui,sans-serif;
+background-image:radial-gradient(900px 700px at 100% 0%,rgba(0,229,255,.18),transparent 60%),radial-gradient(900px 700px at 0% 100%,rgba(166,255,59,.12),transparent 60%)}}
+.c{{position:absolute;left:80px;right:80px;opacity:0}}
+.marca{{position:absolute;left:80px;top:250px;font:800 46px 'Segoe UI'}}.marca b{{color:#00e5ff}}
+.cima{{font:700 50px ui-monospace,Consolas,monospace;color:#a6ff3b;letter-spacing:3px}}
+h1{{font:900 150px/1.02 'Segoe UI';letter-spacing:-5px;margin-top:30px}} h1 em{{font-style:normal;color:#a6ff3b}}
+.frase{{font:600 54px/1.35 'Segoe UI';color:#b7c2d8;margin-top:50px}}
+.foto{{position:relative;width:920px;height:640px;background:#fff;border-radius:48px;display:grid;place-items:center}}
+.foto img{{max-width:80%;max-height:84%;object-fit:contain}}
+.selo{{position:absolute;left:-14px;top:-30px;font:900 76px 'Segoe UI';background:#a6ff3b;color:#06280a;padding:8px 32px;border-radius:24px;transform:rotate(-5deg)}}
+.nome{{font:700 50px/1.2 'Segoe UI';margin-top:40px}}
+.preco{{font:900 140px ui-monospace,Consolas,monospace;letter-spacing:-4px;margin-top:16px;color:#fff}}
+.lin{{font:800 54px/1.2 'Segoe UI';color:#a6ff3b;margin-top:10px}}.loja{{font:600 46px 'Segoe UI';color:#8b98b2;margin-top:14px}}
+.fim{{text-align:center}}.fim h2{{font:900 96px/1.05 'Segoe UI'}}.fim p{{font:600 52px/1.4 'Segoe UI';color:#b7c2d8;margin-top:40px}}
+</style>
+<div class="marca">Muquirana<b>Tech</b></div>
+<div class="c" id="s1" style="top:560px"><div class="cima">{cima}</div><h1>{titulo}</h1><div class="frase">{frase}</div></div>
+{"".join(cards)}
+<div class="c fim" id="s5" style="top:560px"><h2>Quer mais<br>achados assim? 🏷️</h2>
+  <p>Siga <b>@muquiranatech</b><br>Ofertas conferidas todo dia<br>no Telegram (link na bio)</p></div>
+<script>
+const cenas={json.dumps(cenas)};
+window.quadro=t=>{{
+  for(const[id,a,b] of cenas){{const el=document.getElementById(id);const k=Math.min(1,(t-a)/.3,(b-t)/.3);
+    el.style.opacity=Math.max(0,k);const x=Math.max(0,Math.min(1,(t-a)/.3));
+    el.style.transform=`translateX(${{(1-x)*80}}px)`;
+    const pr=el.querySelector('.preco');if(pr){{const z=Math.max(0,Math.min(1,(t-a-.35)/.25));pr.style.transform=`scale(${{1+.25*(1-z)}})`;pr.style.transformOrigin='left';pr.style.opacity=z}}}}
+}};
+window.DUR={fim + 2.5};
+</script>"""
+
+
+def legenda_lista(itens, tema, info):
+    titulo, sub = tg.TEMAS[tema]
+    linhas = [f"{i}. {p['n'][:60]}: {tg.reais(p['cur'])} ({info.get(p['st'], {'nome': p['st']})['nome']})"
+              for i, (p, _) in enumerate(itens, 1)]
+    return (f"{titulo}\n{sub}.\n\n" + "\n".join(linhas) + "\n\nPreços conferidos pelo Muquirana no histórico; podem mudar "
+            "a qualquer momento.\n🔔 Ofertas todo dia no nosso Telegram (link na bio)\n🔎 Histórico de qualquer produto: "
+            "muquiranatech.com.br\n\n#promocao #ofertas #achados #tecnologia #muquiranatech")
+
+
 def legenda(p, a, loja):
     if a["tipo"] == "fraude":
         txt = (f"🕵️ Essa promoção é FRAUDE?\n\n{p['n'][:90]} aparece por {tg.reais(p['cur'])} na {loja['nome']}, "
@@ -168,22 +251,39 @@ def main():
         feitos = json.loads(estado.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         feitos = []
-    p, a = escolher(dados, TIPO, set(feitos))
-    if not p:
-        print(f"nenhum produto com {TIPO} agora")
-        sys.exit(1)  # o workflow tenta o outro tipo
-    loja = info.get(p["st"], {"nome": p["st"]})
+    if TIPO in LISTAS:
+        ja = {k: dt.date.today().isoformat() for k in feitos}
+        itens = [x for x in tg.escolher(dados, 5, ja, TIPO) if x[0].get("img")]
+        if len(itens) < 3 or itens[0][1].get("tema") != TIPO:
+            print(f"poucas ofertas para {TIPO} agora")
+            sys.exit(1)  # o workflow tenta outro tipo
+        if TIPO == "pechincha":
+            itens.sort(key=lambda x: x[0]["cur"])
+        else:
+            itens.reverse()  # contagem regressiva: a melhor fica por último (#1)
+        doc, dur, texto = pagina_lista(itens, TIPO, info), None, legenda_lista(itens, TIPO, info)
+        usados = [p["id"] for p, _ in itens]
+        nome_tipo = TIPO
+    else:
+        p, a = escolher(dados, TIPO, set(feitos))
+        if not p:
+            print(f"nenhum produto com {TIPO} agora")
+            sys.exit(1)  # o workflow tenta o outro tipo
+        loja = info.get(p["st"], {"nome": p["st"]})
+        doc, dur, texto = pagina(p, a, loja), DUR, legenda(p, a, loja)
+        usados, nome_tipo = [p["id"]], a["tipo"]
     quadros = SAIDA / "_quadros"
     shutil.rmtree(quadros, ignore_errors=True)
     quadros.mkdir()
     arq = SAIDA / "_reel.html"
-    arq.write_text(pagina(p, a, loja), encoding="utf-8")
+    arq.write_text(doc, encoding="utf-8")
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         pg = b.new_page(viewport={"width": 1080, "height": 1920})
         pg.goto(arq.as_uri())
-        pg.wait_for_timeout(2500)
-        for i in range(int(DUR * FPS)):
+        pg.wait_for_timeout(3500)
+        dur = dur or pg.evaluate("DUR")
+        for i in range(int(dur * FPS)):
             pg.evaluate(f"quadro({i / FPS})")
             pg.screenshot(path=str(quadros / f"q{i:04d}.png"))
         b.close()
@@ -192,16 +292,15 @@ def main():
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", str(saida)], check=True)
     shutil.rmtree(quadros, ignore_errors=True)
     arq.unlink()
-    texto = legenda(p, a, loja)
     (SAIDA / f"{saida.stem}-legenda.txt").write_text(texto, encoding="utf-8")
     estado.parent.mkdir(exist_ok=True)
-    estado.write_text(json.dumps((feitos + [p["id"]])[-200:]), encoding="utf-8")
-    print(f"{saida} | {p['n'][:60]} | {a['tipo']}")
+    estado.write_text(json.dumps((feitos + usados)[-500:]), encoding="utf-8")
+    print(f"{saida} | {nome_tipo} | {len(usados)} produto(s)")
     if "--enviar" in sys.argv:
         import requests
         api = f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/"
         with open(saida, "rb") as f:
-            requests.post(api + "sendVideo", data={"chat_id": os.environ["TELEGRAM_DONO"], "caption": "🎬 Reel do dia: poste como Reel e escolha uma música em alta no Instagram. A legenda vem na próxima mensagem.",
+            requests.post(api + "sendVideo", data={"chat_id": os.environ["TELEGRAM_DONO"], "caption": f"🎬 Reel ({nome_tipo}): poste como Reel e escolha uma música em alta no Instagram (ou sem música para poder impulsionar). A legenda vem na próxima mensagem.",
                                                    "supports_streaming": "true"}, files={"video": (saida.name, f, "video/mp4")}, timeout=180).raise_for_status()
         requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": texto}, timeout=60).raise_for_status()
         print("enviado ao dono")

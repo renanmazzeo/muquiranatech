@@ -182,32 +182,159 @@ def familia(p):
     return "fam:" + " ".join(ws[:1] if p.get("cat") == "game" else ws[:2])  # jogos: a série pela 1ª palavra
 
 
-def escolher(dados, n, postados):
-    """Mistura num mesmo horário: primeiro as ofertas com veredito (FAIXAS), depois as que baixaram com histórico
-    curto (quedas) e as promoções oficiais de jogos (até metade do horário). Não repete categoria no horário
-    (jogos: não repete a loja)."""
+# ---------- nota de cada oferta (07/12): não só o preço, mas o quanto a oferta chama atenção ----------
+# categorias mais procuradas (pontos extras) e marcas conhecidas: cabo genérico com 10% off perde para fone JBL com 10% off
+POP = {"celular": 7, "gpu": 7, "console": 7, "notebook": 6, "audio": 6, "monitor": 6, "ssd": 6, "tv": 6, "perif": 5,
+       "wear": 5, "tablet": 5, "cpu": 5, "ram": 4, "game": 4, "rede": 3, "fonte": 3, "gab": 3, "mobo": 3, "casa": 3}
+MARCAS = {"samsung", "galaxy", "xiaomi", "redmi", "poco", "apple", "iphone", "ipad", "macbook", "airpods", "jbl", "logitech",
+          "kingston", "sandisk", "lenovo", "legion", "ideapad", "thinkpad", "motorola", "moto", "sony", "playstation",
+          "dualsense", "ps5", "xbox", "nintendo", "switch", "hyperx", "redragon", "razer", "corsair", "asus", "rog", "tuf",
+          "acer", "nitro", "dell", "alienware", "lg", "philips", "edifier", "anker", "soundcore", "baseus", "ugreen",
+          "tp-link", "tplink", "intelbras", "wd", "western", "seagate", "crucial", "amd", "ryzen", "radeon", "intel",
+          "nvidia", "geforce", "rtx", "msi", "gigabyte", "aorus", "adata", "xpg", "havit", "qcy", "haylou", "amazfit",
+          "fifine", "steelseries", "hp", "epson", "canon", "echo", "alexa", "kindle", "fire", "tcl", "aoc", "positivo",
+          "multilaser", "attack", "machenike", "8bitdo", "gamesir", "dji", "insta360", "garmin", "huawei", "honor", "realme",
+          "oneplus", "nothing", "skullcandy", "beats", "bose", "marshall", "pcyes", "husky", "rise", "mancer", "pichau",
+          "thermaltake", "cooler", "noctua", "lian", "nzxt", "kabum", "elgato", "hikvision", "eufy", "tapo", "mercusys"}
+# acessório genérico chama menos atenção (continua podendo entrar, só perde pontos)
+ACESSORIO = re.compile(r"\b(cabo|adaptador|conversor|suporte|capa|pelicula|fonte de alimentacao|extensor|hub|organizador|"
+                       r"limpeza|bateria para|refil|parafuso|filtro|ventoinha|mousepad)\b")
+_CLIQ = None
+
+
+def cliques():
+    """Cliques nas lojas dos últimos 7 dias por produto (banco D1 do robô de alertas). Sem as chaves: vazio."""
+    global _CLIQ
+    if _CLIQ is None:
+        _CLIQ = {}
+        conta, token = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
+        if conta and token:
+            try:
+                from alertas import D1
+                desde = (dt.date.today() - dt.timedelta(days=7)).isoformat()
+                for r in D1(conta, token).sql("select produto, sum(n) n from cliques where dia >= ? group by produto", (desde,)):
+                    _CLIQ[r["produto"]] = int(r["n"] or 0)
+            except Exception as e:  # noqa: BLE001 — sem cliques, a nota segue sem esse ponto
+                print(f"  (cliques indisponíveis: {e})")
+    return _CLIQ
+
+
+def marca_conhecida(p):
+    nome = unicodedata.normalize("NFD", p["n"].lower()).encode("ascii", "ignore").decode()
+    return bool(set(re.findall(r"[a-z0-9][a-z0-9-]*", nome)) & MARCAS)
+
+
+def nota(p, a):
+    """Quanto a oferta chama atenção: desconto de verdade, menor preço da história, categoria procurada, marca
+    conhecida e cliques no site. Só ordena ofertas que JÁ passaram nas regras (nunca transforma oferta ruim em boa)."""
+    desc = -a["vs"] * 100 * (0.5 if a.get("tipo") == "jogo" else 1)  # jogos têm descontos enormes o ano todo
+    n = min(desc, 40)
+    if p["cur"] <= a["menor"] + 0.005 and a["dias"] >= 7:
+        n += 8
+    if a.get("tipo") == "queda":
+        n -= 3
+    n += POP.get(p["cat"], 2) + (5 if marca_conhecida(p) else 0)
+    nome = unicodedata.normalize("NFD", p["n"].lower()).encode("ascii", "ignore").decode()
+    if ACESSORIO.search(nome[:40]):  # o tipo do produto vem no começo do nome
+        n -= 8
+    n += min(10, 2 * cliques().get(p["id"], 0))
+    return round(n, 1)
+
+
+def boas(dados):
+    """Todas as ofertas que podem ir ao canal (veredito bom, quedas e jogos), cada uma com a nota em a["nota"]."""
+    teto, minimo = FAIXAS[-1]  # a faixa mais larga contém as outras
+    out = candidatos(dados, teto, minimo) + quedas(dados)
+    for p, a in out:
+        a["nota"] = nota(p, a)
+    return sorted(out, key=lambda x: -x[1]["nota"])
+
+
+def jogos_nota(dados, minimo=0.30):
+    out = jogos(dados, minimo)
+    for p, a in out:
+        a["nota"] = nota(p, a)
+    return sorted(out, key=lambda x: -x[1]["nota"])
+
+
+# temas (canal, stories e Reels): título, frase da capa
+TEMAS = {
+    "destaques": ("Ofertas do dia", "As melhores ofertas de verdade agora"),
+    "pechincha": ("🪙 Pechincha do Muquirana", "Achados de verdade até R$ 10, 20, 30, 40 e 50"),
+    "abaixo100": ("💯 Top Muquirana abaixo de R$ 100", "As melhores ofertas de verdade por menos de R$ 100"),
+    "historia": ("📉 Menor preço da história", "Hoje no menor preço que o Muquirana já viu"),
+    "descontos": ("🔥 Maiores descontos reais", "Os maiores descontos contra o preço normal, sem desconto maquiado"),
+    "procurados": ("👀 Os mais procurados", "Os mais clicados no MuquiranaTech na semana, com preço bom"),
+    "jogos": ("🎮 Jogos em promoção", "Promoções oficiais de 50% ou mais"),
+}
+FAIXAS_PECHINCHA = (10, 20, 30, 40, 50)
+
+
+def lista_tema(dados, tema):
+    """As ofertas do tema, da melhor para a pior (sem olhar repetição)."""
+    if tema == "jogos":
+        return jogos_nota(dados, 0.50)
+    base = [x for x in boas(dados) if x[0]["cat"] != "game"]  # jogos têm o tema deles
+    if tema == "pechincha":
+        return [x for x in base if x[0]["cur"] <= FAIXAS_PECHINCHA[-1]]
+    if tema == "abaixo100":
+        return [x for x in base if x[0]["cur"] < 100]
+    if tema == "historia":
+        return [x for x in base if x[1].get("tipo") == "veredito" and x[0]["cur"] <= x[1]["menor"] + 0.005]
+    if tema == "descontos":
+        return sorted(base, key=lambda x: x[1]["vs"])
+    if tema == "procurados":
+        c = cliques()
+        return sorted([x for x in base if c.get(x[0]["id"])], key=lambda x: (-c[x[0]["id"]], -x[1]["nota"]))
+    return base
+
+
+def escolher(dados, n, postados, tema="destaques"):
+    """Escolhe n ofertas sem repetir produto (3 dias), o mesmo nome em outra loja, nem a mesma família no dia.
+    destaques: mistura as de nota mais alta, sem repetir categoria no horário, com ~40% de jogos (se houver).
+    pechincha: a melhor de cada faixa (até R$ 10, 20, 30, 40, 50), depois as melhores até R$ 50.
+    Outros temas: as melhores do tema. Tema com menos de 3 ofertas novas volta para destaques."""
     hoje = dt.date.today().toordinal()
     limite = hoje - REPETIR_DIAS
     recentes = {k for k, d in postados.items() if _dia(d) > limite and not k.startswith("fam:")}
     familias_hoje = {k for k, d in postados.items() if k.startswith("fam:") and _dia(d) >= hoje}
     escolhidos, chaves = [], set()
     chave = lambda p: f"game:{p['st']}" if p["cat"] == "game" else p["cat"]  # noqa: E731
-    outros = [x for teto, minimo in FAIXAS for x in candidatos(dados, teto, minimo)] + quedas(dados)
-    reserva_jogos = max(1, (n * 2) // 5)  # ~40% do horário para promoções de jogos (se houver)
 
-    def pegar(lista, ate):
+    def pegar(lista, ate, variar=True):
         for p, a in lista:
             if len(escolhidos) >= ate:
                 return
-            if (p["id"] in recentes or nome_chave(p) in recentes or familia(p) in familias_hoje or chave(p) in chaves
+            if (p["id"] in recentes or nome_chave(p) in recentes or familia(p) in familias_hoje
+                    or (variar and chave(p) in chaves)
                     or any(p["id"] == e[0]["id"] or familia(p) == familia(e[0]) or nome_chave(p) == nome_chave(e[0])
                            for e in escolhidos)):
                 continue
             escolhidos.append((p, a))
             chaves.add(chave(p))
+
+    if tema != "destaques":
+        lista = lista_tema(dados, tema)
+        if tema == "pechincha":
+            ant = 0
+            for teto in FAIXAS_PECHINCHA:
+                pegar([x for x in lista if ant < x[0]["cur"] <= teto], len(escolhidos) + 1, variar=False)
+                ant = teto
+        pegar(lista, n, variar=False)
+        if len(escolhidos) >= min(3, n):
+            if tema == "pechincha":
+                escolhidos.sort(key=lambda x: x[0]["cur"])
+            for _, a in escolhidos:
+                a["tema"] = tema
+            return escolhidos
+        escolhidos.clear()
+        chaves.clear()
+    outros = boas(dados)
+    reserva_jogos = max(1, (n * 2) // 5)  # ~40% do horário para promoções de jogos (se houver)
     pegar(outros, n - reserva_jogos)
-    pegar(jogos(dados), n)
+    pegar(jogos_nota(dados), n)
     pegar(outros, n)  # faltaram jogos: completa com o resto
+    pegar(outros, n, variar=False)  # muitas ofertas por horário: libera repetir categoria
     return escolhidos
 
 
@@ -292,6 +419,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["previa", "postar", "chats"])
     ap.add_argument("--n", type=int, default=2)
+    ap.add_argument("--tema", default="destaques", choices=sorted(TEMAS))
     a = ap.parse_args()
     if a.cmd == "chats":
         eu = _api("getMe")
@@ -320,11 +448,17 @@ def main():
         return
     dados, info = carregar_dados(), lojas()
     postados = ler_estado()
-    escolha = escolher(dados, a.n, postados)
+    escolha = escolher(dados, a.n, postados, a.tema)
     if not escolha:
         print("Nenhuma oferta boa de verdade agora: nada a postar.")
         return
     canal = os.environ.get("TELEGRAM_CANAL", "")
+    if escolha[0][1].get("tema", "destaques") != "destaques":  # abertura do tema (ex.: "Pechincha do Muquirana")
+        titulo, sub = TEMAS[a.tema]
+        abertura = f"<b>{html.escape(titulo.upper())}</b>\n{html.escape(sub)} 👇"
+        print(abertura)
+        if a.cmd == "postar":
+            _api("sendMessage", chat_id=canal, text=abertura, parse_mode="HTML")
     for p, an in escolha:
         loja = info.get(p["st"], {"nome": p["st"], "afil": False})
         msg, kb = texto(p, an, loja), botoes(p, loja)
@@ -343,7 +477,7 @@ def main():
                  link_preview_options={"is_disabled": True})
         hoje_iso = dt.date.today().isoformat()
         postados[p["id"]] = postados[nome_chave(p)] = postados[familia(p)] = hoje_iso
-        print(f"postado: {p['n'][:70]}")
+        print(f"postado: {p['n'][:70]} (nota {an.get('nota')})")
     if a.cmd == "postar":
         ESTADO.parent.mkdir(exist_ok=True)
         ESTADO.write_text(json.dumps(postados, ensure_ascii=False, indent=0), encoding="utf-8")

@@ -21,8 +21,13 @@ import telegram_ofertas as tg  # noqa: E402
 ARGS = [x for x in sys.argv[1:] if not x.startswith("--")]
 SAIDA = pathlib.Path(ARGS[0])
 SAIDA.mkdir(parents=True, exist_ok=True)
-N = int(ARGS[1]) if len(ARGS) > 1 else 5
-LOTE = int(next((x.split("=")[1] for x in sys.argv if x.startswith("--lote=")), "1"))  # 1 = manhã, 2 = tarde (outras ofertas)
+N = int(ARGS[1]) if len(ARGS) > 1 else 8
+# tema do lote (collector/telegram_ofertas.TEMAS); "a"/"b" = rodízio pelo dia da semana (ver ROTACAO)
+TEMA = next((x.split("=")[1] for x in sys.argv if x.startswith("--tema=")), "destaques")
+ROTACAO = {"a": ["pechincha", "abaixo100", "historia", "descontos", "pechincha", "abaixo100", "procurados"],
+           "b": ["abaixo100", "descontos", "pechincha", "procurados", "historia", "pechincha", "descontos"]}
+if TEMA in ROTACAO:
+    TEMA = ROTACAO[TEMA][(dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).weekday()]
 ENVIAR = "--enviar" in sys.argv  # manda as imagens e os links ao dono pelo @MuquiranaTechBot (TELEGRAM_DONO)
 
 TAG = ('<svg viewBox="-0.5 -3.5 25 25" fill="none" stroke-linecap="round" stroke-linejoin="round">'
@@ -46,18 +51,34 @@ def marca():
     return f'<div class="a marca">{TAG}<span>Muquirana<b class="c">Tech</b></span></div>'
 
 
-def capa(n, hoje):
-    return CSS + marca() + f"""
+def capa(n, hoje, tema="destaques"):
+    if tema == "destaques":
+        return CSS + marca() + f"""
 <div class="a" style="left:80px;top:560px;width:920px">
   <div style="font:700 44px ui-monospace,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">OFERTAS DE {hoje}</div>
   <div style="font:900 150px/1 'Segoe UI';letter-spacing:-5px;margin-top:30px">{n} preços<br><span class="l">no menor</span><br>valor de verdade</div>
   <div style="font:500 52px/1.4 'Segoe UI';color:#b7c2d8;margin-top:60px">Conferidos contra o histórico pelo Muquirana. Nada de Black Fraude. 🏷️</div>
   <div style="font:800 60px 'Segoe UI';margin-top:80px">Toca para ver ▶</div>
 </div>"""
+    titulo, sub = tg.TEMAS[tema]
+    emoji, nome = titulo.split(" ", 1)
+    return CSS + marca() + f"""
+<div class="a" style="left:80px;top:520px;width:920px">
+  <div style="font:200px/1 'Segoe UI'">{emoji}</div>
+  <div style="font:700 44px ui-monospace,Consolas,monospace;color:#a6ff3b;letter-spacing:2px;margin-top:30px">{hoje} · {n} OFERTAS</div>
+  <div style="font:900 132px/1 'Segoe UI';letter-spacing:-5px;margin-top:24px">{html.escape(nome)}</div>
+  <div style="font:500 52px/1.4 'Segoe UI';color:#b7c2d8;margin-top:50px">{html.escape(sub)}. Conferido no histórico. 🏷️</div>
+  <div style="font:800 60px 'Segoe UI';margin-top:70px">Toca para ver ▶</div>
+</div>"""
 
 
-def oferta(i, total, p, a, loja):
+def oferta(i, total, p, a, loja, tema="destaques"):
     e = html.escape
+    faixa = ""
+    if tema == "pechincha":  # selo grande "ATÉ R$ 20" sobre a foto
+        teto = next(t for t in tg.FAIXAS_PECHINCHA if p["cur"] <= t)
+        faixa = (f'<div class="a" style="left:110px;top:430px;z-index:2;font:900 64px Segoe UI,sans-serif;background:#a6ff3b;color:#06280a;'
+                 f'padding:10px 30px;border-radius:22px;transform:rotate(-4deg)">ATÉ R$ {teto}</div>')
     nome = e(p["n"] if len(p["n"]) <= 70 else p["n"][:68].rsplit(" ", 1)[0] + "…")
     if a.get("tipo") == "jogo":
         selo = ("Promoção de jogo", "#2aabee")
@@ -82,7 +103,7 @@ def oferta(i, total, p, a, loja):
             if p["cur"] <= a["menor"] + 0.005 else f"🏆 Só {max(1, round(a['up'] * 100))}% acima do menor preço já visto"
         abaixo = f"📉 {round(-a['vs'] * 100)}% abaixo do preço normal"
     return CSS + marca() + f"""
-<div class="a" style="right:80px;top:285px;font:700 38px ui-monospace,Consolas,monospace;color:#8b98b2">{i}/{total}</div>
+<div class="a" style="right:80px;top:285px;font:700 38px ui-monospace,Consolas,monospace;color:#8b98b2">{i}/{total}</div>{faixa}
 <div class="a" style="left:80px;top:400px;width:920px;height:520px;border-radius:48px;background:#fff;display:grid;place-items:center;overflow:hidden">
   <img src="{e(p.get('img') or '')}" style="max-width:82%;max-height:86%;object-fit:contain"></div>
 <div class="a" style="left:80px;top:960px;width:920px">
@@ -108,7 +129,7 @@ def final():
 <div class="a dica" style="top:1500px">Toque no link para entrar 👇</div>"""
 
 
-def enviar(imagens, escolha):
+def enviar(imagens, escolha, tema="destaques"):
     """Manda os stories do dia para o dono no Telegram: as imagens em ordem e, depois, os links de cada uma."""
     import json
     import os
@@ -117,7 +138,8 @@ def enviar(imagens, escolha):
     token, dono = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_DONO"]
     api = f"https://api.telegram.org/bot{token}/"
     media = [{"type": "photo", "media": f"attach://f{i}"} for i in range(len(imagens))]
-    media[0]["caption"] = "📲 Stories de hoje, na ordem. Salve as imagens e poste; os links vêm na próxima mensagem."
+    media[0]["caption"] = (f"📲 Stories ({tg.TEMAS[tema][0]}), na ordem. Salve as imagens e poste; "
+                           "os links vêm na próxima mensagem.")
     arqs = {f"f{i}": (img.name, img.read_bytes(), "image/png") for i, img in enumerate(imagens)}
     r = requests.post(api + "sendMediaGroup", data={"chat_id": dono, "media": json.dumps(media)}, files=arqs, timeout=120)
     r.raise_for_status()
@@ -139,16 +161,18 @@ def main():
         postados = json.loads(estado.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         postados = {}
-    escolha = tg.escolher(dados, N, postados)
+    escolha = tg.escolher(dados, N, postados, TEMA)
+    tema = escolha[0][1].get("tema", "destaques") if escolha else "destaques"
+    print(f"tema: {tema}")
     hoje_iso = dt.date.today().isoformat()
     for p, _ in escolha:
         postados[p["id"]] = postados[tg.nome_chave(p)] = postados[tg.familia(p)] = hoje_iso
     estado.parent.mkdir(exist_ok=True)
     estado.write_text(json.dumps(postados), encoding="utf-8")
     hoje = dt.date.today().strftime("%d/%m")
-    docs = [("1-capa", capa(len(escolha), hoje))]
+    docs = [("1-capa", capa(len(escolha), hoje, tema))]
     for i, (p, a) in enumerate(escolha, 1):
-        docs.append((f"{i + 1}-oferta", oferta(i, len(escolha), p, a, info.get(p["st"], {"nome": p["st"]}))))
+        docs.append((f"{i + 1}-oferta", oferta(i, len(escolha), p, a, info.get(p["st"], {"nome": p["st"]}), tema)))
     docs.append((f"{len(escolha) + 2}-telegram", final()))
     links = []
     with sync_playwright() as pw:
@@ -166,7 +190,7 @@ def main():
         links.append(f"story-{i + 1}-oferta: {p['n'][:70]}\n   link: {tg.SITE}?o=instagram&p={p['id']}")
     links.append(f"story-{len(escolha) + 2}-telegram: link https://t.me/muquiranatech")
     if ENVIAR:
-        enviar([SAIDA / f"story-{nome}.png" for nome, _ in docs], escolha)
+        enviar([SAIDA / f"story-{nome}.png" for nome, _ in docs], escolha, tema)
     (SAIDA / "LINKS-DOS-STORIES.txt").write_text(
         "Na figurinha de LINK de cada story, cole:\n\n" + "\n".join(links) + "\n\nCapa: sem link (ou o site: https://muquiranatech.com.br)\n",
         encoding="utf-8")

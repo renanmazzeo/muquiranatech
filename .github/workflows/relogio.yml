@@ -47,7 +47,8 @@ jobs:
           inicio=$(date +%s)
           while [ $(( $(date +%s) - inicio )) -lt $(( 340 * 60 )) ]; do
             reserva telegram.yml 11:00 12:30 14:00 15:30 17:00 18:30 20:00 21:30 23:00 00:00 01:00 02:00
-            reserva stories.yml 14:00 20:00 23:00
+            reserva stories.yml 14:00 17:00 20:00 23:00
+            reserva reels.yml 13:00 18:00
             # idade = desde a última ATUALIZAÇÃO DE PREÇOS de verdade (commit "Preços de" do robô), não desde a última
             # execução: uma execução pulada pelo job "checar" não conta (bug de 1-2/12: 10 h sem coleta)
             ultima=$(gh api "repos/$GH_REPO/commits?path=data.js&per_page=30" -q '[.[] | select(.commit.message | startswith("Preços de"))][0].commit.committer.date' || true)

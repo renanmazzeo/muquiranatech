@@ -19,7 +19,10 @@ class TestTelegram(unittest.TestCase):
         dados = {"produtos": [prod("a", "cpu", 800), prod("b", "cpu", 850), prod("c", "gpu", 900),
                               prod("d", "ssd", 990), prod("e", "ram", 700, dias=10)]}
         ids = [p["id"] for p, _ in tg.escolher(dados, 5, {})]
-        self.assertEqual(ids, ["a", "c"])  # b: mesma categoria; d: só 1% abaixo; e: histórico curto
+        # b: mesma categoria, só entra depois das outras; d: só 1% abaixo; e: histórico curto
+        self.assertEqual(ids, ["a", "c", "b"])
+        ids = [p["id"] for p, _ in tg.escolher(dados, 2, {})]
+        self.assertEqual(ids, ["a", "c"])  # com pouco espaço, varia a categoria
         ids = [p["id"] for p, _ in tg.escolher(dados, 5, {"a": dt.date.today().isoformat()})]
         self.assertEqual(ids, ["b", "c"])  # "a" já foi postado nesta semana
 
@@ -44,3 +47,21 @@ class TestQueda(unittest.TestCase):
         self.assertIn("desde que o Muquirana começou a acompanhar", tg.texto(p, q, {"nome": "KaBuM!"}))
         p2 = dict(p, cur=95, hist=h[:-1] + [[hoje.isoformat(), 95]])
         self.assertIsNone(tg.queda(p2, hoje.toordinal()))  # só 5% abaixo: não é oferta
+
+
+class TestTemas(unittest.TestCase):
+    def test_pechincha_uma_por_faixa_e_volta_para_destaques(self):
+        dados = {"produtos": [prod("p8", "audio", 8, normal=12), prod("p18", "perif", 18, normal=25),
+                              prod("p45", "ssd", 45, normal=60), prod("p300", "monitor", 300, normal=400)]}
+        e = tg.escolher(dados, 5, {}, "pechincha")
+        self.assertEqual([p["id"] for p, _ in e], ["p8", "p18", "p45"])  # por preço, sem o de R$ 300
+        self.assertTrue(all(a["tema"] == "pechincha" for _, a in e))
+        e = tg.escolher(dados, 5, {}, "historia")  # ninguém no menor preço da história? volta para destaques
+        self.assertTrue(e and all(a.get("tema", "destaques") == "destaques" for _, a in e) or
+                        all(a["tema"] == "historia" for _, a in e))
+
+    def test_nota_marca_e_acessorio(self):
+        a = {"vs": -0.2, "menor": 50, "dias": 60, "tipo": "veredito"}
+        jbl = {"id": "x:1", "n": "Fone JBL Tune 520", "cat": "audio", "cur": 100}
+        cabo = {"id": "x:2", "n": "Cabo USB-C genérico", "cat": "audio", "cur": 100}
+        self.assertGreater(tg.nota(jbl, a), tg.nota(cabo, a))

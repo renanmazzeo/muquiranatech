@@ -1,18 +1,23 @@
-# Stories do Instagram: todo dia às 17h (Brasília) gera os stories com as 5 melhores ofertas do dia (as mesmas
-# regras do canal do Telegram) e o @MuquiranaTechBot manda as imagens e os links para o dono no Telegram.
+# Stories do Instagram: 4 lotes por dia com 8 ofertas (as de nota mais alta, mesmas regras do canal do Telegram):
+# 11h destaques, 14h e 17h temas em rodízio (Pechincha do Muquirana, Top abaixo de R$ 100, Menor preço da história,
+# Maiores descontos, Mais procurados) e 20h jogos. O @MuquiranaTechBot manda as imagens e os links ao dono no Telegram.
 # O dono posta à mão (a API da Meta não põe figurinha de link em story). Não faz commit (não gasta build).
 # Secrets: TELEGRAM_BOT_TOKEN e TELEGRAM_DONO (ID do dono: rode "Telegram (ofertas)" com modo chats).
 name: Stories do Instagram
 on:
   schedule:
-    - cron: "0 14 * * *"   # 11h00 Brasília: 1º lote
-    - cron: "0 20 * * *"   # 17h00 Brasília: 2º lote (ofertas diferentes)
-    - cron: "0 23 * * *"   # 20h00 Brasília: 3º lote
+    - cron: "0 14 * * *"   # 11h00 Brasília: destaques
+    - cron: "0 17 * * *"   # 14h00 Brasília: tema do dia (rodízio a)
+    - cron: "0 20 * * *"   # 17h00 Brasília: outro tema (rodízio b)
+    - cron: "0 23 * * *"   # 20h00 Brasília: jogos
   workflow_dispatch:
     inputs:
       n:
         description: "Quantas ofertas"
-        default: "6"
+        default: "8"
+      tema:
+        description: "destaques, a, b, jogos, pechincha, abaixo100, historia, descontos, procurados (vazio = pelo horário)"
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -35,7 +40,19 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ -z "$TELEGRAM_DONO" ]; then echo "Falta o secret TELEGRAM_DONO"; exit 1; fi
-          lote=1; [ "$(date -u +%H)" -ge 18 ] && lote=2
-          python marca/stories.py "$RUNNER_TEMP/stories" "${{ inputs.n || '6' }}" --enviar --lote=$lote
+          tema="${{ inputs.tema }}"
+          if [ -z "$tema" ]; then
+            slot="${{ github.event.schedule }}"
+            [ -z "$slot" ] && slot="$(date -u +%-H)"
+            case "$slot" in
+              "0 17 * * *"|17|18|19) tema=a ;;
+              "0 20 * * *"|20|21|22) tema=b ;;
+              "0 23 * * *"|23|0|1|2) tema=jogos ;;
+              *) tema=destaques ;;
+            esac
+          fi
+          python marca/stories.py "$RUNNER_TEMP/stories" "${{ inputs.n || '8' }}" --enviar --tema=$tema
