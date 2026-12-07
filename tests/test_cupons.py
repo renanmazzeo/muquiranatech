@@ -18,7 +18,7 @@ class TestCupons(unittest.TestCase):
                            encoding="utf-8")
             auto.write_text(json.dumps([{"loja": "lenovo", "codigo": "muqui10", "titulo": "repetido", "fonte": "lomadee"},
                                         {"loja": "lenovo", "codigo": "SEMTITULO"}]), encoding="utf-8")
-            cupons.MANUAL, cupons.AUTO = man, auto
+            cupons.MANUAL, cupons.AUTO, cupons.ALIEXPRESS = man, auto, pathlib.Path(d, "nao-existe.json")
             v = cupons.validos(dt.datetime(2026, 11, 26, tzinfo=dt.timezone.utc))
         self.assertEqual([(c["codigo"], c["titulo"]) for c in v], [("MUQUI10", "10%")])
 
