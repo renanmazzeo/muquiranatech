@@ -335,7 +335,7 @@ def escolher(dados, n, postados, tema="destaques"):
     pechincha: a melhor de cada faixa (até R$ 10, 20, 30, 40, 50), depois as melhores até R$ 50.
     Outros temas: as melhores do tema. Tema com menos de 3 ofertas novas volta para destaques."""
     hoje = dt.date.today().toordinal()
-    limite = hoje - REPETIR_DIAS
+    limite = hoje - (1 if tema == "firmeza" else REPETIR_DIAS)  # o Top Firmeza é um ranking: só não repete no mesmo dia
     recentes = {k for k, d in postados.items() if _dia(d) > limite and not k.startswith("fam:")}
     familias_hoje = {k for k, d in postados.items() if k.startswith("fam:") and _dia(d) >= hoje}
     escolhidos, chaves = [], set()
