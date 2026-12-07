@@ -3,7 +3,7 @@
 Uso: .venv/Scripts/python marca/reels.py <pasta de saída> [tipo] [--enviar]
 Tipos: fraude, firmeza ("Essa promoção é fraude?", 1 produto com o gráfico) e as LISTAS dos temas do canal
 (collector/telegram_ofertas.TEMAS): pechincha (até R$ 10/20/30/40/50), abaixo100, historia, descontos, jogos,
-procurados. Lista = capa + 5 ofertas (2,6 s cada) + final.
+procurados. Lista = capa (3 s) + 5 ofertas (4,5 s cada) + final (3 s), ~28 s.
 
 Escolhe o produto pelas mesmas contas do site (Black Fraude × Black Firmeza: preço normal = mediana de 31 a 90 dias
 atrás), monta as cenas em HTML, tira um quadro por vez (24 por segundo) com o navegador e junta com o ffmpeg.
@@ -178,9 +178,9 @@ def pagina_lista(itens, tema, info):
         cards.append(f"""<div class="c it" id="i{i}" style="top:400px"><div class="foto"><img src="{e(p['img'])}"><span class="selo">{selo}</span></div>
   <div class="nome">{nome}</div><div class="preco">{tg.reais(p['cur'])}</div>
   <div class="lin">{e(linha_lista(p, a, tema))}</div><div class="loja">{e(loja)}</div></div>""")
-    T0, PASSO = 2.5, 2.6
+    T0, PASSO, FIM = 3.0, 4.5, 3.0  # o dono pediu mais tempo em cada produto (07/12)
     fim = T0 + n * PASSO
-    cenas = [["s1", 0, T0]] + [[f"i{i}", T0 + i * PASSO, T0 + (i + 1) * PASSO] for i in range(n)] + [["s5", fim, fim + 2.5]]
+    cenas = [["s1", 0, T0]] + [[f"i{i}", T0 + i * PASSO, T0 + (i + 1) * PASSO] for i in range(n)] + [["s5", fim, fim + FIM]]
     return f"""<!doctype html><meta charset="utf-8"><style>
 *{{margin:0;padding:0;box-sizing:border-box}}
 body{{width:1080px;height:1920px;overflow:hidden;background:#06080d;color:#e8eef9;font-family:'Segoe UI',system-ui,sans-serif;
@@ -211,14 +211,14 @@ window.quadro=t=>{{
     el.style.transform=`translateX(${{(1-x)*80}}px)`;
     const pr=el.querySelector('.preco');if(pr){{const z=Math.max(0,Math.min(1,(t-a-.35)/.25));pr.style.transform=`scale(${{1+.25*(1-z)}})`;pr.style.transformOrigin='left';pr.style.opacity=z}}}}
 }};
-window.DUR={fim + 2.5};
+window.DUR={fim + FIM};
 </script>"""
 
 
 def legenda_lista(itens, tema, info):
     titulo, sub = tg.TEMAS[tema]
-    linhas = [f"{i}. {p['n'][:60]}: {tg.reais(p['cur'])} ({info.get(p['st'], {'nome': p['st']})['nome']})"
-              for i, (p, _) in enumerate(itens, 1)]
+    linhas = [f"{i}. {p['n'][:60]}: {tg.reais(p['cur'])} ({info.get(p['st'], {'nome': p['st']})['nome']})\n"
+              f"🔗 {tg.SITE}?o=instagram&p={p['id']}" for i, (p, _) in enumerate(itens, 1)]
     return (f"{titulo}\n{sub}.\n\n" + "\n".join(linhas) + "\n\nPreços conferidos pelo Muquirana no histórico; podem mudar "
             "a qualquer momento.\n🔔 Ofertas todo dia no nosso Telegram (link na bio)\n🔎 Histórico de qualquer produto: "
             "muquiranatech.com.br\n\n#promocao #ofertas #achados #tecnologia #muquiranatech")
@@ -231,6 +231,7 @@ def legenda(p, a, loja):
     else:
         txt = (f"✅ Promoção de VERDADE!\n\n{p['n'][:90]} está {round(-a['vs'] * 100)}% abaixo do preço normal na "
                f"{loja['nome']}: {tg.reais(p['cur'])}.")
+    txt += f"\n\nVeja o histórico de preço: {tg.SITE}?o=instagram&p={p['id']}"
     return (txt + "\n\n🔔 Ofertas conferidas todo dia no nosso Telegram (link na bio)\n🔎 Histórico de qualquer produto: "
             "muquiranatech.com.br\n\n#promocao #tecnologia #blackfriday #ofertas #muquiranatech")
 
@@ -302,7 +303,8 @@ def main():
         with open(saida, "rb") as f:
             requests.post(api + "sendVideo", data={"chat_id": os.environ["TELEGRAM_DONO"], "caption": f"🎬 Reel ({nome_tipo}): poste como Reel e escolha uma música em alta no Instagram (ou sem música para poder impulsionar). A legenda vem na próxima mensagem.",
                                                    "supports_streaming": "true"}, files={"video": (saida.name, f, "video/mp4")}, timeout=180).raise_for_status()
-        requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": texto}, timeout=60).raise_for_status()
+        requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": texto,
+                      "link_preview_options": {"is_disabled": True}}, timeout=60).raise_for_status()
         print("enviado ao dono")
 
 
