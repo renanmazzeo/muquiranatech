@@ -106,7 +106,7 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   capa com o tema e selo "ATÉ R$ X" na Pechincha; memória (`.stories/` no cache): não repete produto em 3 dias.
 - **Carrossel da semana** (`marca/carrossel.py` + `carrossel.yml`): domingo 10h, "Top 5 ofertas da semana" (7 imagens
   1080x1350 + legenda) mandado ao dono; é 1 post na grade. Reels ficam NA GRADE (no Instagram do dono, "remover da grade" esconde o Reel dos visitantes; 02/12).
-- **Reels** (`marca/reels.py` + `.github/workflows/reels.yml`): 2 por dia. 15h: LISTA (capa + 5 ofertas + final, ~18 s) em rodízio
+- **Reels** (`marca/reels.py` + `.github/workflows/reels.yml`): 2 por dia. 15h: LISTA (capa + 5 ofertas de 4,5 s + final, ~28 s, legenda com o link de cada produto) em rodízio
   pechincha/abaixo100/jogos/historia/descontos (`pagina_lista`); se faltar oferta, tenta outro tipo. 10h (dia par fraude, ímpar firmeza), vídeo 18 s "Essa promoção é fraude?"
   com produto real de histórico LIMPO (sem saltos > 45%/dia nem máx/mín > 1,8); quadros
   pelo navegador + ffmpeg (imageio-ffmpeg); robô manda vídeo + legenda ao dono; sem som (música no Instagram).

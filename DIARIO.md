@@ -349,3 +349,5 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   com 4 horários temáticos; stories 4 lotes de 8 (11h, 14h, 17h, 20h); Reels 2 por dia (10h fraude/firmeza, 15h lista).
   Relógio é reserva também de stories 17:00 e Reels. Limite atual: só ~270 produtos têm veredito (histórico de 30+
   dias); cresce sozinho nas próximas semanas. "Mais procurados" depende dos cliques do site (D1).
+
+- 07/12 (tarde): Reel em lista mais lento (4,5 s por produto, ~28 s) e legenda dos Reels com o link do histórico de cada produto (`?o=instagram&p=`), a pedido do dono. Telegram conferido: os horários rodaram (12h55 postou 3 ofertas pela regra antiga; a nova vale a partir das 14h).
