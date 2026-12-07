@@ -20,6 +20,7 @@ import json
 import os
 import statistics
 import sys
+import time
 import re
 import unicodedata
 import urllib.parse
@@ -266,7 +267,14 @@ def botoes(p, loja):
 def _api(metodo, **dados):
     import requests  # só aqui: as páginas do Google (collector/paginas.py) usam este módulo sem precisar de requests
     token = os.environ["TELEGRAM_BOT_TOKEN"]
-    r = requests.post(API.format(token=token, metodo=metodo), json=dados, timeout=40)
+    for tentativa in range(3):  # queda de conexão passageira (07/12) não derruba o horário inteiro
+        try:
+            r = requests.post(API.format(token=token, metodo=metodo), json=dados, timeout=40)
+            break
+        except (requests.ConnectionError, requests.Timeout):
+            if tentativa == 2:
+                raise
+            time.sleep(10 * (tentativa + 1))
     j = r.json()
     if not j.get("ok"):
         raise RuntimeError(f"Telegram {metodo}: {j.get('description')}")

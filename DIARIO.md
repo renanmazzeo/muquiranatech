@@ -336,3 +336,8 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   o `exportar` manda para o `data.js` com a lista `produtos` e o site mostra só no produto certo (`cupsDe`). Só em R$,
   compra mínima atingida, validade em horário da China (some antes de vencer). Título avisa "pode acabar antes".
   Testes: tests/test_aliexpress_cupons.py.
+
+## 07/12/2026: conferência geral
+- Tudo rodando (coleta 4x/dia, Telegram, stories, reels, carrossel, vendas). 10.965 produtos; 51 cupons do AliExpress
+  em 137 produtos do site. Um horário do Telegram (07/12 01h) caiu por queda de conexão: `_api` agora tenta 3 vezes.
+  Amazon do PC: 05/12 15h veio vazia (bloqueio passageiro), 06/12 e 07/12 normais.
