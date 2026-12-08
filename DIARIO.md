@@ -400,3 +400,14 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - Suspeitas, ainda sem confirmação: (1) os 82 cliques "google" são mais que os 30 cliques do Search Console no mesmo
   período, e um único produto (kabum:1037468) tem 20, então podem ser robôs passando pelo /ir mesmo com o Disallow do
   robots.txt. (2) Os cliques "site" zeraram de 05 a 07/12, o que bate com o site vazio no iPhone, corrigido em 08/12.
+
+## 08/12/2026: teste da Amazon pelo Cloudflare (pelo celular)
+- Objetivo: tirar a coleta da Amazon do PC do dono. A API oficial (Creators API, que substituiu a PA-API) exige
+  10 vendas qualificadas em 30 dias, então ainda não dá.
+- Teste (`testes/amazon-cloudflare/` + workflow "Testar Amazon pelo Cloudflare"): um Worker temporário, protegido por
+  chave, abre a página inicial (cookies) e a busca. A leitura é feita pelo mesmo `amazon.parse` da coleta.
+  1º teste: 3 de 5 buscas. 2º teste, com as 20 primeiras buscas reais da watchlist, pausa de 6 s e até 2 novas
+  tentativas: **20 de 20** com 26 a 48 produtos cada, 22 pedidos no total. A falha é uma página curta de desafio
+  ("triggerInterstitialChallenge"), que passa na nova tentativa. O Worker de teste foi apagado (conferido pelo conector).
+- Próximo passo (aguardando o dono): Worker fixo "muquirana-amazon" + `amazon.py` usando ele quando houver
+  `AMAZON_PROXY` + Amazon coletada no GitHub Actions. Depois disso, desligar a Amazon no robô do PC.
