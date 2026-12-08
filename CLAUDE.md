@@ -244,4 +244,7 @@ Preço normal = mediana dos preços de 31 a 90 dias atrás (`BF` em `index.html`
   e Kalunga quase não mudam no dia.
   **Não aumente a frequência**, e pull requests também geram builds de prévia.
   A Netlify foi descartada porque o plano grátis novo só permite cerca de 20 deploys por mês.
+- **Conector Cloudflare** (sessões do celular, desde 08/12): o Worker `muquirana-alertas` e o D1 `muquirana-alertas`
+  (id `60c56654-633f-4a98-b569-cb51fa395c4a`) ficam na conta renanmazzeo@gmail.com (`cef5b486805d75ca8a36c9d42c0a32f6`), não
+  na conta Muquiranatech@gmail.com (vazia). Dá para consultar cliques, alertas e vendas direto no D1 (só leitura).
 - Banco: SQLite no git basta por enquanto. Quando o repositório passar de cerca de 1 GB, migrar para o Cloudflare D1.

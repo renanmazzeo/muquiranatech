@@ -392,3 +392,11 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - Próximo passo combinado das imagens: trocar os emojis pequenos (🏷️ 📉 🏆 👇) por ícones neon, um por vez, com
   antes/depois para aprovar.
 - Lembrete agendado para 28/12 19h: conferir o teste do título no Google (entrada acima).
+
+## 08/12/2026: primeira leitura do D1 pelo conector Cloudflare (pelo celular)
+- Cliques nas lojas de 30/11 a 08/12: 101 no total. google: 82 (31 produtos), site: 17, instagram: 2, **telegram: 0** (nunca
+  houve clique vindo do canal), alerta: 0. Alertas: 5 de 2 pessoas, 1 aviso "Baixou!" enviado. Vendas: 1 (GameSir no
+  AliExpress, US$ 2,63, pendente).
+- Suspeitas, ainda sem confirmação: (1) os 82 cliques "google" são mais que os 30 cliques do Search Console no mesmo
+  período, e um único produto (kabum:1037468) tem 20, então podem ser robôs passando pelo /ir mesmo com o Disallow do
+  robots.txt. (2) Os cliques "site" zeraram de 05 a 07/12, o que bate com o site vazio no iPhone, corrigido em 08/12.
