@@ -352,3 +352,10 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 
 - 07/12 (tarde): Reel em lista mais lento (4,5 s por produto, ~28 s) e legenda dos Reels com o link do histórico de cada produto (`?o=instagram&p=`), a pedido do dono. Telegram conferido: os horários rodaram (12h55 postou 3 ofertas pela regra antiga; a nova vale a partir das 14h).
 - 07/12 (tarde): Top 10 Firmeza da temporada no canal depois de cada coleta (8h-22h) e no lote das 14h dos stories em temporada; selo do post usa o nome da temporada (fora dela, "Desconto real"). 1º post: Top 10 Cyber Firmeza.
+
+## 08/12/2026: site vazio no iPhone
+- O dono viu o site vazio no celular (iPhone, Safari e Chrome). Causa: `Math.min(...lista)` com os ~119 mil preços
+  do histórico; o motor do iPhone (WebKit) aceita no máximo ~65 mil itens assim e dava "Maximum call stack size exceeded".
+  No PC (Chrome) funcionava, por isso passou despercebido quando o histórico cresceu. Trocado por um laço simples.
+  Achado com uma versão de diagnóstico na prévia do Cloudflare (branch `diagnostico-iphone`, apagada depois).
+  Regra: no site, nunca usar `...` para passar listas que crescem com os dados para Math.min/max ou push.
