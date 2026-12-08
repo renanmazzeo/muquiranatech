@@ -278,8 +278,18 @@ def temporada(hoje=None):
          ("natal", "Natal", mais(cm, 8), D(12, 25), "Natal")]
     for k, nome, de, ate, marca in L:
         if de <= hoje <= ate:
-            return {"k": k, "nome": nome, "marca": marca}
+            return {"k": k, "nome": nome, "marca": marca, "emoji": EMOJI_TEMPORADA.get(k, "💪")}
     return None
+
+
+# emoji da capa e do título do Top Firmeza em cada temporada (fora de temporada: 💪, de "firmeza")
+EMOJI_TEMPORADA = {"aulas": "🎒", "consumidor": "🛍️", "maes": "💐", "namorados": "❤️", "pais": "👔",
+                   "brasil": "🇧🇷", "gamer": "🎮", "criancas": "🧸", "black": "🖤", "cyber": "💻", "natal": "🎄"}
+
+
+def emoji_firmeza(hoje=None):
+    t = temporada(hoje)
+    return t["emoji"] if t else "💪"
 
 
 def nome_firmeza(hoje=None):
@@ -300,7 +310,7 @@ TEMAS = {
     "procurados": ("👀 Os mais procurados", "Os mais clicados no MuquiranaTech na semana, com preço bom"),
     "jogos": ("🎮 Jogos em promoção", "Promoções oficiais de 50% ou mais"),
     # muda com a temporada do site; o Top 10 sai depois de cada coleta (o painel do site acabou de mudar)
-    "firmeza": (f"🛡️ Top 10 {nome_firmeza()}", "8% ou mais abaixo do preço normal dos últimos 3 meses, com o "
+    "firmeza": (f"{emoji_firmeza()} Top 10 {nome_firmeza()}", "8% ou mais abaixo do preço normal dos últimos 3 meses, com o "
                 "maior desconto e os mais procurados primeiro"),
 }
 FAIXAS_PECHINCHA = (10, 20, 30, 40, 50)

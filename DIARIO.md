@@ -360,3 +360,6 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   Achado com uma versão de diagnóstico na prévia do Cloudflare (branch `diagnostico-iphone`; o dono apaga no GitHub).
   Regra: no site, nunca usar `...` para passar listas que crescem com os dados para Math.min/max ou push.
 - (pelo celular) CLAUDE.md: toda sessão, no PC ou no celular, faz `git pull`, lê o fim deste diário e registra aqui o que fizer.
+- (pelo celular) Top Firmeza com emoji da temporada no lugar do escudo 🛡️ (pedido do dono): 🎄 Natal, 🖤 Black, 💻 Cyber,
+  💐 Mães, 👔 Pais, ❤️ Namorados, 🎮 Gamer, 🧸 Crianças, 🇧🇷 Semana do Brasil, 🎒 Aulas, 🛍️ Consumidor; fora de temporada 💪
+  (`EMOJI_TEMPORADA`/`emoji_firmeza()` em telegram_ofertas.py; vale para canal, stories e Reels).
