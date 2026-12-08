@@ -430,7 +430,15 @@ footer .ct{margin-top:10px}footer a{color:var(--mut)}footer .ct a{color:var(--cy
 
 <!-- data.js é gerado pelo coletor (se não existir, usa os dados fictícios). O "?v=" muda a cada 5 minutos
      para o navegador não mostrar preços guardados de uma visita anterior. -->
+<script>/* DIAGNÓSTICO TEMPORÁRIO (branch diagnostico-iphone): mostra na tela o que acontece no celular */
+(function(){function box(){var d=document.getElementById('diag');if(!d){d=document.createElement('div');d.id='diag';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#111;color:#fff;border:2px solid #f5a;padding:10px;font:12px monospace;white-space:pre-wrap;max-height:50vh;overflow:auto';(document.body||document.documentElement).appendChild(d)}return d}
+window.diag=function(t){box().textContent+=t+'\n'};window.__t0=Date.now();
+diag('Diagnóstico · '+navigator.userAgent);
+window.addEventListener('error',function(e){if(e.target&&e.target!==window){if(e.target.tagName==='SCRIPT')diag('FALHOU AO BAIXAR: '+e.target.src);return}diag('ERRO: '+e.message+' (linha '+e.lineno+':'+e.colno+')\n'+((e.error&&e.error.stack)||''))},true);
+window.addEventListener('unhandledrejection',function(e){diag('ERRO (promise): '+(e.reason&&e.reason.message||e.reason))});})();
+</script>
 <script>document.write('<script src="data.js?v='+Math.floor(Date.now()/3e5)+'"><\/script>')</script>
+<script>diag(window.MUQ_DATA&&window.MUQ_DATA.produtos?"Dados OK: "+window.MUQ_DATA.produtos.length+" produtos em "+((Date.now()-__t0)/1000).toFixed(1)+" s":"DADOS NÃO CARREGARAM ("+((Date.now()-__t0)/1000).toFixed(1)+" s)")</script>
 <script>
 /* ---------- base ---------- */
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -1086,6 +1094,7 @@ function openModal(p){
 
 renderBlack();
 render();
+diag("Página montada em "+((Date.now()-__t0)/1000).toFixed(1)+" s");
 // link direto para um produto (ex.: posts do Telegram): ?p=kabum:12345 abre a janela dele
 {const u=new URLSearchParams(location.search).get('p');if(u&&REAL){const p=P.find(x=>x.st+':'+x.cod===u);if(p)openModal(p)}}
 // botão flutuante do Telegram (só no celular): aparece depois que a pessoa rola a página
