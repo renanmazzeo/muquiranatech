@@ -378,3 +378,17 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   (antes "<nome>: menor preço e histórico na <loja> | MuquiranaTech", cortado pelo Google) e descrição com preço e
   "já foi". **Conferir por volta de 28/12**: Search Console > Desempenho, comparar CTR e cliques dos 14 dias depois de
   08/12 com a base acima. Se o CTR não subir (meta: 1%+), voltar o título antigo (git: commit "Título com preço no Google").
+
+## 08/12/2026: conversa sobre divulgação e pendências (pelo celular)
+- Situação do dono: ~350 seguidores no Instagram e menos de 10 visualizações por story.
+- Conselhos dados (o dono ainda não decidiu): anúncio pago (Google/Facebook Ads) não compensa com comissão de 2-7%.
+  Stories demais (4 lotes de 8 por dia) derrubam o alcance: sugerido 1-2 lotes curtos com enquete na capa. Reels trazem
+  gente nova, então vale repostar no TikTok, YouTube Shorts e Facebook. Postar boas ofertas no Pelando/Promobit com o link
+  limpo da loja: o Pelando proíbe autopromoção, link de afiliado e site concorrente. Depois tentar o programa "creator"
+  do Pelando, que aceita IDs de afiliado. Link com comissão deve ser identificado como publicidade (guia do Conar).
+- Ideias oferecidas e ainda não feitas: robô mandar ao dono as 3 melhores ofertas por dia já formatadas para o Pelando;
+  ajustar os stories para menos lotes e com enquete.
+- Pendente do dono: apagar a branch `diagnostico-iphone` no GitHub (a sessão do celular não consegue apagar branch).
+- Próximo passo combinado das imagens: trocar os emojis pequenos (🏷️ 📉 🏆 👇) por ícones neon, um por vez, com
+  antes/depois para aprovar.
+- Lembrete agendado para 28/12 19h: conferir o teste do título no Google (entrada acima).
