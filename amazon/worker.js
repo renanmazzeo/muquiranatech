@@ -1,6 +1,6 @@
-// TESTE TEMPORÁRIO (08/12/2026): a Amazon responde a um Worker do Cloudflare? Se sim, a coleta da Amazon pode sair
-// do PC do dono. Publicado e APAGADO pelo workflow testar-amazon-cloudflare.yml. Só aceita quem tem a CHAVE e só
-// abre endereços da amazon.com.br (não é um redirecionador aberto).
+// Robô da Amazon no Cloudflare (Worker "muquirana-amazon", grátis). A Amazon bloqueia o GitHub, mas responde pela
+// rede do Cloudflare (teste de 08/12: 20 de 20 buscas). A coleta (collector/amazon.py, com AMAZON_PROXY) pede a busca
+// aqui. Só aceita quem tem a CHAVE e só abre endereços da amazon.com.br (não é um redirecionador aberto).
 const H = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
   "Accept-Language": "pt-BR,pt;q=0.9",
@@ -19,7 +19,7 @@ export default {
     const r = await fetch(alvo, { headers: cookies ? { ...H, Cookie: cookies } : H });
     return new Response(await r.text(), {
       status: r.status,
-      headers: { "content-type": "text/html; charset=utf-8", "x-casa": String(casa.status), "x-colo": String(req.cf && req.cf.colo) },
+      headers: { "content-type": "text/html; charset=utf-8", "x-casa": String(casa.status) },
     });
   },
 };

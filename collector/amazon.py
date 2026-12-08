@@ -8,9 +8,15 @@ import html as htmllib
 import re
 import time
 
+import os
+import urllib.parse
+
 import requests
 
 BASE = "https://www.amazon.com.br"
+# Robô da Amazon no Cloudflare (amazon/worker.js): no GitHub a Amazon responde 503, pela rede do Cloudflare responde.
+# Com AMAZON_PROXY (endereço do Worker) e AMAZON_PROXY_CHAVE, a busca passa por ele; sem eles, vai direto (PC do dono).
+PROXY, CHAVE = os.environ.get("AMAZON_PROXY"), os.environ.get("AMAZON_PROXY_CHAVE")
 AMAZON_SELLER = "A1ZZFT5FULY4LN"  # Amazon.com.br
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -95,6 +101,24 @@ def _get(url, **kw):
     raise Blocked("HTTP 503")
 
 
+def _via_proxy(url):
+    """Pela rede do Cloudflare. Às vezes vem uma página curta de desafio ("triggerInterstitialChallenge") no lugar da
+    busca: esperar uns segundos e pedir de novo resolve (teste de 08/12: 20 de 20 com até 2 novas tentativas)."""
+    for espera in (0, 15, 30):
+        time.sleep(espera)
+        try:
+            r = requests.get(PROXY, params={"k": CHAVE, "u": url}, timeout=60)
+        except requests.RequestException:
+            continue
+        if r.status_code == 200 and "triggerInterstitialChallenge" not in r.text[:20000] and len(r.text) > 20000:
+            return r.text
+    # erro comum (não Blocked): uma busca que falhou não para a Amazon inteira; 10 erros seguidos param
+    raise RuntimeError("desafio da Amazon pela rede do Cloudflare (3 tentativas)")
+
+
 def search(term):
-    r = _get(f"{BASE}/s", params={"k": term.replace("-", " "), "rh": f"p_6:{AMAZON_SELLER}"})
+    params = {"k": term.replace("-", " "), "rh": f"p_6:{AMAZON_SELLER}"}
+    if PROXY and CHAVE:
+        return parse(_via_proxy(f"{BASE}/s?" + urllib.parse.urlencode(params)))
+    r = _get(f"{BASE}/s", params=params)
     return parse(r.text)

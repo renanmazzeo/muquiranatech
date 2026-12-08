@@ -19,6 +19,13 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r collector/requirements.txt
+      - name: Chave do robô da Amazon no Cloudflare (amazon/worker.js)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          chave=$(echo -n "amazon:$CLOUDFLARE_API_TOKEN" | sha256sum | cut -c1-40); echo "::add-mask::$chave"
+          echo "AMAZON_PROXY=https://muquirana-amazon.renanmazzeo.workers.dev/" >> "$GITHUB_ENV"
+          echo "AMAZON_PROXY_CHAVE=$chave" >> "$GITHUB_ENV"
       - name: Coletar numa cópia
         env:
           LOJA: ${{ inputs.loja }}
