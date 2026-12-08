@@ -17,7 +17,7 @@ Público: leigo em tecnologia. Todo o texto do site e dos commits é em portugu�
 ## Arquitetura
 ```
 GitHub Actions (a cada 6h) ──► coleta KaBuM! ─┐
-PC do dono (a cada 12h)       ► coleta Amazon ─┼─► mescla em data/muquirana.db ─► exporta data.js ─► push na main
+GitHub + Cloudflare (6h)   ► coleta Amazon ─┼─► mescla em data/muquirana.db ─► exporta data.js ─► push na main
                                                │                                                    │
 Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflare Pages / GitHub Pages ◄─────┘
 ```
@@ -56,8 +56,12 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   os da loja. O preço "Prime" (só para assinantes) não é usado. `pick()` (usado por todas as lojas) filtra por
   vendedor confiável, disponibilidade, palavras obrigatórias (`must`) e proibidas (`not`).
 - `collector/amazon.py`: busca com filtro `rh=p_6:A1ZZFT5FULY4LN` (só "vendido e entregue pela Amazon.com.br");
-  ignora anúncios patrocinados. **A Amazon bloqueia IPs do GitHub (503)**, por isso ela é coletada pelo PC do
-  dono. Se pedirem muitas buscas seguidas, o PC também é bloqueado por algumas horas: nunca rode testes em massa.
+  ignora anúncios patrocinados. **A Amazon bloqueia IPs do GitHub (503)**, mas responde pela rede do Cloudflare: desde
+  08/12 a busca passa pelo Worker `muquirana-amazon` (`amazon/worker.js`, publicado pelo workflow "Robô da Amazon
+  (Cloudflare)") quando há `AMAZON_PROXY` e `AMAZON_PROXY_CHAVE`, que o coletar.yml e o testar-loja.yml calculam a partir
+  do `CLOUDFLARE_API_TOKEN`. Às vezes vem uma página curta de desafio: são até 3 tentativas por busca. 1ª coleta
+  completa: 1.193 produtos, sem erros (o PC trazia ~1.200 por dia). Se o Cloudflare for bloqueado, volte `"onde": "pc"` na
+  watchlist e o PC do dono volta a coletar (sem AMAZON_PROXY vai direto). Nunca rode testes em massa.
 - `collector/coletar-pc.ps1`: o robô do PC. Fica numa cópia própria do repositório em
   `%LOCALAPPDATA%\MuquiranaTech\repo`, com log em `%LOCALAPPDATA%\MuquiranaTech\coleta.log`. Tarefa do Windows:
   "MuquiranaTech - Amazon". Para reinstalar: `-Instalar`.
@@ -207,7 +211,7 @@ Preço normal = mediana dos preços de 31 a 90 dias atrás (`BF` em `index.html`
 | Loja | Situação |
 |---|---|
 | KaBuM! | ✅ GitHub (vendedores KaBuM!, Magalu e Fast Shop). **Awin aprovada em 01/12**: anunciante 17729, afiliado 3168752; link `awin1.com/cread.php?awinmid=17729&awinaffid=3168752&clickref=<origem>&ued=<url>` abre a página do produto (`STORES.kabum.awin`, `"awin"` na watchlist). Regra do programa: só divulgar cupons enviados pela Awin |
-| Amazon | ✅ só pelo PC do dono (bloqueia o GitHub). Associados desde 29/11: ID `muquiranatech-20` (`STORES.amazon.tag`, aviso obrigatório no rodapé e na privacidade); 1 venda em 180 dias ou a conta é revogada. Quando liberar a API (PA-API), trocar a coleta por ela |
+| Amazon | ✅ GitHub pelo Worker do Cloudflare desde 08/12 (direto, o GitHub leva 503; reserva: PC do dono). Associados desde 29/11: ID `muquiranatech-20` (`STORES.amazon.tag`, aviso obrigatório no rodapé e na privacidade); 1 venda em 180 dias ou a conta é revogada. Quando liberar a API (PA-API), trocar a coleta por ela |
 | Mercado Livre | ⏸️ em espera (26/11): o botão "Criar nova aplicação" fica desabilitado na conta do dono, mesmo com os dados completos; o site manda robôs (até do PC) para "verificação de conta". Código e `testar-mercadolivre.yml` prontos para quando liberar |
 | Americanas | ❌ a API VTEX responde 400 "Scripts are not allowed" na rede do GitHub (26/11); sem preço confiável, não coletamos |
 | Steam | ✅ API pública (`store.steampowered.com/api/storesearch`), não implementada ainda |

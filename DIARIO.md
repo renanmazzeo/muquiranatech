@@ -411,3 +411,13 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   ("triggerInterstitialChallenge"), que passa na nova tentativa. O Worker de teste foi apagado (conferido pelo conector).
 - Próximo passo (aguardando o dono): Worker fixo "muquirana-amazon" + `amazon.py` usando ele quando houver
   `AMAZON_PROXY` + Amazon coletada no GitHub Actions. Depois disso, desligar a Amazon no robô do PC.
+
+## 08/12/2026: Amazon saiu do PC do dono (pelo celular)
+- Worker fixo `muquirana-amazon` (amazon/worker.js + workflow "Robô da Amazon (Cloudflare)"). Com AMAZON_PROXY,
+  `amazon.py` passa por ele e tenta até 3 vezes quando vem a página de desafio. Uma busca que falha não para a Amazon
+  inteira; 10 erros param.
+- Coleta completa de teste ("Testar loja" amazon, numa cópia): **1.193 produtos, nenhum erro**, 17 min. O PC trazia
+  ~1.200 por dia (07/12: 1.201).
+- Watchlist: Amazon passou para `"onde": "github"`. O robô do PC fica sem lojas (só faz os pedidos de teste do agente)
+  e o PC não precisa mais ficar ligado. Reserva: voltar `"onde": "pc"`.
+- Conferir na 1ª coleta real: preços da Amazon iguais aos da página (o dono confere 3 a 5).
