@@ -369,3 +369,12 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - (pelo celular) Ícones neon desenhados (`marca/icones.py`) no lugar do emoji da capa do Top Firmeza nos stories:
   árvore (Natal), sacola com % (Black), notebook (Cyber), tulipa, gravata, coração, controle, ursinho, bandeira, mochila,
   carrinho e selo com ✓ (fora de temporada). Aprovado pelo dono. Próximo: emojis pequenos das imagens (🏷️ 📉 🏆 👇).
+
+## 08/12/2026: teste do título com preço no Google (pelo celular)
+- Análise do Search Console (28/11-07/12, exportado pelo dono): 30 cliques, 6.180 impressões, **CTR 0,5%**, posição
+  média 27,5 (PC 15,6 / celular 35). 138 consultas já na 1ª página (posição 4-10) somavam 419 impressões e só 2 cliques:
+  o problema é o clique, não a posição. Lenovo é a loja que mais rende (posição média 10); KaBuM! 28, Amazon 33.
+- Mudança (`textos_google()` em collector/paginas.py): título "Gabinete Gamer SQUAD QG200 por R$ 104,99: já foi R$ 89,99"
+  (antes "<nome>: menor preço e histórico na <loja> | MuquiranaTech", cortado pelo Google) e descrição com preço e
+  "já foi". **Conferir por volta de 28/12**: Search Console > Desempenho, comparar CTR e cliques dos 14 dias depois de
+  08/12 com a base acima. Se o CTR não subir (meta: 1%+), voltar o título antigo (git: commit "Título com preço no Google").

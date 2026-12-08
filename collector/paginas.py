@@ -128,21 +128,42 @@ afiliado: a loja paga uma pequena comissão, sem custo extra para você. Como As
 compras qualificadas. <a href="/como-funciona">Como funciona</a> · <a href="/privacidade">Privacidade</a></footer></body></html>"""
 
 
+def preco_curto(v):
+    """R$ 2.199 (sem centavos acima de R$ 100) para caber no título do Google."""
+    return reais(v).replace(",00", "") if v >= 100 else reais(v)
+
+
+def textos_google(p, loja, v):
+    """Título e descrição do resultado no Google. O preço vem no título (é o que a pessoa procura) e logo depois o
+    gancho do histórico. O Google mostra ~60 letras e já põe "MuquiranaTech" em cima, então o nome fica curto."""
+    nome = re.sub(r"^\[[^\]]*\]\s*", "", p["n"])  # tira "[Produto no Brasil]" do AliExpress
+    if nome.lower().startswith(loja["nome"].lower() + " "):  # "Lenovo Monitor..." na própria Lenovo: a loja já aparece
+        nome = nome[len(loja["nome"]) + 1:]
+    if "," in nome[:40] and nome.index(",") >= 12:  # "Gabinete Gamer SQUAD QG200, Mini tower, ..." -> antes da 1ª vírgula
+        nome = nome[:nome.index(",")]
+    if len(nome) > 32:
+        pal = nome[:32].rsplit(" ", 1)[0].split()
+        while len(pal) > 2 and pal[-1].lower().strip(",") in {"para", "de", "da", "do", "com", "e", "em", "-", "–", "|", "/"}:
+            pal.pop()
+        nome = " ".join(pal).rstrip(",-–")
+    no_menor = p["cur"] <= v["menor"] * 1.005
+    gancho = "menor preço já visto" if no_menor else f"já foi {preco_curto(v['menor'])}"
+    titulo = f"{nome} por {preco_curto(p['cur'])}: {gancho}"
+    # descrição: o Google mostra ~150 letras; o essencial (preço, loja, menor preço) vem primeiro
+    if no_menor:
+        desc = f"Hoje {reais(p['cur'])} na {loja['nome']}, o menor preço que o Muquirana já viu. "
+    else:
+        desc = f"Hoje {reais(p['cur'])} na {loja['nome'].rstrip('.')}{'' if loja['nome'].endswith('!') else '.'} Já foi {reais(v['menor'])} ({dbr(v['menor_d'])[:5]}). "
+    desc += "Veja o histórico, se vale comprar agora e receba aviso grátis quando baixar."
+    return titulo, desc
+
+
 def pagina_produto(p, lojas, irmaos):
     loja = lojas.get(p["st"], {"nome": p["st"], "afil": False})
     v = veredito(p)
     link = tg.via_contador(tg.link_loja(p, loja).replace("mdasc=telegram", "mdasc=google").replace("clickref=telegram", "clickref=google"), p, "google")
     cat = CATS.get(p["cat"], "")
-    # o Google mostra ~60 letras do título: nome curto primeiro, para "menor preço" e a loja aparecerem no resultado
-    nome = re.sub(r"^\[[^\]]*\]\s*", "", p["n"])  # tira "[Produto no Brasil]" do AliExpress
-    if len(nome) > 48:
-        pal = nome[:48].rsplit(" ", 1)[0].split()
-        while len(pal) > 2 and pal[-1].lower() in {"para", "de", "da", "do", "com", "e", "em", "-", "–", "|", "/"}:
-            pal.pop()
-        nome = " ".join(pal).rstrip(",-–")
-    titulo = f"{nome}: menor preço e histórico na {loja['nome']} | MuquiranaTech"
-    desc = (f"Hoje {reais(p['cur'])} na {loja['nome']}. Menor preço já visto: {reais(v['menor'])} ({dbr(v['menor_d'])}). "
-            f"Veja o gráfico do histórico e se vale comprar agora.")
+    titulo, desc = textos_google(p, loja, v)
     parc = ""
     if p.get("parc"):
         c = p["parc"]

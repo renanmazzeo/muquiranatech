@@ -88,6 +88,8 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   preço por mês, link da loja com comissão, "Me avise", JSON-LD Product), `categoria/<cat>/` (60 melhores),
   `api/n/<xx>.json` (nomes para o robô de alertas, 256 arquivos pelo md5 do id) e `sitemap.xml` completo.
   ~8 mil páginas, ~35 s. Limite do Cloudflare grátis: 20 mil arquivos por publicação. GitHub Pages não tem essas páginas.
+  **Título/descrição no Google** (`textos_google()`, 08/12): "<nome curto> por R$ X: já foi R$ Y" (ou "menor preço já
+  visto"); nome até a 1ª vírgula, ~32 letras, sem a marca quando ela é a própria loja. Teste de CTR: ver DIARIO 08/12.
   `--amostra` gera só 3 produtos para conferir o visual. O `sitemap.xml` do git é só o reserva (3 páginas).
 
 ## Canal do Telegram (t.me/muquiranatech, "MuquiranaTech Ofertas")
