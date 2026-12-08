@@ -17,6 +17,7 @@ from playwright.sync_api import sync_playwright
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "collector"))
 import telegram_ofertas as tg  # noqa: E402
+import icones  # noqa: E402  (ícones desenhados no lugar de emojis)
 
 ARGS = [x for x in sys.argv[1:] if not x.startswith("--")]
 SAIDA = pathlib.Path(ARGS[0])
@@ -64,9 +65,12 @@ def capa(n, hoje, tema="destaques"):
 </div>"""
     titulo, sub = tg.TEMAS[tema]
     emoji, nome = titulo.replace("Top 10", f"Top {n}").split(" ", 1)
+    # Top Firmeza: ícone desenhado da temporada (🎄 virou árvore no estilo do logo); os outros temas ainda usam emoji
+    figura = (f'<div style="height:220px">{icones.icone_temporada(tg.temporada(), 220)}</div>' if tema == "firmeza"
+              else f'<div style="font:200px/1 Inter,Segoe UI,system-ui,sans-serif">{emoji}</div>')
     return CSS + marca() + f"""
 <div class="a" style="left:80px;top:520px;width:920px">
-  <div style="font:200px/1 Inter,Segoe UI,system-ui,sans-serif">{emoji}</div>
+  {figura}
   <div style="font:700 44px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px;margin-top:30px">{hoje} · {n} OFERTAS</div>
   <div style="font:900 132px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;margin-top:24px">{html.escape(nome)}</div>
   <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px">{html.escape(sub)}. Conferido no histórico. 🏷️</div>

@@ -366,3 +366,6 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - (pelo celular) Fonte única em tudo (aprovada pelo dono com antes/depois): Inter + JetBrains Mono em `fontes/`, no site,
   páginas do Google, stories, carrossel, Reels e mosaico. Antes as imagens pediam só 'Segoe UI' (do Windows) e o robô do
   GitHub usava letra com serifa. Próximo passo combinado: trocar os emojis das imagens por ícones desenhados, um de cada vez.
+- (pelo celular) Ícones neon desenhados (`marca/icones.py`) no lugar do emoji da capa do Top Firmeza nos stories:
+  árvore (Natal), sacola com % (Black), notebook (Cyber), tulipa, gravata, coração, controle, ursinho, bandeira, mochila,
+  carrinho e selo com ✓ (fora de temporada). Aprovado pelo dono. Próximo: emojis pequenos das imagens (🏷️ 📉 🏆 👇).

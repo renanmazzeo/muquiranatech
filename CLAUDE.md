@@ -30,6 +30,10 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   site e as páginas do Google, `fontes/ttf/` instaladas pelos workflows de stories, Reels e carrossel). Toda página ou
   imagem nova usa `Inter,Segoe UI,...` e `JetBrains Mono,...`; nunca só 'Segoe UI' (o robô não tem e sai letra com serifa).
   Cores: as do `:root` do index.html.
+- **Ícones (sem emoji nas imagens):** `marca/icones.py`, estilo neon do logo (traço ciano, degradê leve, detalhes
+  verde-limão, brilho), grade 64x64. Aprovado pelo dono em 08/12 para as temporadas (capa do Top Firmeza nos stories).
+  Os emojis pequenos das imagens serão trocados um de cada vez, sempre com antes/depois para o dono aprovar.
+  Legendas e mensagens de texto (Telegram, Instagram) continuam com emoji.
 - Outras páginas: `como-funciona.html` (explica Muquirômetro e Black Fraude: **se mudar os números no código, mude
   aqui também**), `privacidade.html` (LGPD e aviso de afiliado), `og.png` (prévia no WhatsApp, 1200×630) e `favicon.svg`.
 - "O mesmo produto em outras lojas" (`codigos()`/`tracos()` em `index.html`): junta só com o mesmo código de modelo,
