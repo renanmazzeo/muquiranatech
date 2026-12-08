@@ -26,6 +26,10 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   Busca inteligente (`rank()`): sem acento, "rtx3060" = "rtx 3060", aceita 1 letra errada ou trocada (2 em palavras
   longas), sinônimos (`SIN`: celular/smartphone, fone/headset...); número tem que bater exato. Painel de resultados
   embaixo da busca; a grade mostra 60 produtos por vez ("Ver mais").
+- **Fontes (identidade visual):** Inter (texto) e JetBrains Mono (números e selos), guardadas em `fontes/` (woff2 para o
+  site e as páginas do Google, `fontes/ttf/` instaladas pelos workflows de stories, Reels e carrossel). Toda página ou
+  imagem nova usa `Inter,Segoe UI,...` e `JetBrains Mono,...`; nunca só 'Segoe UI' (o robô não tem e sai letra com serifa).
+  Cores: as do `:root` do index.html.
 - Outras páginas: `como-funciona.html` (explica Muquirômetro e Black Fraude: **se mudar os números no código, mude
   aqui também**), `privacidade.html` (LGPD e aviso de afiliado), `og.png` (prévia no WhatsApp, 1200×630) e `favicon.svg`.
 - "O mesmo produto em outras lojas" (`codigos()`/`tracos()` em `index.html`): junta só com o mesmo código de modelo,

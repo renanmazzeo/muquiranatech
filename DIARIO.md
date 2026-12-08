@@ -363,3 +363,6 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - (pelo celular) Top Firmeza com emoji da temporada no lugar do escudo 🛡️ (pedido do dono): 🎄 Natal, 🖤 Black, 💻 Cyber,
   💐 Mães, 👔 Pais, ❤️ Namorados, 🎮 Gamer, 🧸 Crianças, 🇧🇷 Semana do Brasil, 🎒 Aulas, 🛍️ Consumidor; fora de temporada 💪
   (`EMOJI_TEMPORADA`/`emoji_firmeza()` em telegram_ofertas.py; vale para canal, stories e Reels).
+- (pelo celular) Fonte única em tudo (aprovada pelo dono com antes/depois): Inter + JetBrains Mono em `fontes/`, no site,
+  páginas do Google, stories, carrossel, Reels e mosaico. Antes as imagens pediam só 'Segoe UI' (do Windows) e o robô do
+  GitHub usava letra com serifa. Próximo passo combinado: trocar os emojis das imagens por ícones desenhados, um de cada vez.

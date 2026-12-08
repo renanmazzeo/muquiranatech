@@ -40,12 +40,12 @@ TGI = ('<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.
        '2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1 1.4 11.6c-1-.3-1.1-1 .2-1.5L20.5 2.8c.9-.3 1.7.2 1.4 1.5z"/></svg>')
 CSS = """<!doctype html><meta charset="utf-8"><style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#06080d;color:#e8eef9;font-family:'Segoe UI',system-ui,sans-serif;
+body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#06080d;color:#e8eef9;font-family:Inter,Segoe UI,system-ui,sans-serif;
 background-image:radial-gradient(900px 700px at 100% 0%,rgba(0,229,255,.18),transparent 60%),radial-gradient(900px 700px at 0% 100%,rgba(166,255,59,.12),transparent 60%)}
 .a{position:absolute}.c{color:#00e5ff}.l{color:#a6ff3b}.r{color:#ff4d6d}
-.marca{left:80px;top:270px;display:flex;align-items:center;gap:18px;font:800 52px 'Segoe UI';letter-spacing:-1px}
+.marca{left:80px;top:270px;display:flex;align-items:center;gap:18px;font:800 52px Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-1px}
 .marca svg{width:70px;height:70px}
-.dica{left:0;right:0;text-align:center;font:600 40px 'Segoe UI';color:#8b98b2}
+.dica{left:0;right:0;text-align:center;font:600 40px Inter,Segoe UI,system-ui,sans-serif;color:#8b98b2}
 </style>"""
 
 
@@ -57,20 +57,20 @@ def capa(n, hoje, tema="destaques"):
     if tema == "destaques":
         return CSS + marca() + f"""
 <div class="a" style="left:80px;top:560px;width:920px">
-  <div style="font:700 44px ui-monospace,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">OFERTAS DE {hoje}</div>
-  <div style="font:900 150px/1 'Segoe UI';letter-spacing:-5px;margin-top:30px">{n} preços<br><span class="l">no menor</span><br>valor de verdade</div>
-  <div style="font:500 52px/1.4 'Segoe UI';color:#b7c2d8;margin-top:60px">Conferidos contra o histórico pelo Muquirana. Nada de Black Fraude. 🏷️</div>
-  <div style="font:800 60px 'Segoe UI';margin-top:80px">Toca para ver ▶</div>
+  <div style="font:700 44px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">OFERTAS DE {hoje}</div>
+  <div style="font:900 150px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;margin-top:30px">{n} preços<br><span class="l">no menor</span><br>valor de verdade</div>
+  <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:60px">Conferidos contra o histórico pelo Muquirana. Nada de Black Fraude. 🏷️</div>
+  <div style="font:800 60px Inter,Segoe UI,system-ui,sans-serif;margin-top:80px">Toca para ver ▶</div>
 </div>"""
     titulo, sub = tg.TEMAS[tema]
     emoji, nome = titulo.replace("Top 10", f"Top {n}").split(" ", 1)
     return CSS + marca() + f"""
 <div class="a" style="left:80px;top:520px;width:920px">
-  <div style="font:200px/1 'Segoe UI'">{emoji}</div>
-  <div style="font:700 44px ui-monospace,Consolas,monospace;color:#a6ff3b;letter-spacing:2px;margin-top:30px">{hoje} · {n} OFERTAS</div>
-  <div style="font:900 132px/1 'Segoe UI';letter-spacing:-5px;margin-top:24px">{html.escape(nome)}</div>
-  <div style="font:500 52px/1.4 'Segoe UI';color:#b7c2d8;margin-top:50px">{html.escape(sub)}. Conferido no histórico. 🏷️</div>
-  <div style="font:800 60px 'Segoe UI';margin-top:70px">Toca para ver ▶</div>
+  <div style="font:200px/1 Inter,Segoe UI,system-ui,sans-serif">{emoji}</div>
+  <div style="font:700 44px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px;margin-top:30px">{hoje} · {n} OFERTAS</div>
+  <div style="font:900 132px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;margin-top:24px">{html.escape(nome)}</div>
+  <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px">{html.escape(sub)}. Conferido no histórico. 🏷️</div>
+  <div style="font:800 60px Inter,Segoe UI,system-ui,sans-serif;margin-top:70px">Toca para ver ▶</div>
 </div>"""
 
 
@@ -79,7 +79,7 @@ def oferta(i, total, p, a, loja, tema="destaques"):
     faixa = ""
     if tema == "pechincha":  # selo grande "ATÉ R$ 20" sobre a foto
         teto = next(t for t in tg.FAIXAS_PECHINCHA if p["cur"] <= t)
-        faixa = (f'<div class="a" style="left:110px;top:430px;z-index:2;font:900 64px Segoe UI,sans-serif;background:#a6ff3b;color:#06280a;'
+        faixa = (f'<div class="a" style="left:110px;top:430px;z-index:2;font:900 64px Inter,Segoe UI,system-ui,sans-serif;background:#a6ff3b;color:#06280a;'
                  f'padding:10px 30px;border-radius:22px;transform:rotate(-4deg)">ATÉ R$ {teto}</div>')
     nome = e(p["n"] if len(p["n"]) <= 70 else p["n"][:68].rsplit(" ", 1)[0] + "…")
     if a.get("tipo") == "jogo":
@@ -105,16 +105,16 @@ def oferta(i, total, p, a, loja, tema="destaques"):
             if p["cur"] <= a["menor"] + 0.005 else f"🏆 Só {max(1, round(a['up'] * 100))}% acima do menor preço já visto"
         abaixo = f"📉 {round(-a['vs'] * 100)}% abaixo do preço normal"
     return CSS + marca() + f"""
-<div class="a" style="right:80px;top:285px;font:700 38px ui-monospace,Consolas,monospace;color:#8b98b2">{i}/{total}</div>{faixa}
+<div class="a" style="right:80px;top:285px;font:700 38px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#8b98b2">{i}/{total}</div>{faixa}
 <div class="a" style="left:80px;top:400px;width:920px;height:520px;border-radius:48px;background:#fff;display:grid;place-items:center;overflow:hidden">
   <img src="{e(p.get('img') or '')}" style="max-width:82%;max-height:86%;object-fit:contain"></div>
 <div class="a" style="left:80px;top:960px;width:920px">
-  <div style="display:inline-block;font:800 34px ui-monospace,Consolas,monospace;color:{selo[1]};border:3px solid {selo[1]};border-radius:999px;padding:10px 26px">{selo[0].upper()}</div>
-  <div style="font:700 48px/1.25 'Segoe UI';margin-top:30px">{nome}</div>
-  <div style="font:900 110px ui-monospace,Consolas,monospace;margin-top:24px;letter-spacing:-3px">{tg.reais(p['cur'])}</div>
-  <div style="font:500 38px 'Segoe UI';color:#b7c2d8">{'preço cheio · no Pix sai mais barato' if p['st'] == 'shopee' else 'à vista'} {('· ' + parc) if parc else ''}</div>
-  <div style="font:700 44px 'Segoe UI';margin-top:26px" class="l">{abaixo}</div>
-  <div style="font:600 40px 'Segoe UI';margin-top:12px;color:#e8eef9">{recorde} · {e(loja['nome'])}</div>
+  <div style="display:inline-block;font:800 34px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:{selo[1]};border:3px solid {selo[1]};border-radius:999px;padding:10px 26px">{selo[0].upper()}</div>
+  <div style="font:700 48px/1.25 Inter,Segoe UI,system-ui,sans-serif;margin-top:30px">{nome}</div>
+  <div style="font:900 110px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;margin-top:24px;letter-spacing:-3px">{tg.reais(p['cur'])}</div>
+  <div style="font:500 38px Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8">{'preço cheio · no Pix sai mais barato' if p['st'] == 'shopee' else 'à vista'} {('· ' + parc) if parc else ''}</div>
+  <div style="font:700 44px Inter,Segoe UI,system-ui,sans-serif;margin-top:26px" class="l">{abaixo}</div>
+  <div style="font:600 40px Inter,Segoe UI,system-ui,sans-serif;margin-top:12px;color:#e8eef9">{recorde} · {e(loja['nome'])}</div>
 </div>
 <div class="a dica" style="top:1600px">Toque no link para ver o histórico 👇</div>"""
 
@@ -124,9 +124,9 @@ def final():
 <div class="a" style="left:80px;top:560px;width:920px;text-align:center">
   <div style="width:260px;height:260px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#2aabee,#1e88d0);display:grid;place-items:center;
   box-shadow:0 0 120px rgba(42,171,238,.6);color:#fff"><div style="width:140px;height:140px">{TGI}</div></div>
-  <div style="font:900 104px/1.05 'Segoe UI';letter-spacing:-3px;margin-top:70px">Ofertas assim<br><span style="color:#2aabee">todo dia</span></div>
-  <div style="font:500 52px/1.4 'Segoe UI';color:#b7c2d8;margin-top:40px">No nosso canal do Telegram, com o histórico de preço de cada uma.</div>
-  <div style="font:800 64px 'Segoe UI';margin-top:50px">t.me/muquiranatech</div>
+  <div style="font:900 104px/1.05 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-3px;margin-top:70px">Ofertas assim<br><span style="color:#2aabee">todo dia</span></div>
+  <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:40px">No nosso canal do Telegram, com o histórico de preço de cada uma.</div>
+  <div style="font:800 64px Inter,Segoe UI,system-ui,sans-serif;margin-top:50px">t.me/muquiranatech</div>
 </div>
 <div class="a dica" style="top:1500px">Toque no link para entrar 👇</div>"""
 

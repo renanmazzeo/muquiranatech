@@ -19,15 +19,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#06080d">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fontes/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* fontes do projeto (pasta fontes/): a mesma letra no PC, iPhone, Android e nas imagens do Instagram */
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fontes/inter.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(fontes/jetbrains-mono.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root{
   --bg:#06080d;--panel:#0d1320;--panel2:#111a2b;--line:#1c2538;--line2:#26314a;
   --txt:#e8eef9;--mut:#8b98b2;--dim:#5d6a85;
   --cy:#00e5ff;--li:#a6ff3b;--am:#ffb020;--rd:#ff4d6d;
-  --mono:ui-monospace,'Cascadia Code','JetBrains Mono',Consolas,monospace;
+  --mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font:15px/1.45 'Segoe UI',Inter,system-ui,sans-serif;min-height:100vh;
+body{background:var(--bg);color:var(--txt);font:15px/1.45 Inter,'Segoe UI',system-ui,sans-serif;min-height:100vh;
   background-image:
     radial-gradient(1100px 480px at 85% -10%,rgba(0,229,255,.11),transparent 60%),
     radial-gradient(800px 380px at -10% 5%,rgba(166,255,59,.06),transparent 60%),
@@ -78,7 +82,7 @@ header .wrap{display:flex;align-items:center;gap:20px;height:66px}
 .hero p{color:var(--mut);margin-top:14px;max-width:560px;font-size:16px}
 .stats{display:flex;gap:28px;margin-top:22px}
 .stats div{font:700 24px var(--mono)}
-.stats small{display:block;font:500 12px 'Segoe UI',system-ui;color:var(--mut)}
+.stats small{display:block;font:500 12px Inter,'Segoe UI',system-ui,sans-serif;color:var(--mut)}
 .legend{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .legend h3{font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;display:flex;justify-content:space-between}
 .legend h3 em{font-style:normal;font-family:var(--mono);text-transform:none;letter-spacing:0;color:var(--dim)}
@@ -239,7 +243,7 @@ td small{color:var(--dim)}
 .cta{margin-top:14px;width:100%;padding:14px;border-radius:12px;border:0;background:linear-gradient(90deg,#a6ff3b,#4dffb8);color:#04140a;font-weight:800;cursor:pointer;font-size:16px;letter-spacing:.2px;box-shadow:0 6px 24px -6px rgba(166,255,59,.6);transition:transform .15s,box-shadow .15s}
 .cta:hover{transform:translateY(-1px);box-shadow:0 10px 30px -6px rgba(166,255,59,.8)}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--dim);font-size:12px;font-family:var(--mono)}
-.selos{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;font-family:'Segoe UI',Inter,system-ui,sans-serif}
+.selos{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;font-family:Inter,'Segoe UI',system-ui,sans-serif}
 .selo{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--txt);font-size:12.5px}
 .selo svg{flex:none}.selo small{display:block;color:var(--dim);font-size:11px}
 footer .ct{margin-top:10px}footer a{color:var(--mut)}footer .ct a{color:var(--cy)}
@@ -776,7 +780,7 @@ function chart(p){
   <path d="${d}L${X(N-1)} ${H-B}L${X(first)} ${H-B}Z" fill="url(#ga)"/>
   <path d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>
   <circle cx="${sx}" cy="${Y(s.min)}" r="5.5" fill="#a6ff3b" stroke="#080c15" stroke-width="2"/>
-  <text x="${sx}" y="${Y(s.min)+20}" text-anchor="${anc}" fill="#a6ff3b" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">MENOR PREÇO ${fmt(s.min)} · ${lbl(s.mi)}</text>
+  <text x="${sx}" y="${Y(s.min)+20}" text-anchor="${anc}" fill="#a6ff3b" font-family="'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace" font-size="11.5" font-weight="700">MENOR PREÇO ${fmt(s.min)} · ${lbl(s.mi)}</text>
   <circle cx="${X(N-1)}" cy="${Y(s.cur)}" r="5.5" fill="${c}" stroke="#080c15" stroke-width="2"/>
   <g id="hv" style="display:none"><line id="hvl" y1="${TP}" y2="${H-B}" stroke="#8b98b2" stroke-opacity=".5"/><circle id="hvc" r="4.5" fill="#e8eef9"/></g>
   <rect id="hit" x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-B}" fill="transparent"/>

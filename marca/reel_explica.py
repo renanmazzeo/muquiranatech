@@ -16,15 +16,15 @@ FPS, DUR = 24, 30.0
 
 PAG = """<!doctype html><meta charset="utf-8"><style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:1080px;height:1920px;overflow:hidden;background:#06080d;color:#e8eef9;font-family:'Segoe UI',system-ui,sans-serif;
+body{width:1080px;height:1920px;overflow:hidden;background:#06080d;color:#e8eef9;font-family:Inter,Segoe UI,system-ui,sans-serif;
 background-image:radial-gradient(900px 700px at 100% 0%,rgba(0,229,255,.18),transparent 60%),radial-gradient(900px 700px at 0% 100%,rgba(166,255,59,.10),transparent 60%)}
-.marca{position:absolute;left:80px;top:250px;font:800 48px 'Segoe UI'}.marca b{color:#00e5ff}
+.marca{position:absolute;left:80px;top:250px;font:800 48px Inter,Segoe UI,system-ui,sans-serif}.marca b{color:#00e5ff}
 .c{position:absolute;left:80px;right:80px;opacity:0}
-h1{font:900 118px/1.02 'Segoe UI';letter-spacing:-3px}h2{font:900 86px/1.05 'Segoe UI';letter-spacing:-2px}
-p{font:600 52px/1.35 'Segoe UI';color:#b7c2d8}.ex{font:600 34px ui-monospace,Consolas,monospace;color:#5d6a85}
-.faixa{display:flex;align-items:center;gap:30px;font:800 50px ui-monospace,Consolas,monospace;margin:26px 0;opacity:.35;transition:none}
-.faixa i{width:44px;height:44px;border-radius:12px;display:block}.faixa small{font:600 36px 'Segoe UI';color:#b7c2d8}
-svg text{font-family:'Segoe UI'}
+h1{font:900 118px/1.02 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-3px}h2{font:900 86px/1.05 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-2px}
+p{font:600 52px/1.35 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8}.ex{font:600 34px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#5d6a85}
+.faixa{display:flex;align-items:center;gap:30px;font:800 50px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;margin:26px 0;opacity:.35;transition:none}
+.faixa i{width:44px;height:44px;border-radius:12px;display:block}.faixa small{font:600 36px Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8}
+svg text{font-family:Inter,Segoe UI,system-ui,sans-serif}
 </style>
 <div class="marca">Muquirana<b>Tech</b></div>
 

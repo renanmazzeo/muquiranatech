@@ -101,18 +101,19 @@ def meses(h):
     return [(f"{nomes[int(k[5:]) - 1]}/{k[:4]}", v) for k, v in sorted(por.items(), reverse=True)[:12]]
 
 
-CSS = """*{box-sizing:border-box;margin:0;padding:0}body{background:#06080d;color:#e8eef9;font:16px/1.5 'Segoe UI',system-ui,sans-serif}
+CSS = """@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(/fontes/inter.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(/fontes/jetbrains-mono.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#06080d;color:#e8eef9;font:16px/1.5 Inter,Segoe UI,system-ui,sans-serif}
 a{color:#00e5ff}.w{max-width:880px;margin:0 auto;padding:0 18px}header{border-bottom:1px solid #1c2538;padding:14px 0;margin-bottom:22px}
 .lg{color:#e8eef9;text-decoration:none;font-weight:800;font-size:21px}.lg b{color:#00e5ff}nav.bc{font-size:13px;color:#8b98b2;margin-bottom:10px}
 nav.bc a{color:#8b98b2}h1{font-size:26px;line-height:1.25;margin-bottom:14px}.box{background:#0d1320;border:1px solid #1c2538;border-radius:16px;padding:18px;margin:14px 0}
-.pr{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}.v{font:800 36px ui-monospace,Consolas,monospace}
+.pr{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}.v{font:800 36px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace}
 .de{color:#5d6a85;text-decoration:line-through;font-size:14px}.sm{color:#8b98b2;font-size:13.5px}.bt{display:block;text-align:center;text-decoration:none;font-weight:800;border-radius:12px;padding:13px 18px}
 .go{background:linear-gradient(90deg,#a6ff3b,#4dffb8);color:#04140a}.tg{background:linear-gradient(90deg,#2aabee,#1e88d0);color:#fff;margin-top:8px}
-.sel{display:inline-block;font:800 13px ui-monospace,Consolas,monospace;border:2px solid var(--c);color:var(--c);border-radius:999px;padding:5px 14px}
-svg{width:100%;height:auto}.ax{fill:#5d6a85;font:11px ui-monospace,Consolas,monospace}table{width:100%;border-collapse:collapse;font-size:14.5px}
-td{padding:7px 4px;border-top:1px solid #1c2538}td:last-child{text-align:right;font-family:ui-monospace,Consolas,monospace}
+.sel{display:inline-block;font:800 13px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;border:2px solid var(--c);color:var(--c);border-radius:999px;padding:5px 14px}
+svg{width:100%;height:auto}.ax{fill:#5d6a85;font:11px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace}table{width:100%;border-collapse:collapse;font-size:14.5px}
+td{padding:7px 4px;border-top:1px solid #1c2538}td:last-child{text-align:right;font-family:JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace}
 .lst a{display:flex;gap:12px;align-items:center;text-decoration:none;color:#e8eef9;padding:10px 0;border-top:1px solid #1c2538}
-.lst img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:10px;flex:none}.lst b{font-family:ui-monospace,Consolas,monospace}
+.lst img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:10px;flex:none}.lst b{font-family:JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace}
 footer{color:#5d6a85;font-size:12.5px;padding:30px 0}h2{font-size:18px;margin:22px 0 8px}"""
 
 

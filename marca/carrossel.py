@@ -24,10 +24,10 @@ TAG = ('<svg viewBox="-0.5 -3.5 25 25" width="64" height="64" fill="none" stroke
        '<path d="M8 8C5.6 6.4 3.4 4.2 2.2 1.8 1.2-.2 2.4-2.2 4.6-2.2 6.6-2.2 8-.8 8.4 1" stroke="#a6ff3b" stroke-width="1.6"/>'
        '<circle cx="8" cy="8" r="1.7" fill="#a6ff3b"/></svg>')
 CSS = """<!doctype html><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}
-body{width:1080px;height:1350px;overflow:hidden;position:relative;background:#06080d;color:#e8eef9;font-family:'Segoe UI',system-ui,sans-serif;
+body{width:1080px;height:1350px;overflow:hidden;position:relative;background:#06080d;color:#e8eef9;font-family:Inter,Segoe UI,system-ui,sans-serif;
 background-image:radial-gradient(900px 600px at 100% 0%,rgba(0,229,255,.18),transparent 60%),radial-gradient(900px 600px at 0% 100%,rgba(166,255,59,.12),transparent 60%)}
-.a{position:absolute}.marca{left:70px;top:60px;display:flex;align-items:center;gap:16px;font:800 46px 'Segoe UI'}.marca b{color:#00e5ff}
-.pg{right:70px;top:76px;font:700 34px ui-monospace,Consolas,monospace;color:#8b98b2}</style>"""
+.a{position:absolute}.marca{left:70px;top:60px;display:flex;align-items:center;gap:16px;font:800 46px Inter,Segoe UI,system-ui,sans-serif}.marca b{color:#00e5ff}
+.pg{right:70px;top:76px;font:700 34px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#8b98b2}</style>"""
 
 
 def marca(i=None, total=None):
@@ -37,10 +37,10 @@ def marca(i=None, total=None):
 
 def capa(n, semana):
     return CSS + marca() + f"""<div class="a" style="left:70px;top:330px;width:940px">
-<div style="font:700 42px ui-monospace,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">SEMANA {semana}</div>
-<div style="font:900 150px/1 'Segoe UI';letter-spacing:-5px;margin-top:28px">Top {n}<br><span style="color:#a6ff3b">ofertas</span><br>da semana</div>
-<div style="font:500 50px/1.4 'Segoe UI';color:#b7c2d8;margin-top:50px">Preço conferido contra o histórico. Nada de desconto maquiado. 🏷️</div>
-<div style="font:800 58px 'Segoe UI';margin-top:70px">Arrasta para o lado ▶</div></div>"""
+<div style="font:700 42px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">SEMANA {semana}</div>
+<div style="font:900 150px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;margin-top:28px">Top {n}<br><span style="color:#a6ff3b">ofertas</span><br>da semana</div>
+<div style="font:500 50px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px">Preço conferido contra o histórico. Nada de desconto maquiado. 🏷️</div>
+<div style="font:800 58px Inter,Segoe UI,system-ui,sans-serif;margin-top:70px">Arrasta para o lado ▶</div></div>"""
 
 
 def oferta(i, total, p, a, loja):
@@ -58,19 +58,19 @@ def oferta(i, total, p, a, loja):
 <div class="a" style="left:70px;top:180px;width:940px;height:560px;border-radius:44px;background:#fff;display:grid;place-items:center;overflow:hidden">
 <img src="{e(p.get('img') or '')}" style="max-width:82%;max-height:86%;object-fit:contain"></div>
 <div class="a" style="left:70px;top:790px;width:940px">
-<div style="display:inline-block;font:800 32px ui-monospace,Consolas,monospace;color:{selo[1]};border:3px solid {selo[1]};border-radius:999px;padding:8px 24px">{selo[0]}</div>
-<div style="font:700 46px/1.22 'Segoe UI';margin-top:24px">{nome}</div>
-<div style="display:flex;align-items:baseline;gap:20px;margin-top:18px"><div style="font:900 100px ui-monospace,Consolas,monospace;letter-spacing:-3px">{tg.reais(p['cur'])}</div>
-<div style="font:500 34px 'Segoe UI';color:#b7c2d8">{pix}</div></div>
-<div style="font:700 42px 'Segoe UI';color:#a6ff3b;margin-top:14px">{linha} · {e(loja['nome'])}</div></div>"""
+<div style="display:inline-block;font:800 32px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:{selo[1]};border:3px solid {selo[1]};border-radius:999px;padding:8px 24px">{selo[0]}</div>
+<div style="font:700 46px/1.22 Inter,Segoe UI,system-ui,sans-serif;margin-top:24px">{nome}</div>
+<div style="display:flex;align-items:baseline;gap:20px;margin-top:18px"><div style="font:900 100px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;letter-spacing:-3px">{tg.reais(p['cur'])}</div>
+<div style="font:500 34px Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8">{pix}</div></div>
+<div style="font:700 42px Inter,Segoe UI,system-ui,sans-serif;color:#a6ff3b;margin-top:14px">{linha} · {e(loja['nome'])}</div></div>"""
 
 
 def fim():
     return CSS + marca() + """<div class="a" style="left:70px;top:330px;width:940px;text-align:center">
-<div style="font:900 110px/1.05 'Segoe UI';letter-spacing:-3px">Quer ofertas assim<br><span style="color:#2aabee">todo dia?</span></div>
-<div style="font:500 52px/1.45 'Segoe UI';color:#b7c2d8;margin-top:50px">Entra no nosso canal do Telegram<br>e veja o histórico de qualquer produto no site.</div>
-<div style="font:800 60px 'Segoe UI';margin-top:60px">Link na bio 🔗</div>
-<div style="font:700 44px 'Segoe UI';color:#00e5ff;margin-top:24px">muquiranatech.com.br</div></div>"""
+<div style="font:900 110px/1.05 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-3px">Quer ofertas assim<br><span style="color:#2aabee">todo dia?</span></div>
+<div style="font:500 52px/1.45 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px">Entra no nosso canal do Telegram<br>e veja o histórico de qualquer produto no site.</div>
+<div style="font:800 60px Inter,Segoe UI,system-ui,sans-serif;margin-top:60px">Link na bio 🔗</div>
+<div style="font:700 44px Inter,Segoe UI,system-ui,sans-serif;color:#00e5ff;margin-top:24px">muquiranatech.com.br</div></div>"""
 
 
 def main():

@@ -88,7 +88,7 @@ def grafico_svg(a, w=920, h=560):
     d = " ".join(f"{'M' if i == 0 else 'L'}{X(x):.1f} {Y(v):.1f}" for i, (x, v) in enumerate(pts))
     return (f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}">'
             f'<line x1="0" x2="{w}" y1="{Y(a["normal"]):.1f}" y2="{Y(a["normal"]):.1f}" stroke="#8b98b2" stroke-width="4" stroke-dasharray="14 12"/>'
-            f'<text x="24" y="{Y(a["normal"]) - 16:.1f}" fill="#8b98b2" font-size="34" font-family="Segoe UI">preço normal {tg.reais(a["normal"])}</text>'
+            f'<text x="24" y="{Y(a["normal"]) - 16:.1f}" fill="#8b98b2" font-size="34" font-family="Inter,Inter,Segoe UI,system-ui,sans-serif">preço normal {tg.reais(a["normal"])}</text>'
             f'<path id="linha" d="{d}" fill="none" stroke="var(--c)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>'
             f'<circle id="ponto" cx="{X(pts[-1][0]):.1f}" cy="{Y(pts[-1][1]):.1f}" r="18" fill="var(--c)"/></svg>')
 
@@ -108,25 +108,25 @@ def pagina(p, a, loja):
         veredito, sub = "FIRMEZA", "Desconto de verdade: pode comprar!"
     return f"""<!doctype html><meta charset="utf-8"><style>
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{width:1080px;height:1920px;overflow:hidden;background:#06080d;color:#e8eef9;font-family:'Segoe UI',system-ui,sans-serif;--c:{cor};
+body{{width:1080px;height:1920px;overflow:hidden;background:#06080d;color:#e8eef9;font-family:Inter,Segoe UI,system-ui,sans-serif;--c:{cor};
 background-image:radial-gradient(900px 700px at 100% 0%,rgba(0,229,255,.18),transparent 60%),radial-gradient(900px 700px at 0% 100%,rgba(166,255,59,.10),transparent 60%)}}
 .c{{position:absolute;left:80px;right:80px;opacity:0}}
-.marca{{position:absolute;left:80px;top:250px;font:800 46px 'Segoe UI'}}.marca b{{color:#00e5ff}}
-h1{{font:900 150px/1 'Segoe UI';letter-spacing:-4px}} h1 em{{font-style:normal;color:#ff4d6d}}
+.marca{{position:absolute;left:80px;top:250px;font:800 46px Inter,Segoe UI,system-ui,sans-serif}}.marca b{{color:#00e5ff}}
+h1{{font:900 150px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-4px}} h1 em{{font-style:normal;color:#ff4d6d}}
 .foto{{width:920px;height:600px;background:#fff;border-radius:48px;display:grid;place-items:center;overflow:hidden}}
 .foto img{{max-width:82%;max-height:86%;object-fit:contain}}
-.nome{{font:700 52px/1.2 'Segoe UI';margin-top:34px}}.preco{{font:900 120px ui-monospace,Consolas,monospace;letter-spacing:-3px;margin-top:20px}}
-.tag{{display:inline-block;font:900 64px 'Segoe UI';background:#ffb020;color:#1a1000;padding:10px 28px;border-radius:18px;margin-top:12px}}
-.fato{{font:800 68px/1.15 'Segoe UI';color:var(--c);margin-top:40px}}
-.ver{{text-align:center}}.ver .v{{font:900 210px/1 'Segoe UI';color:var(--c);letter-spacing:-6px;text-shadow:0 0 80px var(--c)}}
-.ver p{{font:700 58px/1.25 'Segoe UI';margin-top:40px}}
-.fim{{text-align:center}}.fim h2{{font:900 96px/1.05 'Segoe UI'}}.fim p{{font:600 52px/1.4 'Segoe UI';color:#b7c2d8;margin-top:40px}}
+.nome{{font:700 52px/1.2 Inter,Segoe UI,system-ui,sans-serif;margin-top:34px}}.preco{{font:900 120px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;letter-spacing:-3px;margin-top:20px}}
+.tag{{display:inline-block;font:900 64px Inter,Segoe UI,system-ui,sans-serif;background:#ffb020;color:#1a1000;padding:10px 28px;border-radius:18px;margin-top:12px}}
+.fato{{font:800 68px/1.15 Inter,Segoe UI,system-ui,sans-serif;color:var(--c);margin-top:40px}}
+.ver{{text-align:center}}.ver .v{{font:900 210px/1 Inter,Segoe UI,system-ui,sans-serif;color:var(--c);letter-spacing:-6px;text-shadow:0 0 80px var(--c)}}
+.ver p{{font:700 58px/1.25 Inter,Segoe UI,system-ui,sans-serif;margin-top:40px}}
+.fim{{text-align:center}}.fim h2{{font:900 96px/1.05 Inter,Segoe UI,system-ui,sans-serif}}.fim p{{font:600 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:40px}}
 </style>
 <div class="marca">Muquirana<b>Tech</b></div>
 <div class="c" id="s1" style="top:620px"><h1>Essa promoção é <em>FRAUDE?</em> 🕵️</h1></div>
 <div class="c" id="s2" style="top:420px"><div class="foto"><img src="{e(p['img'])}"></div>
   <div class="nome">{nome}</div><div class="preco">{tg.reais(p['cur'])}</div><span class="tag">{anuncio}</span></div>
-<div class="c" id="s3" style="top:420px"><div style="font:800 60px 'Segoe UI'">O histórico de preço:</div>
+<div class="c" id="s3" style="top:420px"><div style="font:800 60px Inter,Segoe UI,system-ui,sans-serif">O histórico de preço:</div>
   <div style="margin-top:40px">{grafico_svg(a)}</div><div class="fato">{e(fato)}</div></div>
 <div class="c ver" id="s4" style="top:640px"><div class="v">{veredito}</div><p>{e(sub)}</p>
   <p style="color:#8b98b2;font-size:44px">{e(loja['nome'])} · {tg.reais(p['cur'])}</p></div>
@@ -183,20 +183,20 @@ def pagina_lista(itens, tema, info):
     cenas = [["s1", 0, T0]] + [[f"i{i}", T0 + i * PASSO, T0 + (i + 1) * PASSO] for i in range(n)] + [["s5", fim, fim + FIM]]
     return f"""<!doctype html><meta charset="utf-8"><style>
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{width:1080px;height:1920px;overflow:hidden;background:#06080d;color:#e8eef9;font-family:'Segoe UI',system-ui,sans-serif;
+body{{width:1080px;height:1920px;overflow:hidden;background:#06080d;color:#e8eef9;font-family:Inter,Segoe UI,system-ui,sans-serif;
 background-image:radial-gradient(900px 700px at 100% 0%,rgba(0,229,255,.18),transparent 60%),radial-gradient(900px 700px at 0% 100%,rgba(166,255,59,.12),transparent 60%)}}
 .c{{position:absolute;left:80px;right:80px;opacity:0}}
-.marca{{position:absolute;left:80px;top:250px;font:800 46px 'Segoe UI'}}.marca b{{color:#00e5ff}}
-.cima{{font:700 50px ui-monospace,Consolas,monospace;color:#a6ff3b;letter-spacing:3px}}
-h1{{font:900 150px/1.02 'Segoe UI';letter-spacing:-5px;margin-top:30px}} h1 em{{font-style:normal;color:#a6ff3b}}
-.frase{{font:600 54px/1.35 'Segoe UI';color:#b7c2d8;margin-top:50px}}
+.marca{{position:absolute;left:80px;top:250px;font:800 46px Inter,Segoe UI,system-ui,sans-serif}}.marca b{{color:#00e5ff}}
+.cima{{font:700 50px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:3px}}
+h1{{font:900 150px/1.02 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;margin-top:30px}} h1 em{{font-style:normal;color:#a6ff3b}}
+.frase{{font:600 54px/1.35 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px}}
 .foto{{position:relative;width:920px;height:640px;background:#fff;border-radius:48px;display:grid;place-items:center}}
 .foto img{{max-width:80%;max-height:84%;object-fit:contain}}
-.selo{{position:absolute;left:-14px;top:-30px;font:900 76px 'Segoe UI';background:#a6ff3b;color:#06280a;padding:8px 32px;border-radius:24px;transform:rotate(-5deg)}}
-.nome{{font:700 50px/1.2 'Segoe UI';margin-top:40px}}
-.preco{{font:900 140px ui-monospace,Consolas,monospace;letter-spacing:-4px;margin-top:16px;color:#fff}}
-.lin{{font:800 54px/1.2 'Segoe UI';color:#a6ff3b;margin-top:10px}}.loja{{font:600 46px 'Segoe UI';color:#8b98b2;margin-top:14px}}
-.fim{{text-align:center}}.fim h2{{font:900 96px/1.05 'Segoe UI'}}.fim p{{font:600 52px/1.4 'Segoe UI';color:#b7c2d8;margin-top:40px}}
+.selo{{position:absolute;left:-14px;top:-30px;font:900 76px Inter,Segoe UI,system-ui,sans-serif;background:#a6ff3b;color:#06280a;padding:8px 32px;border-radius:24px;transform:rotate(-5deg)}}
+.nome{{font:700 50px/1.2 Inter,Segoe UI,system-ui,sans-serif;margin-top:40px}}
+.preco{{font:900 140px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;letter-spacing:-4px;margin-top:16px;color:#fff}}
+.lin{{font:800 54px/1.2 Inter,Segoe UI,system-ui,sans-serif;color:#a6ff3b;margin-top:10px}}.loja{{font:600 46px Inter,Segoe UI,system-ui,sans-serif;color:#8b98b2;margin-top:14px}}
+.fim{{text-align:center}}.fim h2{{font:900 96px/1.05 Inter,Segoe UI,system-ui,sans-serif}}.fim p{{font:600 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:40px}}
 </style>
 <div class="marca">Muquirana<b>Tech</b></div>
 <div class="c" id="s1" style="top:560px"><div class="cima">{cima}</div><h1>{titulo}</h1><div class="frase">{frase}</div></div>

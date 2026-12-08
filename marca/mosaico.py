@@ -28,7 +28,7 @@ LINHAS = ("<svg class='bg' viewBox='0 0 3104 2700' preserveAspectRatio='none'><g
           "<polyline stroke='#00e5ff' stroke-opacity='.06' points='0,700 400,620 800,680 1200,420 1600,520 2000,300 2400,420 2800,260 3104,380'/></g></svg>")
 BASE = f"""<!doctype html><meta charset="utf-8"><style>
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{width:{W}px;height:{H}px;position:relative;overflow:hidden;background:#06080d;color:#e8eef9;font-family:'Segoe UI',system-ui,sans-serif;
+body{{width:{W}px;height:{H}px;position:relative;overflow:hidden;background:#06080d;color:#e8eef9;font-family:Inter,Segoe UI,system-ui,sans-serif;
 background-image:radial-gradient(1600px 900px at 85% 0%,rgba(0,229,255,.16),transparent 60%),radial-gradient(1400px 900px at 0% 100%,rgba(166,255,59,.10),transparent 60%)}}
 .bg{{position:absolute;inset:0;width:100%;height:100%}}
 .a{{position:absolute}}
@@ -46,13 +46,13 @@ def mosaico_site(shot_pc, shot_cel):
 box-shadow:0 60px 160px -30px rgba(0,229,255,.45)}}
 .bar{{height:92px;display:flex;align-items:center;gap:20px;padding:0 34px;background:#0d1320;border-bottom:3px solid #1c2538}}
 .bar i{{width:26px;height:26px;border-radius:50%;display:block}}
-.url{{margin-left:30px;flex:1;height:56px;border-radius:28px;background:#06080d;color:#8b98b2;font:500 30px 'Segoe UI';display:flex;align-items:center;padding:0 30px;gap:14px}}
+.url{{margin-left:30px;flex:1;height:56px;border-radius:28px;background:#06080d;color:#8b98b2;font:500 30px Inter,Segoe UI,system-ui,sans-serif;display:flex;align-items:center;padding:0 30px;gap:14px}}
 .win img{{display:block;width:100%}}
 .cel{{left:2330px;top:760px;width:660px;border-radius:84px;padding:22px;background:#111a2b;border:4px solid #38466a;
 box-shadow:0 60px 140px -20px rgba(166,255,59,.35)}}
 .cel img{{display:block;width:100%;border-radius:62px}}
-.t{{left:{x(0) + 120}px;top:110px;font:800 92px 'Segoe UI';letter-spacing:-2px}}
-.s{{left:{x(2) + 60}px;top:2420px;font:600 54px 'Segoe UI';color:#8b98b2}}
+.t{{left:{x(0) + 120}px;top:110px;font:800 92px Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-2px}}
+.s{{left:{x(2) + 60}px;top:2420px;font:600 54px Inter,Segoe UI,system-ui,sans-serif;color:#8b98b2}}
 </style>
 <div class="a t">Muquirana<b class="c">Tech</b></div>
 <div class="a win"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
@@ -68,16 +68,16 @@ def mosaico_logo():
     return BASE + f"""<style>
 .tag{{left:{x(0) + 170}px;top:200px;width:760px;height:760px;transform:rotate(-12deg);filter:drop-shadow(0 0 60px rgba(0,229,255,.45))}}
 .tag svg{{width:100%;height:100%}}
-.nome{{left:{x(1) + 40}px;top:330px;font:900 250px 'Segoe UI';letter-spacing:-8px;line-height:1}}
-.lema{{left:{x(1) + 50}px;top:700px;font:600 74px 'Segoe UI';color:#8b98b2}}
+.nome{{left:{x(1) + 40}px;top:330px;font:900 250px Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-8px;line-height:1}}
+.lema{{left:{x(1) + 50}px;top:700px;font:600 74px Inter,Segoe UI,system-ui,sans-serif;color:#8b98b2}}
 .lema b{{color:#e8eef9}}
-.selo{{left:{x(1) + 50}px;top:960px;font:600 46px 'Segoe UI';color:#a6ff3b;border:3px solid rgba(166,255,59,.35);background:rgba(166,255,59,.07);
+.selo{{left:{x(1) + 50}px;top:960px;font:600 46px Inter,Segoe UI,system-ui,sans-serif;color:#a6ff3b;border:3px solid rgba(166,255,59,.35);background:rgba(166,255,59,.07);
 padding:18px 34px;border-radius:999px}}
 .card{{top:{ALT + 120}px;width:872px;height:1100px;border-radius:48px;padding:80px 70px;background:rgba(13,19,32,.92);border:3px solid #26314a;
 box-shadow:inset 0 10px 0 var(--c)}}
-.card .n{{font:800 120px ui-monospace,Consolas,monospace;color:var(--c);opacity:.9}}
-.card h3{{font:800 86px 'Segoe UI';letter-spacing:-1.5px;margin:30px 0 40px;line-height:1.05}}
-.card p{{font:500 52px/1.4 'Segoe UI';color:#b7c2d8}}
+.card .n{{font:800 120px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:var(--c);opacity:.9}}
+.card h3{{font:800 86px Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-1.5px;margin:30px 0 40px;line-height:1.05}}
+.card p{{font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8}}
 .card p b{{color:#e8eef9}}
 </style>
 <div class="a tag">{TAG}</div>

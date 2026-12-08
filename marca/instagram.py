@@ -33,25 +33,25 @@ ICONE = ('<svg width="56" height="56" viewBox="-0.5 -3.5 25 25" fill="none" stro
 
 CSS = """
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:1080px;height:1350px;background:#06080d;color:#e8eef9;font-family:'Segoe UI',system-ui,sans-serif;position:relative;overflow:hidden;
+body{width:1080px;height:1350px;background:#06080d;color:#e8eef9;font-family:Inter,Segoe UI,system-ui,sans-serif;position:relative;overflow:hidden;
 background-image:radial-gradient(900px 500px at 100% 0%,rgba(0,229,255,.14),transparent 60%),radial-gradient(800px 500px at 0% 100%,rgba(166,255,59,.10),transparent 60%),
 linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:auto,auto,44px 44px,44px 44px}
 .in{position:absolute;inset:70px 76px}
 .top{display:flex;align-items:center;gap:14px;font-weight:800;font-size:34px;letter-spacing:-.5px}
 .top b{color:#00e5ff}
-.pg{margin-left:auto;font:700 22px ui-monospace,Consolas,monospace;color:#5d6a85}
-.tag{display:inline-block;font:800 26px ui-monospace,Consolas,monospace;letter-spacing:1px;padding:10px 18px;border-radius:12px;border:2px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.pg{margin-left:auto;font:700 22px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#5d6a85}
+.tag{display:inline-block;font:800 26px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;letter-spacing:1px;padding:10px 18px;border-radius:12px;border:2px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
 h1{font-size:104px;line-height:1;letter-spacing:-3px;font-weight:800}
 h2{font-size:58px;line-height:1.08;letter-spacing:-1.5px;font-weight:800}
 .mut{color:#8b98b2}
-.foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font:600 22px ui-monospace,Consolas,monospace;color:#5d6a85}
+.foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font:600 22px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#5d6a85}
 .card{background:#0d1320;border:2px solid #1c2538;border-radius:28px;padding:34px}
 .img{height:350px;background:#fff;border-radius:22px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .img img{max-height:310px;max-width:88%;object-fit:contain}
 .preco{font-size:92px;font-weight:800;letter-spacing:-2px;line-height:1}
 .row{display:flex;gap:18px}
 .box{flex:1;background:#111a2b;border:1px solid #26314a;border-radius:18px;padding:18px 22px}
-.box small{display:block;font:700 19px ui-monospace,Consolas,monospace;color:#8b98b2;letter-spacing:.5px;margin-bottom:6px}
+.box small{display:block;font:700 19px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#8b98b2;letter-spacing:.5px;margin-bottom:6px}
 .box b{font-size:38px;letter-spacing:-.5px}
 .th{display:flex;height:16px;border-radius:999px;overflow:hidden}.th i{flex:1}
 .cta{display:inline-block;background:linear-gradient(90deg,#a6ff3b,#5dffa0);color:#06080d;font-weight:800;font-size:40px;padding:22px 34px;border-radius:20px}
@@ -75,12 +75,12 @@ def grafico(p, cor):
     yn = Y(p["normal"]) if p["normal"] else None
     norm = (f"<line x1='0' x2='{W}' y1='{yn:.1f}' y2='{yn:.1f}' stroke='#8b98b2' stroke-width='3' stroke-dasharray='10 10'/>"
             f"<rect x='0' y='{yn - 36:.1f}' width='190' height='30' rx='6' fill='#0d1320'/>"
-            f"<text x='4' y='{yn - 12:.1f}' fill='#8b98b2' font-size='22' font-family='Consolas'>preço normal</text>") if yn else ""
+            f"<text x='4' y='{yn - 12:.1f}' fill='#8b98b2' font-size='22' font-family='JetBrains Mono,ui-monospace,Cascadia Code,JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace'>preço normal</text>") if yn else ""
     tx, ty = X(xs[-1]), Y(ys[len(pts) - 1])
     meses = "jan fev mar abr mai jun jul ago set out nov dez".split()
     d0 = datetime.fromisoformat(p["pts"][0][0])
-    rot = (f"<text x='{PAD}' y='{H + 30}' fill='#5d6a85' font-size='22' font-family='Consolas'>{meses[d0.month - 1]}/{d0.year % 100}</text>"
-           f"<text x='{W - PAD}' y='{H + 30}' text-anchor='end' fill='#5d6a85' font-size='22' font-family='Consolas'>hoje</text>")
+    rot = (f"<text x='{PAD}' y='{H + 30}' fill='#5d6a85' font-size='22' font-family='JetBrains Mono,ui-monospace,Cascadia Code,JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace'>{meses[d0.month - 1]}/{d0.year % 100}</text>"
+           f"<text x='{W - PAD}' y='{H + 30}' text-anchor='end' fill='#5d6a85' font-size='22' font-family='JetBrains Mono,ui-monospace,Cascadia Code,JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace'>hoje</text>")
     return (f"<svg width='{W}' height='{H + 40}' style='display:block'>{norm}{rot}"
             f"<polyline points='{linha}' fill='none' stroke='{cor}' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/>"
             f"<circle cx='{tx:.1f}' cy='{ty:.1f}' r='12' fill='{cor}'/></svg>")
@@ -183,7 +183,7 @@ e2 = ("<div style='margin-top:110px'><span class='tag' style='--c:#ff4d6d'>PASSO
       "<b style='font-size:70px'>R$ 499,00</b> <span class='tag' style='--c:#ff4d6d;font-size:24px;vertical-align:middle'>-50%?</span>"
       f"<p class='mut' style='font-size:30px;margin-top:14px'>Se ele custou R$ 499 o ano todo, o desconto é zero.</p></div></div>{rodape()}")
 faixas = "".join(f"<div class='card' style='border-left:10px solid {c};padding:24px 30px;margin-top:18px'>"
-                 f"<div style='font:800 30px Consolas,monospace;color:{c}'>{k}</div><div class='mut' style='font-size:32px;margin-top:4px'>{t}</div></div>" for c, k, t in T)
+                 f"<div style='font:800 30px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:{c}'>{k}</div><div class='mut' style='font-size:32px;margin-top:4px'>{t}</div></div>" for c, k, t in T)
 e3 = ("<div style='margin-top:90px'><span class='tag' style='--c:#00e5ff'>PASSO 2</span>"
       "<h2 style='margin-top:30px'>Compare com o <span style='color:#a6ff3b'>menor preço</span> que ele já teve.</h2>"
       f"{faixas}<p class='mut' style='font-size:30px;margin-top:24px'>É assim que o Muquirômetro dá o veredito.</p></div>{rodape()}")
@@ -192,8 +192,8 @@ e4 = ("<div style='margin-top:110px'><span class='tag' style='--c:#ffb020'>PASSO
       "<p class='mut' style='font-size:40px;margin-top:34px;line-height:1.4'>Subir o preço semanas antes para “baixar” na Black Friday é o truque mais velho do varejo. "
       "Compare com o preço <b style='color:#e8eef9'>de 1 a 3 meses atrás</b>.</p>"
       "<div class='row' style='margin-top:44px'>"
-      "<div class='card' style='flex:1;border-top:6px solid #ff4d6d'><div style='font:800 30px Consolas,monospace;color:#ff4d6d'>BLACK FRAUDE</div>"
+      "<div class='card' style='flex:1;border-top:6px solid #ff4d6d'><div style='font:800 30px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#ff4d6d'>BLACK FRAUDE</div>"
       "<p class='mut' style='font-size:30px;margin-top:10px'>Subiu antes e “baixou” para o preço de sempre.</p></div>"
-      "<div class='card' style='flex:1;border-top:6px solid #a6ff3b'><div style='font:800 30px Consolas,monospace;color:#a6ff3b'>BLACK FIRMEZA</div>"
+      "<div class='card' style='flex:1;border-top:6px solid #a6ff3b'><div style='font:800 30px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b'>BLACK FIRMEZA</div>"
       f"<p class='mut' style='font-size:30px;margin-top:10px'>8% ou mais abaixo do preço normal. Desconto de verdade.</p></div></div></div>{rodape()}")
 gera("03-guia-promocao", [e1, e2, e3, e4, fim])

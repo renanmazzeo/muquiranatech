@@ -16,9 +16,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
-:root{--bg:#06080d;--panel:#0d1320;--line:#1c2538;--txt:#e8eef9;--mut:#8b98b2;--dim:#5d6a85;--cy:#00e5ff;--li:#a6ff3b;--am:#ffb020;--rd:#ff4d6d;--mono:ui-monospace,'Cascadia Code',Consolas,monospace}
+/* fontes do projeto (pasta fontes/): a mesma letra no PC, iPhone, Android e nas imagens do Instagram */
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fontes/inter.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(fontes/jetbrains-mono.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{--bg:#06080d;--panel:#0d1320;--line:#1c2538;--txt:#e8eef9;--mut:#8b98b2;--dim:#5d6a85;--cy:#00e5ff;--li:#a6ff3b;--am:#ffb020;--rd:#ff4d6d;--mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font:16px/1.6 'Segoe UI',Inter,system-ui,sans-serif}
+body{background:var(--bg);color:var(--txt);font:16px/1.6 Inter,'Segoe UI',system-ui,sans-serif}
 .wrap{max-width:780px;margin:0 auto;padding:0 22px}
 header{border-bottom:1px solid var(--line);padding:18px 0}
 header a{color:var(--txt);text-decoration:none;font-weight:800;font-size:22px;letter-spacing:-.5px}

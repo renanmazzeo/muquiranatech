@@ -27,6 +27,7 @@ jobs:
           python-version: "3.13"
       - run: pip install requests playwright imageio-ffmpeg && python -m playwright install --with-deps chromium
       - run: sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null || true
+      - run: mkdir -p ~/.local/share/fonts && cp fontes/ttf/*.ttf ~/.local/share/fonts/ && fc-cache -f  # Inter e JetBrains Mono, as fontes do site
       - uses: actions/cache@v4
         with:
           path: .reels
