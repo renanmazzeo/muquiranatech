@@ -357,5 +357,6 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - O dono viu o site vazio no celular (iPhone, Safari e Chrome). Causa: `Math.min(...lista)` com os ~119 mil preços
   do histórico; o motor do iPhone (WebKit) aceita no máximo ~65 mil itens assim e dava "Maximum call stack size exceeded".
   No PC (Chrome) funcionava, por isso passou despercebido quando o histórico cresceu. Trocado por um laço simples.
-  Achado com uma versão de diagnóstico na prévia do Cloudflare (branch `diagnostico-iphone`, apagada depois).
+  Achado com uma versão de diagnóstico na prévia do Cloudflare (branch `diagnostico-iphone`; o dono apaga no GitHub).
   Regra: no site, nunca usar `...` para passar listas que crescem com os dados para Math.min/max ou push.
+- (pelo celular) CLAUDE.md: toda sessão, no PC ou no celular, faz `git pull`, lê o fim deste diário e registra aqui o que fizer.

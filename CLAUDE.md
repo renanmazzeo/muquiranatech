@@ -3,8 +3,10 @@
 Portal de ofertas de tecnologia que compara o preço de hoje com o histórico, só com lojas e vendedores confiáveis.
 Público: leigo em tecnologia. Todo o texto do site e dos commits é em português do Brasil.
 
-> **Agente autônomo (tarefa agendada)?** Leia também [TAREFAS.md](TAREFAS.md) (o que fazer e as regras)
-> e [DIARIO.md](DIARIO.md) (o que já foi feito). Registre no DIARIO.md tudo o que fizer.
+> **Toda sessão (PC, celular ou tarefa agendada):** antes de mexer, rode `git pull` e leia as últimas entradas do
+> [DIARIO.md](DIARIO.md): o dono também trabalha pelo celular (sessões na nuvem) e o que foi feito lá só aparece ali.
+> Ao terminar qualquer mudança, registre no DIARIO.md (data, o que mudou, por quê, e se foi pelo celular ou pelo PC).
+> Agente autônomo: leia também [TAREFAS.md](TAREFAS.md) (o que fazer e as regras).
 
 ## Regras do dono
 - **Só serviços gratuitos.** Hospedagem, banco de dados e automação precisam ter plano grátis que aguente o uso.
@@ -19,7 +21,8 @@ PC do dono (a cada 12h)       ► coleta Amazon ─┼─► mescla em data/muqu
                                                │                                                    │
 Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflare Pages / GitHub Pages ◄─────┘
 ```
-- `index.html`: o site inteiro (HTML, CSS e JS num arquivo só). Lê `data.js`; sem ele, mostra dados fictícios.
+- `index.html`: o site inteiro (HTML, CSS e JS num arquivo só). **Compatível com iPhone:** nunca passe listas que crescem com
+  os dados como `Math.min(...lista)`/`push(...lista)`; o WebKit estoura acima de ~65 mil itens (site vazio em 08/12). Lê `data.js`; sem ele, mostra dados fictícios.
   Busca inteligente (`rank()`): sem acento, "rtx3060" = "rtx 3060", aceita 1 letra errada ou trocada (2 em palavras
   longas), sinônimos (`SIN`: celular/smartphone, fone/headset...); número tem que bater exato. Painel de resultados
   embaixo da busca; a grade mostra 60 produtos por vez ("Ver mais").
