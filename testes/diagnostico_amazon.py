@@ -1,6 +1,7 @@
-"""Diagnóstico (08/12): o que a BUSCA e a PÁGINA do produto da Amazon mostram de preço, vendedor e Pix para alguns
-ASINs. Passa pelo robô do Cloudflare (AMAZON_PROXY). Não salva nada."""
-import os
+"""Diagnóstico (08/12): quais VENDEDORES aparecem no filtro "Vendedor" das buscas da Amazon (id p_6 + nome), para
+escolher as lojas oficiais das marcas. Passa pelo robô do Cloudflare (AMAZON_PROXY). Não salva nada."""
+import collections
+import html
 import re
 import sys
 import time
@@ -9,20 +10,26 @@ import urllib.parse
 sys.path.insert(0, "collector")
 import amazon  # noqa: E402
 
-CASOS = {"B0HF7D9C2J": "galaxy book6", "B0HRJ385WC": "rtx 5060 ti", "B0FCVNLSGV": "ideapad slim 3i"}
-
-
-def limpo(s):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s)).strip()
-
-
-for asin, termo in CASOS.items():
-    for sufixo in ("", "?smid=" + amazon.AMAZON_SELLER):
-        pg = amazon._via_proxy(f"{amazon.BASE}/dp/{asin}{sufixo}")
-        vend = re.search(r"id='sellerProfileTriggerId'[^>]*>([^<]+)<", pg)
-        vend2 = re.search(r'offer-display-feature-name="desktop-merchant-info"[\s\S]{0,1500}?<span[^>]*>\s*([^<]{3,60}?)\s*</span>', pg)
-        apex = re.findall(r'(?:corePrice|apex)[^"]*"[^>]*>[\s\S]{0,300}?a-offscreen">([^<]+)<', pg)[:2]
-        avista = re.search(r"([0-9]+% off à vista)", pg)
-        parc = re.search(r"total parcelado R\$ ?([\d.,]+)", pg)
-        print(f"{asin} {termo:16} {sufixo or '(sem smid)':26} vendedor={(vend or vend2).group(1).strip() if (vend or vend2) else '?'} | preço={apex} | {avista.group(1) if avista else 'sem desconto à vista'} | parcelado={parc.group(1) if parc else '-'}", flush=True)
-        time.sleep(8)
+TERMOS = ["notebook", "smartphone", "monitor", "fone de ouvido bluetooth", "mouse gamer", "ssd", "placa de video",
+          "smartwatch", "tablet", "teclado mecanico", "headset gamer", "roteador wifi", "smart tv", "caixa de som bluetooth",
+          "memoria ram", "impressora", "webcam", "controle", "carregador", "processador"]
+cont, nomes, termos_de = collections.Counter(), {}, collections.defaultdict(list)
+for t in TERMOS:
+    try:
+        pg = amazon._via_proxy(f"{amazon.BASE}/s?" + urllib.parse.urlencode({"k": t}))
+    except Exception as e:  # noqa: BLE001
+        print(f"{t}: falhou ({e})", flush=True)
+        continue
+    achados = 0
+    for m in re.finditer(r'p_6(?:%3A|:)([A-Z0-9]{10,16})[^"]*"[\s\S]{0,600}?<span class="a-size-base a-color-base"[^>]*>([^<]{2,80})</span>', pg):
+        sid, nome = m.group(1), html.unescape(m.group(2)).strip()
+        if sid not in nomes or len(nome) > 2:
+            nomes[sid] = nome
+        cont[sid] += 1
+        termos_de[sid].append(t)
+        achados += 1
+    print(f"{t}: {achados} vendedores no filtro", flush=True)
+    time.sleep(7)
+print("\nVENDEDORES (vezes que apareceram, id, nome, buscas):")
+for sid, n in cont.most_common(120):
+    print(f"{n:3} {sid} {nomes.get(sid, '?')[:45]:45} {', '.join(termos_de[sid][:6])}")
