@@ -26,11 +26,11 @@ HEADERS = {
 }
 
 
-def link(asin):
+def link(asin, vendedor=AMAZON_SELLER):
     """Página do produto JÁ na oferta da própria Amazon (smid = vendedor Amazon.com.br). Sem o smid, a página abre na
     oferta de outro vendedor quando ele "ganha" a vitrine, com outro preço: em 08/12 o Galaxy Book6 abria na Samsung Loja
     Oficial (R$ 7.789,05) e a RTX 5060 Ti na PCYES (R$ 6.621,66), e o site mostrava o preço da Amazon (R$ 8.199 / R$ 5.499,01)."""
-    return f"{BASE}/dp/{asin}?smid={AMAZON_SELLER}"
+    return f"{BASE}/dp/{asin}?smid={vendedor}"
 
 
 class Blocked(Exception):
@@ -121,6 +121,33 @@ def _via_proxy(url):
             return r.text
     # erro comum (não Blocked): uma busca que falhou não para a Amazon inteira; 10 erros seguidos param
     raise RuntimeError("desafio da Amazon pela rede do Cloudflare (3 tentativas)")
+
+
+def catalogo(path, max_paginas=25, pausa=6.0, nome=None):
+    """Catálogo de uma loja oficial que vende DENTRO da Amazon (lojas da marca e grandes varejistas, aprovadas pelo
+    dono em 08/12). path = "me=<id do vendedor>" (+ "&i=computers" etc. para limitar a categoria nos varejistas).
+    A página "s?me=" mostra o preço da oferta DESSE vendedor, e o link vai com smid=<id> para abrir nessa oferta."""
+    vend = re.search(r"me=(\w+)", path).group(1)
+    itens, pagina = {}, 1
+    while pagina <= max_paginas:
+        url = f"{BASE}/s?{path}&page={pagina}"
+        try:
+            pg = _via_proxy(url) if PROXY and CHAVE else _get(url).text
+        except Exception:  # noqa: BLE001 — uma página que falhou não derruba o resto do catálogo
+            if pagina == 1:
+                raise
+            break
+        novos = 0
+        for it in parse(pg):
+            if it["code"] not in itens:
+                it.update(seller=nome or vend, url=link(it["code"], vend))
+                itens[it["code"]] = it
+                novos += 1
+        if not novos or f"page={pagina + 1}" not in pg:
+            break
+        pagina += 1
+        time.sleep(pausa)
+    return list(itens.values())
 
 
 def search(term):

@@ -12,7 +12,7 @@ permissions:
 jobs:
   testar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -45,5 +45,10 @@ jobs:
           for name, price in c.execute("select p.name, x.price from products p join prices x on x.product_id=p.id "
                                        "where p.store=? order by x.price limit 5", (loja,)):
               print(f"::notice::{name[:60]}: R$ {price}")
+          for seller, k in c.execute("select seller, count(*) from products where store=? group by seller order by 2 desc", (loja,)):
+              print(f"::notice::vendedor {seller}: {k}")
+          for name, price, url in c.execute("select p.name, x.price, p.url from products p join prices x on x.product_id=p.id "
+                                            "where p.store=? and p.seller not like 'Amazon%' order by random() limit 6", (loja,)):
+              print(f"::notice::{name[:50]}: R$ {price} {url}")
           sys.exit(0 if n else 1)
           PY

@@ -115,6 +115,7 @@ def cmd_coletar(a):
 
 def coletar_loja(c, loja, cfg, buscas, today, now, pausa):
     mod, total, erros = LOJAS[loja], 0, 0
+    salvos = {}  # preço salvo NESTA coleta por produto: no catálogo, o mesmo produto de outro vendedor só entra se for mais barato
     print(f"== {cfg['nome']}")
     for base in buscas:
         q = {**base, **base.get(loja, {})}  # ajustes só desta loja (ex.: "amazon": {"must": [...]})
@@ -146,6 +147,7 @@ def coletar_loja(c, loja, cfg, buscas, today, now, pausa):
             continue
         for it in chosen:
             salvar(c, loja, it, q["cat"], today, now)
+            salvos[f"{loja}:{it['code']}"] = it["price"]
             total += 1
         print(f"  {q['q']:<28} {len(chosen)} produtos")
         time.sleep(pausa)
@@ -154,7 +156,8 @@ def coletar_loja(c, loja, cfg, buscas, today, now, pausa):
         evitar = [kabum.norm(w) for w in cfg.get("not", []) + cfg.get("catalogo_not", [])]
         for cat in cfg["catalogo"]:
             try:
-                itens = mod.catalogo(cat["path"], pausa=pausa)
+                extra = {k: cat[k] for k in ("nome", "max_paginas") if k in cat}  # lojas oficiais da Amazon
+                itens = mod.catalogo(cat["path"], pausa=pausa, **extra)
             except Exception as e:  # noqa: BLE001
                 print(f"  ! catálogo {cat['path']}: {e}")
                 continue
@@ -163,6 +166,10 @@ def coletar_loja(c, loja, cfg, buscas, today, now, pausa):
                 nome = kabum.norm(it["name"])
                 if not it["available"] or any(w in nome for w in evitar):
                     continue
+                pid = f"{loja}:{it['code']}"
+                if pid in salvos and salvos[pid] <= it["price"]:  # já veio mais barato de outro vendedor confiável
+                    continue
+                salvos[pid] = it["price"]
                 # "fixa": a categoria da própria loja já é a certa (ex.: Samsung, onde o nome começa pela marca)
                 # ou a loja já diz a categoria do site no item (ex.: Xiaomi, pela categoria da própria loja)
                 categoria = it.get("cat") or (cat["cat"] if cat.get("fixa") else
@@ -170,7 +177,7 @@ def coletar_loja(c, loja, cfg, buscas, today, now, pausa):
                 salvar(c, loja, it, categoria, today, now)
                 n += 1
             total += n
-            print(f"  catálogo {cat['path']:<32} {n} produtos")
+            print(f"  catálogo {cat.get('nome', cat['path']):<32} {n} produtos")
             time.sleep(pausa)
     return total
 
@@ -265,7 +272,9 @@ def cmd_exportar(a):
         if not checked_at or checked_at < recente:  # preço velho pode não bater com o da loja: fica fora do site
             continue
         produtos.append({
-            "id": pid, "n": name, "cat": cat, "st": store, "url": amazon.link(pid.split(":", 1)[1]) if store == "amazon" else url, "img": img,
+            # Amazon: link sempre na oferta de quem tem o preço (smid); links antigos sem smid = oferta da própria Amazon
+            "id": pid, "n": name, "cat": cat, "st": store,
+            "url": amazon.link(pid.split(":", 1)[1]) if store == "amazon" and "smid=" not in url else url, "img": img,
             # vendido pela própria loja: o site escreve "Vendido e entregue por <loja>"
             "seller": None if store in kabum.norm(seller).replace(".com.br", "") else
             f"Vendido por {seller} · parceiro oficial {nomes[store]}",
