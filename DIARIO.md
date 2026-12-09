@@ -421,3 +421,8 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - Watchlist: Amazon passou para `"onde": "github"`. O robô do PC fica sem lojas (só faz os pedidos de teste do agente)
   e o PC não precisa mais ficar ligado. Reserva: voltar `"onde": "pc"`.
 - Conferir na 1ª coleta real: preços da Amazon iguais aos da página (o dono confere 3 a 5).
+- **1ª coleta real pelo Cloudflare** (run 48179081016, terminou 09/12 00:11 UTC): Amazon com 1.337 preços salvos,
+  1.358 produtos da Amazon no site. Só 1 busca falhou ("notebook", desafio 3 vezes); as outras passaram. Comparação
+  com a coleta do PC de 07/12 (1.034 produtos em comum): 694 com preço idêntico, 860 com menos de 5% de diferença,
+  mediana da diferença 0%. Enviados 4 produtos ao dono para conferir na página (IdeaPad Slim 3i B0FCVNLSGV,
+  RTX 5060 Ti B0HRJ385WC, Switch 2 + DK Bananza B0GV5YTPFT, Galaxy Book6 B0HF7D9C2J).
