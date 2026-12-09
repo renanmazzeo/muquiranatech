@@ -166,14 +166,17 @@ def coletar_loja(c, loja, cfg, buscas, today, now, pausa):
                 nome = kabum.norm(it["name"])
                 if not it["available"] or any(w in nome for w in evitar):
                     continue
+                # "fixa": a categoria da própria loja já é a certa (ex.: Samsung, onde o nome começa pela marca)
+                # ou a loja já diz a categoria do site no item (ex.: Xiaomi, pela categoria da própria loja)
+                categoria = it.get("cat") or (cat["cat"] if cat.get("fixa") else
+                                              categorias.classificar(it["name"], None if cat.get("so_tecnologia")
+                                                                     else cat.get("cat", "perif")))
+                if not categoria:  # "so_tecnologia" (lojas oficiais na Amazon): nome sem tipo de produto de tecnologia
+                    continue
                 pid = f"{loja}:{it['code']}"
                 if pid in salvos and salvos[pid] <= it["price"]:  # já veio mais barato de outro vendedor confiável
                     continue
                 salvos[pid] = it["price"]
-                # "fixa": a categoria da própria loja já é a certa (ex.: Samsung, onde o nome começa pela marca)
-                # ou a loja já diz a categoria do site no item (ex.: Xiaomi, pela categoria da própria loja)
-                categoria = it.get("cat") or (cat["cat"] if cat.get("fixa") else
-                                              categorias.classificar(it["name"], cat.get("cat", "perif")))
                 salvar(c, loja, it, categoria, today, now)
                 n += 1
             total += n

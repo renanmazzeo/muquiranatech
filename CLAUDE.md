@@ -65,6 +65,14 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   **Link com `?smid=A1ZZFT5FULY4LN`** (`amazon.link()`, também forçado no `exportar`): sem ele a página abre na oferta de
   outro vendedor que "ganhou" a vitrine, com outro preço (achado do dono em 08/12: Galaxy Book6 e RTX 5060 Ti).
   Diagnóstico manual: workflow "Diagnóstico Amazon" (`testes/diagnostico_amazon.py`, não salva nada).
+  **Lojas oficiais dentro da Amazon** (08/12, aprovadas pelo dono): `catalogo` da amazon na watchlist = vitrine de cada
+  vendedor (`s?me=<id>&i=computers|electronics|videogames`, `amazon.catalogo()`): lojas das marcas (Samsung, Lenovo,
+  Motorola, ASUS, Acer, LG, Logitech, Multi, Philco, TP-Link), iPlace e varejistas (KaBuM!, Magalu, Casas Bahia, Fast
+  Shop, Terabyte, WebContinental). `so_tecnologia`: só entra item cujo nome bate numa categoria de `categorias.py`
+  (sem padrão) e sem as palavras de `catalogo_not` (eletrodoméstico, brinquedo...), porque "electronics" na Amazon traz
+  liquidificador e boneca. O mesmo produto de vários vendedores: fica o mais barato (`salvos` em `coletar_loja`). O link
+  vai com o smid do vendedor e o site mostra "Vendido por <loja>". Teste de 08/12: ~1.670 itens de lojas oficiais +
+  1.148 da Amazon, cerca de 65 min de Amazon no total (buscas ~17 + catálogos ~48).
 - `collector/coletar-pc.ps1`: o robô do PC. Fica numa cópia própria do repositório em
   `%LOCALAPPDATA%\MuquiranaTech\repo`, com log em `%LOCALAPPDATA%\MuquiranaTech\coleta.log`. Tarefa do Windows:
   "MuquiranaTech - Amazon". Para reinstalar: `-Instalar`.

@@ -433,3 +433,13 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   `?smid=A1ZZFT5FULY4LN` a página abre na oferta da Amazon: R$ 8.199,00 e R$ 5.499,01, iguais ao site. O erro já
   existia na coleta do PC; não veio do Cloudflare. Correção: `amazon.link()` + `exportar` forçam o smid em todo link da
   Amazon. Vale para o site, as páginas do Google, o Telegram e os alertas a partir da próxima coleta.
+
+## 08-09/12/2026: lojas oficiais dentro da Amazon (pelo celular)
+- O dono pediu para não ficar só com a oferta da Amazon. Achei os vendedores pelo filtro "Vendedor" das buscas
+  (workflow "Diagnóstico Amazon") e o dono aprovou: lojas das marcas, grandes varejistas e iPlace (lista no CLAUDE.md).
+- `amazon.catalogo()` lê a vitrine de cada vendedor (s?me=<id>&i=<categoria>) pelo Worker. O link vai com smid do
+  vendedor e, quando o mesmo produto vem de mais de um vendedor, fica o mais barato.
+- 1º teste ("Testar loja" amazon, 65 min): 2.820 produtos (1.148 da Amazon + ~1.670 de lojas oficiais), 1 busca falhou.
+  Problema: "i=electronics" trouxe itens que não são tecnologia (liquidificador, boneca, mangueira de lavadora,
+  lâmpada). Correção: `so_tecnologia` (só nome que bate numa categoria de categorias.py) + `catalogo_not`, conferido
+  com os exemplos do teste.
