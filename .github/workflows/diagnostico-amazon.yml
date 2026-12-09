@@ -2,6 +2,10 @@
 name: Diagnóstico Amazon
 on:
   workflow_dispatch:
+    inputs:
+      cartao:
+        description: 'Opcional: "<asin> <vendedor> <categoria>" para ver o cartão da vitrine'
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -21,4 +25,6 @@ jobs:
           chave=$(echo -n "amazon:$CLOUDFLARE_API_TOKEN" | sha256sum | cut -c1-40); echo "::add-mask::$chave"
           echo "AMAZON_PROXY=https://muquirana-amazon.renanmazzeo.workers.dev/" >> "$GITHUB_ENV"
           echo "AMAZON_PROXY_CHAVE=$chave" >> "$GITHUB_ENV"
-      - run: python testes/diagnostico_amazon.py
+      - run: if [ -n "$CARTAO" ]; then python testes/diagnostico_cartao.py; else python testes/diagnostico_amazon.py; fi
+        env:
+          CARTAO: ${{ inputs.cartao }}
