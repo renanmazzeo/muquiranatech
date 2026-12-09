@@ -10,7 +10,12 @@ import urllib.parse
 sys.path.insert(0, "collector")
 import amazon  # noqa: E402
 
-TERMOS = ["notebook", "smartphone", "monitor", "fone de ouvido bluetooth", "mouse gamer", "ssd", "placa de video",
+TERMOS = ["xiaomi", "motorola", "jbl", "logitech", "dell notebook", "acer notebook", "apple", "multilaser", "intelbras",
+          "philips", "sony", "hp", "positivo", "redragon", "hyperx", "kingston", "pcyes", "tcl", "lg", "edifier", "baseus",
+          "anker", "asus", "lenovo", "samsung", "huawei", "realme", "elgin", "epson", "canon", "corsair", "razer", "gigabyte",
+          "msi", "western digital", "seagate", "sandisk", "aoc", "philco", "britania", "mondial", "c3tech", "tp-link",
+          "mercusys", "xbox", "playstation", "nintendo"]
+_ANTIGOS = ["notebook", "smartphone", "monitor", "fone de ouvido bluetooth", "mouse gamer", "ssd", "placa de video",
           "smartwatch", "tablet", "teclado mecanico", "headset gamer", "roteador wifi", "smart tv", "caixa de som bluetooth",
           "memoria ram", "impressora", "webcam", "controle", "carregador", "processador"]
 cont, nomes, termos_de = collections.Counter(), {}, collections.defaultdict(list)
@@ -30,6 +35,13 @@ for t in TERMOS:
         achados += 1
     print(f"{t}: {achados} vendedores no filtro", flush=True)
     time.sleep(7)
+# catálogo de uma loja (s?me=): quantos produtos e se o preço vem da oferta dela
+for sid in ("AYL0JDS9UIFWO", "A1AW10I9BFRUK8"):
+    pg = amazon._via_proxy(f"{amazon.BASE}/s?me={sid}")
+    tot = re.search(r"(\d[\d.]*) resultados|de mais de ([\d.]+)|de ([\d.]+) resultados", pg)
+    itens = amazon.parse(pg)
+    print(f"catálogo {sid}: {len(itens)} na 1ª página, total: {tot.group(0) if tot else '?'}; ex.: {[(i['code'], i['price']) for i in itens[:3]]}", flush=True)
+    time.sleep(7)
 print("\nVENDEDORES (vezes que apareceram, id, nome, buscas):")
-for sid, n in cont.most_common(120):
+for sid, n in cont.most_common(300):
     print(f"{n:3} {sid} {nomes.get(sid, '?')[:45]:45} {', '.join(termos_de[sid][:6])}")
