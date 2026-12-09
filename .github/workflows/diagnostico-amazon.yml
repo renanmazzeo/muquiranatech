@@ -2,9 +2,6 @@
 name: Diagnóstico Amazon
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["testes/diagnostico_amazon.py", ".github/workflows/diagnostico-amazon.yml"]
 permissions:
   contents: read
 jobs:
