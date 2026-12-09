@@ -24,6 +24,7 @@ from playwright.sync_api import sync_playwright
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "collector"))
 import telegram_ofertas as tg  # noqa: E402
+import icones  # noqa: E402  (ícones neon no lugar de emojis)
 
 ARGS = [x for x in sys.argv[1:] if not x.startswith("--")]
 SAIDA = pathlib.Path(ARGS[0])
@@ -123,14 +124,14 @@ h1{{font:900 150px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-4px}} h
 .fim{{text-align:center}}.fim h2{{font:900 96px/1.05 Inter,Segoe UI,system-ui,sans-serif}}.fim p{{font:600 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:40px}}
 </style>
 <div class="marca">Muquirana<b>Tech</b></div>
-<div class="c" id="s1" style="top:620px"><h1>Essa promoção é <em>FRAUDE?</em> 🕵️</h1></div>
+<div class="c" id="s1" style="top:620px"><h1>Essa promoção é <em>FRAUDE?</em> {icones.inline('fraude')}</h1></div>
 <div class="c" id="s2" style="top:420px"><div class="foto"><img src="{e(p['img'])}"></div>
   <div class="nome">{nome}</div><div class="preco">{tg.reais(p['cur'])}</div><span class="tag">{anuncio}</span></div>
 <div class="c" id="s3" style="top:420px"><div style="font:800 60px Inter,Segoe UI,system-ui,sans-serif">O histórico de preço:</div>
   <div style="margin-top:40px">{grafico_svg(a)}</div><div class="fato">{e(fato)}</div></div>
 <div class="c ver" id="s4" style="top:640px"><div class="v">{veredito}</div><p>{e(sub)}</p>
   <p style="color:#8b98b2;font-size:44px">{e(loja['nome'])} · {tg.reais(p['cur'])}</p></div>
-<div class="c fim" id="s5" style="top:560px"><h2>Antes de gastar,<br>pergunta pro <span style="color:#00e5ff">Muquirana</span> 🏷️</h2>
+<div class="c fim" id="s5" style="top:560px"><h2>Antes de gastar,<br>pergunta pro <span style="color:#00e5ff">Muquirana</span> {icones.inline('etiqueta')}</h2>
   <p>Siga <b>@muquiranatech</b><br>Ofertas de verdade todo dia no Telegram<br>(link na bio)</p></div>
 <script>
 const L=document.getElementById('linha'),T=L.getTotalLength();L.style.strokeDasharray=T;
@@ -146,12 +147,12 @@ window.quadro=t=>{{
 
 LISTAS = {"pechincha", "abaixo100", "historia", "descontos", "jogos", "procurados"}
 CAPA = {  # (linha de cima, título grande, frase)
-    "pechincha": ("ACHADOS ATÉ R$ 50", "Pechincha do<br><em>Muquirana</em> 🪙", "Preço conferido no histórico. Nada de desconto maquiado."),
-    "abaixo100": ("TOP 5", "Abaixo de<br><em>R$ 100</em> 💯", "As melhores ofertas de verdade de hoje."),
-    "historia": ("HOJE", "Menor preço<br>da <em>história</em> 📉", "O menor preço que o Muquirana já viu."),
-    "descontos": ("SEM MAQUIAGEM", "Descontos<br><em>de verdade</em> 🔥", "Contra o preço normal dos últimos meses."),
-    "jogos": ("PROMOÇÃO OFICIAL", "Jogos com<br><em>50% OFF</em> ou mais 🎮", "Steam, GOG, Nintendo e Xbox."),
-    "procurados": ("NA SEMANA", "Os mais<br><em>procurados</em> 👀", "Os mais clicados no MuquiranaTech, com preço bom."),
+    "pechincha": ("ACHADOS ATÉ R$ 50", "Pechincha do<br><em>Muquirana</em> " + icones.inline("pechincha"), "Preço conferido no histórico. Nada de desconto maquiado."),
+    "abaixo100": ("TOP 5", "Abaixo de<br><em>R$ 100</em> " + icones.inline("abaixo100"), "As melhores ofertas de verdade de hoje."),
+    "historia": ("HOJE", "Menor preço<br>da <em>história</em> " + icones.inline("historia"), "O menor preço que o Muquirana já viu."),
+    "descontos": ("SEM MAQUIAGEM", "Descontos<br><em>de verdade</em> " + icones.inline("descontos"), "Contra o preço normal dos últimos meses."),
+    "jogos": ("PROMOÇÃO OFICIAL", "Jogos com<br><em>50% OFF</em> ou mais " + icones.inline("jogos"), "Steam, GOG, Nintendo e Xbox."),
+    "procurados": ("NA SEMANA", "Os mais<br><em>procurados</em> " + icones.inline("procurados"), "Os mais clicados no MuquiranaTech, com preço bom."),
 }
 
 
@@ -201,7 +202,7 @@ h1{{font:900 150px/1.02 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;
 <div class="marca">Muquirana<b>Tech</b></div>
 <div class="c" id="s1" style="top:560px"><div class="cima">{cima}</div><h1>{titulo}</h1><div class="frase">{frase}</div></div>
 {"".join(cards)}
-<div class="c fim" id="s5" style="top:560px"><h2>Quer mais<br>achados assim? 🏷️</h2>
+<div class="c fim" id="s5" style="top:560px"><h2>Quer mais<br>achados assim? {icones.inline('etiqueta')}</h2>
   <p>Siga <b>@muquiranatech</b><br>Ofertas conferidas todo dia<br>no Telegram (link na bio)</p></div>
 <script>
 const cenas={json.dumps(cenas)};

@@ -452,3 +452,9 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   da Samsung, estava R$ 4.432,28 na coleta e R$ 5.984,05 três horas depois, tanto na vitrine quanto na página: o preço
   mudou (provável oferta relâmpago), não é erro de leitura. Workflow "Diagnóstico Amazon" ganhou a opção `cartao`
   (`testes/diagnostico_cartao.py`) para ver o cartão de um produto na vitrine do vendedor.
+
+## 09/12/2026: fim dos emojis nas imagens (pelo celular)
+- O dono pediu que todos os temas das imagens sigam o estilo neon da árvore de Natal. Em `marca/icones.py` entraram os
+  ícones dos temas (pechincha, jogos, abaixo100, historia, descontos, procurados, destaques, fraude) e os pequenos para o
+  meio do texto (etiqueta, queda, trofeu, baixo, link, ok), com `icone_tema()` e `inline()`. Trocados em stories.py,
+  reels.py, reel_explica.py, carrossel.py, instagram.py e mosaico.py. Aprovado com as capas de exemplo.

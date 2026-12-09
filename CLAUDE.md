@@ -31,9 +31,12 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   imagem nova usa `Inter,Segoe UI,...` e `JetBrains Mono,...`; nunca só 'Segoe UI' (o robô não tem e sai letra com serifa).
   Cores: as do `:root` do index.html.
 - **Ícones (sem emoji nas imagens):** `marca/icones.py`, estilo neon do logo (traço ciano, degradê leve, detalhes
-  verde-limão, brilho), grade 64x64. Aprovado pelo dono em 08/12 para as temporadas (capa do Top Firmeza nos stories).
-  Os emojis pequenos das imagens serão trocados um de cada vez, sempre com antes/depois para o dono aprovar.
-  Legendas e mensagens de texto (Telegram, Instagram) continuam com emoji.
+  verde-limão, brilho), grade 64x64. **Nenhum emoji dentro das imagens** (aprovado pelo dono em 08-09/12): `icone_tema()`
+  para a capa de cada tema (pechincha = moeda com cifrão, jogos = controle, abaixo100 = etiqueta com seta, historia =
+  gráfico caindo, descontos = selo %, procurados = lupa subindo, firmeza = ícone da temporada, fraude = lupa com "!") e
+  `inline()` no meio do texto (etiqueta, queda, trofeu, baixo, link, ok). Vale para stories, Reels, carrossel, posts e
+  mosaico. Ícone novo: mesmo estilo, com antes/depois para o dono aprovar. Legendas e mensagens de texto (Telegram,
+  Instagram) continuam com emoji.
 - Outras páginas: `como-funciona.html` (explica Muquirômetro e Black Fraude: **se mudar os números no código, mude
   aqui também**), `privacidade.html` (LGPD e aviso de afiliado), `og.png` (prévia no WhatsApp, 1200×630) e `favicon.svg`.
 - "O mesmo produto em outras lojas" (`codigos()`/`tracos()` em `index.html`): junta só com o mesmo código de modelo,

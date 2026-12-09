@@ -10,6 +10,8 @@ import subprocess
 import sys
 
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import icones  # noqa: E402  (ícones neon no lugar de emojis)
 
 SAIDA = pathlib.Path([x for x in sys.argv[1:] if not x.startswith("--")][0])
 FPS, DUR = 24, 30.0
@@ -28,7 +30,7 @@ svg text{font-family:Inter,Segoe UI,system-ui,sans-serif}
 </style>
 <div class="marca">Muquirana<b>Tech</b></div>
 
-<div class="c" id="s1" style="top:600px"><h1 style="font-size:100px">Essa promoção é<br><span style="color:#a6ff3b">de verdade</span>?<br>🤔</h1>
+<div class="c" id="s1" style="top:600px"><h1 style="font-size:100px">Essa promoção é<br><span style="color:#a6ff3b">de verdade</span>?<br>@@FRAUDE@@</h1>
 <p style="margin-top:50px">Veja como o Muquirana descobre em segundos.</p></div>
 
 <div class="c" id="s2" style="top:450px"><h2>1. O <span style="color:#00e5ff">Muquirômetro</span></h2>
@@ -44,7 +46,7 @@ svg text{font-family:Inter,Segoe UI,system-ui,sans-serif}
  <line x1="0" x2="920" y1="330" y2="330" stroke="#8b98b2" stroke-width="4" stroke-dasharray="14 12"/><text x="10" y="315" fill="#8b98b2" font-size="34">preço normal</text>
  <path id="lf" d="M20 330 L260 330 L360 120 L560 110 L660 330 L900 330" fill="none" stroke="#ff4d6d" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
  <text id="tf1" x="400" y="80" fill="#ff4d6d" font-size="40" font-weight="800" opacity="0">sobe antes…</text>
- <text id="tf2" x="905" y="410" text-anchor="end" fill="#ff4d6d" font-size="44" font-weight="900" opacity="0">“−30% OFF!” 🙄</text></svg>
+ <text id="tf2" x="905" y="410" text-anchor="end" fill="#ff4d6d" font-size="44" font-weight="900" opacity="0">“−30% OFF!”</text></svg>
 <div class="ex">exemplo</div>
 <h2 id="vf" style="color:#ff4d6d;margin-top:30px;opacity:0;text-shadow:0 0 60px #ff4d6d">= FRAUDE: é só o preço normal</h2></div>
 
@@ -53,11 +55,11 @@ svg text{font-family:Inter,Segoe UI,system-ui,sans-serif}
 <svg width="920" height="520" viewBox="0 0 920 520">
  <line x1="0" x2="920" y1="200" y2="200" stroke="#8b98b2" stroke-width="4" stroke-dasharray="14 12"/><text x="10" y="185" fill="#8b98b2" font-size="34">preço normal</text>
  <path id="lg" d="M20 205 L200 195 L380 210 L560 198 L660 400 L900 400" fill="none" stroke="#a6ff3b" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
- <text id="tg1" x="905" y="470" text-anchor="end" fill="#a6ff3b" font-size="44" font-weight="900" opacity="0">desconto real ✅</text></svg>
+ <text id="tg1" x="905" y="470" text-anchor="end" fill="#a6ff3b" font-size="44" font-weight="900" opacity="0">desconto real ✓</text></svg>
 <div class="ex">exemplo</div>
 <h2 id="vg" style="color:#a6ff3b;margin-top:30px;opacity:0;text-shadow:0 0 60px #a6ff3b">= FIRMEZA: pode comprar!</h2></div>
 
-<div class="c" id="s5" style="top:560px;text-align:center"><h1>Antes de gastar,<br>pergunta pro<br><span style="color:#00e5ff">Muquirana</span> 🏷️</h1>
+<div class="c" id="s5" style="top:560px;text-align:center"><h1>Antes de gastar,<br>pergunta pro<br><span style="color:#00e5ff">Muquirana</span> @@ETIQUETA@@</h1>
 <p style="margin-top:50px">Histórico de qualquer produto em<br><b style="color:#fff">muquiranatech.com.br</b></p>
 <p style="margin-top:30px">Ofertas todo dia no <b style="color:#2aabee">Telegram</b><br>(link na bio)</p></div>
 <script>
@@ -74,6 +76,7 @@ window.quadro=t=>{
   const g=lim((t-20.5)/3);LG.style.strokeDashoffset=TG*(1-g);op('tg1',t>23.2?1:0);op('vg',t>23.8?1:0);
 };
 </script>"""
+PAG = PAG.replace("@@FRAUDE@@", icones.inline("fraude")).replace("@@ETIQUETA@@", icones.inline("etiqueta"))
 
 LEGENDA = ("🤔 Como saber se a promoção é de verdade?\n\n"
            "🌡️ O Muquirômetro compara o preço de hoje com o menor preço que o produto já teve: "

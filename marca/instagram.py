@@ -6,6 +6,8 @@ O dados.json sai do site (P com Muquirômetro e Black Fraude já calculados).
 import html, json, pathlib, sys
 from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import icones  # noqa: E402  (ícones neon no lugar de emojis)
 
 sys.stdout.reconfigure(encoding="utf-8")
 DADOS, SAIDA = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
@@ -148,7 +150,7 @@ fim = (f"<div style='margin-top:150px'><h2 style='font-size:76px'>Antes de compr
        f"<p class='mut' style='font-size:40px;margin-top:36px;line-height:1.35'>Mais de 4.700 produtos com histórico de preço, "
        f"só em lojas e vendedores confiáveis.</p>"
        f"<div style='margin-top:60px'><span class='cta'>muquiranatech.com.br</span></div>"
-       f"<p style='font-size:32px;margin-top:40px;color:#00e5ff;font-weight:700'>Link na bio · Salva este post 🔖</p>"
+       f"<p style='font-size:32px;margin-top:40px;color:#00e5ff;font-weight:700'>Link na bio · Salva este post {icones.inline("etiqueta")}</p>"
        f"<div class='th' style='margin-top:90px'><i style='background:#a6ff3b'></i><i style='background:#00e5ff'></i><i style='background:#ffb020'></i><i style='background:#ff4d6d'></i></div></div>"
        f"{rodape()}")
 gera("01-black-firmeza", [capa1] + [slide_produto(p, n, "firmeza") + rodape("preço de " + visto(p)) for p, n in FIRMEZA] + [fim])

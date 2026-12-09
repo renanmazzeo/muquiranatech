@@ -48,7 +48,41 @@ ICONES = {
     "firmeza": (  # selo com ✓ (fora de temporada: "Firmeza do Muquirana")
         ['C32 27 19.5'],
         ['M23 31.5 29 37.5 41.5 24', 'M23.5 44.5 19 58l7.5-3 4 6.5 3.5-14', 'M40.5 44.5 45 58l-7.5-3-4 6.5-3.5-14']),
+    # temas das ofertas (capas dos stories, Reels e carrossel)
+    "destaques": (  # estrela com brilho
+        ['M32 7l7.4 15 16.6 2.4-12 11.7 2.8 16.5L32 44.8l-14.8 7.8 2.8-16.5-12-11.7 16.6-2.4z'],
+        ['M54 4v8', 'M50 8h8', 'M9 46v6', 'M6 49h6']),
+    "pechincha": (  # moeda com cifrão
+        ['C32 32 24'],
+        ['C32 32 18', 'M39 24.5c-1.6-2.4-4.3-3.8-7.3-3.8-4.2 0-7.2 2.3-7.2 5.5 0 7.6 15 4.6 15 11.8 0 3.3-3.2 5.6-7.6 5.6-3.4 0-6.3-1.4-8-3.9',
+         'M32 15.5v33']),
+    "abaixo100": (  # etiqueta de preço com seta para baixo
+        ['M35 7h17a5 5 0 0 1 5 5v17L30.5 55.5a3 3 0 0 1-4.2 0L8.5 37.7a3 3 0 0 1 0-4.2z'],
+        ['C46 18 3.6', 'M31 27v17', 'M24.5 37.5 31 44l6.5-6.5']),
+    "historia": (  # gráfico caindo até o menor preço
+        ['M9 8v47h47'],
+        ['M15 17l10 10 8-5 13 19', 'F:C46 41 3.6']),
+    "descontos": (  # selo de % (desconto)
+        ['M32 5l6.2 4.6 7.6-.9 3 7.1 7.1 3-.9 7.6L59.6 32 55 38.2l.9 7.6-7.1 3-3 7.1-7.6-.9L32 59.6 25.8 55l-7.6.9-3-7.1-7.1-3 .9-7.6L4.4 32 9 25.8l-.9-7.6 7.1-3 3-7.1 7.6.9z'],
+        ['C25 25 4', 'C39 39 4', 'M41 23 23 41']),
+    "procurados": (  # lupa com tendência subindo
+        ['C27 27 17', 'M39.5 39.5 56 56'],
+        ['M18 32l6-6 5 5 8-9', 'M31 22h6v6']),
+    "jogos": None,  # = "gamer"
+    "fraude": (  # lupa de detetive com "!"
+        ['C27 27 17', 'M39.5 39.5 56 56'],
+        ['M27 17v13', 'F:C27 36.5 2.6']),
+    # ícones pequenos, no meio do texto (no lugar de 🏷️ 📉 🏆 👇 🔗 ✅)
+    "etiqueta": (['M35 7h17a5 5 0 0 1 5 5v17L30.5 55.5a3 3 0 0 1-4.2 0L8.5 37.7a3 3 0 0 1 0-4.2z'], ['C46 18 4']),
+    "queda": (['M6 14l18 19 10-9 22 22'], ['M42 46h14V32']),
+    "trofeu": (['M20 9h24v15a12 12 0 0 1-24 0z', 'M20 13h-6.5a7 7 0 0 0 7 11', 'M44 13h6.5a7 7 0 0 1-7 11'],
+               ['M32 36v10', 'M23 55h18', 'M26 46h12v9H26z']),
+    "baixo": (['C32 32 25'], ['M32 18v27', 'M21.5 34.5 32 45l10.5-10.5']),
+    "link": (['M27.5 36.5l9-9', 'M30 20.5l4.5-4.5a9 9 0 0 1 13 13L43 33.5', 'M34 43.5 29.5 48a9 9 0 0 1-13-13L21 30.5'], []),
+    "ok": (['C32 32 25'], ['M21 32.5l7.5 7.5 14.5-16']),
 }
+ICONES["jogos"] = ICONES["gamer"]
+ICONES["selo"] = ICONES["firmeza"]
 
 
 def _forma(d, cor, sw, fill, preenche=False):
@@ -69,17 +103,32 @@ def _forma(d, cor, sw, fill, preenche=False):
     return f'<path d="{d}" fill="{f}"{st}/>'
 
 
-def icone(k, tam=220, brilho=True):
+def icone(k, tam=220, brilho=True, traco=2.8):
     corpo, detalhes = ICONES[k]
     _n[0] += 1
     g = f"mq{_n[0]}"
     defs = (f'<defs><linearGradient id="{g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{CY}" '
             f'stop-opacity=".32"/><stop offset="1" stop-color="{CY}" stop-opacity=".04"/></linearGradient></defs>')
-    partes = [_forma(d, CY, 2.8, f"url(#{g})" if not d.startswith("M") or d.endswith("z") else "none") for d in corpo]
-    partes += [_forma(d, LI, 2.8, "none") for d in detalhes]
+    partes = [_forma(d, CY, traco, f"url(#{g})" if not d.startswith("M") or d.endswith("z") else "none") for d in corpo]
+    partes += [_forma(d, LI, traco, "none") for d in detalhes]
     sombra = ' style="filter:drop-shadow(0 0 22px rgba(0,229,255,.28))"' if brilho else ""
     return (f'<svg viewBox="0 0 64 64" width="{tam}" height="{tam}" fill="none" stroke-linecap="round" '
             f'stroke-linejoin="round"{sombra}>{defs}{"".join(partes)}</svg>')
+
+
+def inline(k, cor_brilho=".35"):
+    """Ícone do tamanho da letra, para ficar no meio de uma frase (no lugar de um emoji)."""
+    s = icone(k, 64, brilho=False, traco=4.6)
+    return s.replace('width="64" height="64"', f'width="1.05em" height="1.05em" style="vertical-align:-0.16em;'
+                     f'filter:drop-shadow(0 0 6px rgba(0,229,255,{cor_brilho}))"', 1)
+
+
+def icone_tema(tema, tam=220):
+    """Ícone grande da capa de um tema (stories, Reels, carrossel). "firmeza" usa o da temporada."""
+    if tema == "firmeza":
+        import telegram_ofertas as tg  # noqa: PLC0415
+        return icone_temporada(tg.temporada(), tam)
+    return icone(tema if tema in ICONES else "destaques", tam)
 
 
 def icone_temporada(t, tam=220):

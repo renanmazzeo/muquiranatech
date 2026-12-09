@@ -16,6 +16,7 @@ from playwright.sync_api import sync_playwright
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "collector"))
 import telegram_ofertas as tg  # noqa: E402
+import icones  # noqa: E402  (ícones neon no lugar de emojis)
 
 ARGS = [x for x in sys.argv[1:] if not x.startswith("--")]
 SAIDA = pathlib.Path(ARGS[0])
@@ -39,7 +40,7 @@ def capa(n, semana):
     return CSS + marca() + f"""<div class="a" style="left:70px;top:330px;width:940px">
 <div style="font:700 42px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">SEMANA {semana}</div>
 <div style="font:900 150px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;margin-top:28px">Top {n}<br><span style="color:#a6ff3b">ofertas</span><br>da semana</div>
-<div style="font:500 50px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px">Preço conferido contra o histórico. Nada de desconto maquiado. 🏷️</div>
+<div style="font:500 50px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px">Preço conferido contra o histórico. Nada de desconto maquiado. {icones.inline('etiqueta')}</div>
 <div style="font:800 58px Inter,Segoe UI,system-ui,sans-serif;margin-top:70px">Arrasta para o lado ▶</div></div>"""
 
 
@@ -47,12 +48,12 @@ def oferta(i, total, p, a, loja):
     e = html.escape
     nome = e(p["n"] if len(p["n"]) <= 80 else p["n"][:78].rsplit(" ", 1)[0] + "…")
     if a.get("tipo") == "jogo":
-        selo, linha = ("PROMOÇÃO DE JOGO", "#2aabee"), f"📉 {round(-a['vs'] * 100)}% abaixo do preço oficial"
+        selo, linha = ("PROMOÇÃO DE JOGO", "#2aabee"), f"{icones.inline('queda')} {round(-a['vs'] * 100)}% abaixo do preço oficial"
     elif a.get("tipo") == "queda":
-        selo, linha = ("BAIXOU DE PREÇO", "#ffb020"), f"📉 {round(-a['vs'] * 100)}% abaixo do preço dos últimos dias"
+        selo, linha = ("BAIXOU DE PREÇO", "#ffb020"), f"{icones.inline('queda')} {round(-a['vs'] * 100)}% abaixo do preço dos últimos dias"
     else:
         selo = ("ATÉ O MUQUIRANA COMPRA", "#a6ff3b") if a["up"] <= 0.02 else ("MUQUIRANA APROVA", "#00e5ff")
-        linha = f"📉 {round(-a['vs'] * 100)}% abaixo do preço normal"
+        linha = f"{icones.inline('queda')} {round(-a['vs'] * 100)}% abaixo do preço normal"
     pix = "preço cheio · no Pix sai mais barato" if p["st"] == "shopee" else "à vista"
     return CSS + marca(i, total) + f"""
 <div class="a" style="left:70px;top:180px;width:940px;height:560px;border-radius:44px;background:#fff;display:grid;place-items:center;overflow:hidden">
@@ -66,10 +67,10 @@ def oferta(i, total, p, a, loja):
 
 
 def fim():
-    return CSS + marca() + """<div class="a" style="left:70px;top:330px;width:940px;text-align:center">
+    return CSS + marca() + f"""<div class="a" style="left:70px;top:330px;width:940px;text-align:center">
 <div style="font:900 110px/1.05 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-3px">Quer ofertas assim<br><span style="color:#2aabee">todo dia?</span></div>
 <div style="font:500 52px/1.45 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px">Entra no nosso canal do Telegram<br>e veja o histórico de qualquer produto no site.</div>
-<div style="font:800 60px Inter,Segoe UI,system-ui,sans-serif;margin-top:60px">Link na bio 🔗</div>
+<div style="font:800 60px Inter,Segoe UI,system-ui,sans-serif;margin-top:60px">Link na bio {icones.inline("link")}</div>
 <div style="font:700 44px Inter,Segoe UI,system-ui,sans-serif;color:#00e5ff;margin-top:24px">muquiranatech.com.br</div></div>"""
 
 

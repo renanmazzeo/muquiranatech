@@ -60,20 +60,19 @@ def capa(n, hoje, tema="destaques"):
 <div class="a" style="left:80px;top:560px;width:920px">
   <div style="font:700 44px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">OFERTAS DE {hoje}</div>
   <div style="font:900 150px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;margin-top:30px">{n} preços<br><span class="l">no menor</span><br>valor de verdade</div>
-  <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:60px">Conferidos contra o histórico pelo Muquirana. Nada de Black Fraude. 🏷️</div>
+  <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:60px">Conferidos contra o histórico pelo Muquirana. Nada de Black Fraude. {icones.inline('etiqueta')}</div>
   <div style="font:800 60px Inter,Segoe UI,system-ui,sans-serif;margin-top:80px">Toca para ver ▶</div>
 </div>"""
     titulo, sub = tg.TEMAS[tema]
     emoji, nome = titulo.replace("Top 10", f"Top {n}").split(" ", 1)
-    # Top Firmeza: ícone desenhado da temporada (🎄 virou árvore no estilo do logo); os outros temas ainda usam emoji
-    figura = (f'<div style="height:220px">{icones.icone_temporada(tg.temporada(), 220)}</div>' if tema == "firmeza"
-              else f'<div style="font:200px/1 Inter,Segoe UI,system-ui,sans-serif">{emoji}</div>')
+    # ícone neon do tema (Top Firmeza: o da temporada); nada de emoji nas imagens (pedido do dono, 08-09/12)
+    figura = f'<div style="height:220px">{icones.icone_tema(tema, 220)}</div>'
     return CSS + marca() + f"""
 <div class="a" style="left:80px;top:520px;width:920px">
   {figura}
   <div style="font:700 44px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px;margin-top:30px">{hoje} · {n} OFERTAS</div>
   <div style="font:900 132px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;margin-top:24px">{html.escape(nome)}</div>
-  <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px">{html.escape(sub)}. Conferido no histórico. 🏷️</div>
+  <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px">{html.escape(sub)}. Conferido no histórico. {icones.inline('etiqueta')}</div>
   <div style="font:800 60px Inter,Segoe UI,system-ui,sans-serif;margin-top:70px">Toca para ver ▶</div>
 </div>"""
 
@@ -98,16 +97,16 @@ def oferta(i, total, p, a, loja, tema="destaques"):
         parc = f"ou {c['n']}x de {tg.reais(c['v'])} {'com' if c.get('juros') else 'sem'} juros"
     meses = max(1, round(a["dias"] / 30))
     if a.get("tipo") == "jogo":  # promoção oficial da loja de jogos
-        recorde = "🎮 Promoção oficial da loja"
-        abaixo = f"📉 {round(-a['vs'] * 100)}% abaixo do preço oficial"
+        recorde = f"{icones.inline('gamer')} Promoção oficial da loja"
+        abaixo = f"{icones.inline('queda')} {round(-a['vs'] * 100)}% abaixo do preço oficial"
     elif a.get("tipo") == "queda":  # histórico ainda curto: só "desde quando acompanhamos"
         desde = dt.date.fromisoformat(a["desde"]).strftime("%d/%m")
-        recorde = f"🏆 Menor preço desde {desde}"
-        abaixo = f"📉 {round(-a['vs'] * 100)}% abaixo do preço desde {desde}"
+        recorde = f"{icones.inline('trofeu')} Menor preço desde {desde}"
+        abaixo = f"{icones.inline('queda')} {round(-a['vs'] * 100)}% abaixo do preço desde {desde}"
     else:
-        recorde = (f"🏆 Menor preço dos últimos {meses} meses" if meses > 1 else "🏆 Menor preço do último mês") \
-            if p["cur"] <= a["menor"] + 0.005 else f"🏆 Só {max(1, round(a['up'] * 100))}% acima do menor preço já visto"
-        abaixo = f"📉 {round(-a['vs'] * 100)}% abaixo do preço normal"
+        recorde = (f"{icones.inline('trofeu')} Menor preço dos últimos {meses} meses" if meses > 1 else f"{icones.inline('trofeu')} Menor preço do último mês") \
+            if p["cur"] <= a["menor"] + 0.005 else f"{icones.inline('trofeu')} Só {max(1, round(a['up'] * 100))}% acima do menor preço já visto"
+        abaixo = f"{icones.inline('queda')} {round(-a['vs'] * 100)}% abaixo do preço normal"
     return CSS + marca() + f"""
 <div class="a" style="right:80px;top:285px;font:700 38px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#8b98b2">{i}/{total}</div>{faixa}
 <div class="a" style="left:80px;top:400px;width:920px;height:520px;border-radius:48px;background:#fff;display:grid;place-items:center;overflow:hidden">
@@ -120,7 +119,7 @@ def oferta(i, total, p, a, loja, tema="destaques"):
   <div style="font:700 44px Inter,Segoe UI,system-ui,sans-serif;margin-top:26px" class="l">{abaixo}</div>
   <div style="font:600 40px Inter,Segoe UI,system-ui,sans-serif;margin-top:12px;color:#e8eef9">{recorde} · {e(loja['nome'])}</div>
 </div>
-<div class="a dica" style="top:1600px">Toque no link para ver o histórico 👇</div>"""
+<div class="a dica" style="top:1600px">Toque no link para ver o histórico {icones.inline('baixo')}</div>"""
 
 
 def final():
@@ -132,7 +131,7 @@ def final():
   <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:40px">No nosso canal do Telegram, com o histórico de preço de cada uma.</div>
   <div style="font:800 64px Inter,Segoe UI,system-ui,sans-serif;margin-top:50px">t.me/muquiranatech</div>
 </div>
-<div class="a dica" style="top:1500px">Toque no link para entrar 👇</div>"""
+<div class="a dica" style="top:1500px">Toque no link para entrar {icones.inline('baixo')}</div>"""
 
 
 def enviar(imagens, escolha, tema="destaques"):

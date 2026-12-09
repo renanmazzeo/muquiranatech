@@ -11,6 +11,8 @@ import pathlib
 import sys
 
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import icones  # noqa: E402  (ícones neon no lugar de emojis)
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 SAIDA = pathlib.Path(sys.argv[1])
@@ -83,7 +85,7 @@ box-shadow:inset 0 10px 0 var(--c)}}
 <div class="a tag">{TAG}</div>
 <div class="a nome">Muquirana<b class="c">Tech</b></div>
 <div class="a lema">Antes de gastar, <b>pergunta pro Muquirana.</b></div>
-<div class="a selo">🛡 Só lojas e vendedores verificados</div>
+<div class="a selo">{icones.inline("selo")} Só lojas e vendedores verificados</div>
 {card(0, "01", "Histórico de preço", "Comparamos o preço de hoje com <b>tudo o que o produto já custou</b>. Se já esteve mais barato, o Muquirana avisa.", "#00e5ff")}
 {card(1, "02", "Muquirômetro", "Diz na hora se vale: <b style='color:#a6ff3b'>Até o Muquirana compra</b>, <b style='color:#00e5ff'>Muquirana aprova</b>, <b style='color:#ffb020'>Segura a carteira</b> ou <b style='color:#ff4d6d'>Cilada!</b>", "#a6ff3b")}
 {card(2, "03", "Fraude × Firmeza", "Desmascara desconto maquiado nas datas de promoção. E <b>ofertas de verdade todo dia</b> no nosso Telegram.", "#ff4d6d")}
