@@ -443,3 +443,12 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   Problema: "i=electronics" trouxe itens que não são tecnologia (liquidificador, boneca, mangueira de lavadora,
   lâmpada). Correção: `so_tecnologia` (só nome que bate numa categoria de categorias.py) + `catalogo_not`, conferido
   com os exemplos do teste.
+- **1ª coleta real com lojas oficiais** (run 48214448847, 02:36-04:17 UTC de 09/12, 1h41 no total, sem falha): 1.892
+  produtos da Amazon no site (1.249 da Amazon + 643 de lojas oficiais: Lenovo 100, KaBuM! 61, Terabyte 61, iPlace 59,
+  Multi 56, Samsung 56, ASUS 47, Logitech 44, Magalu 35, Motorola 30...). Total do site: 11.635. Só 1 busca falhou
+  ("apple-watch"). Procurei itens que não são tecnologia: só sobrou o que é de fato tecnologia (robô aspirador, tomada
+  inteligente, filtro de linha).
+- Diagnóstico de preço (10 produtos de lojas oficiais, página aberta com smid): **9 de 10 iguais**. O 10º, Galaxy S26 FE
+  da Samsung, estava R$ 4.432,28 na coleta e R$ 5.984,05 três horas depois, tanto na vitrine quanto na página: o preço
+  mudou (provável oferta relâmpago), não é erro de leitura. Workflow "Diagnóstico Amazon" ganhou a opção `cartao`
+  (`testes/diagnostico_cartao.py`) para ver o cartão de um produto na vitrine do vendedor.
