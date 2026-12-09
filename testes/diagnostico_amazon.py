@@ -17,25 +17,12 @@ def limpo(s):
 
 
 for asin, termo in CASOS.items():
-    print(f"\n===== {asin} ({termo})")
-    url = f"{amazon.BASE}/s?" + urllib.parse.urlencode({"k": termo, "rh": f"p_6:{amazon.AMAZON_SELLER}"})
-    pg = amazon._via_proxy(url)
-    i = pg.find(f'data-asin="{asin}"')
-    if i < 0:
-        print("  busca: ASIN não apareceu")
-    else:
-        blk = pg[i:i + 30000]
-        blk = blk[:blk.find('data-component-type="s-search-result"', 200)] if 'data-component-type="s-search-result"' in blk[200:] else blk
-        print("  busca, preços:", re.findall(r'class="a-price([^"]*)"[^>]*>\s*<span class="a-offscreen">([^<]+)<', blk)[:6])
-        for chave in ("Pix", "à vista", "off", "cupom", "Economize"):
-            for m in list(re.finditer(chave, blk))[:2]:
-                print(f"  busca '{chave}':", limpo(blk[max(0, m.start() - 150):m.start() + 150])[:220])
-    time.sleep(8)
-    pg = amazon._via_proxy(f"{amazon.BASE}/dp/{asin}")
-    print("  página, priceToPay:", re.findall(r'priceToPay[^>]*>\s*<span class="a-offscreen">([^<]+)<', pg)[:3])
-    print("  página, apex/core:", re.findall(r'(?:corePrice|apex)[^"]*"[^>]*>[\s\S]{0,300}?a-offscreen">([^<]+)<', pg)[:4])
-    for chave in ("Vendido por", "Enviado por", "merchant-info", "sellerProfileTriggerId", "Pix", "total parcelado", "Outros vendedores"):
-        m = re.search(chave, pg)
-        if m:
-            print(f"  página '{chave}':", limpo(pg[max(0, m.start() - 100):m.start() + 250])[:260])
-    time.sleep(8)
+    for sufixo in ("", "?smid=" + amazon.AMAZON_SELLER):
+        pg = amazon._via_proxy(f"{amazon.BASE}/dp/{asin}{sufixo}")
+        vend = re.search(r"id='sellerProfileTriggerId'[^>]*>([^<]+)<", pg)
+        vend2 = re.search(r'offer-display-feature-name="desktop-merchant-info"[\s\S]{0,1500}?<span[^>]*>\s*([^<]{3,60}?)\s*</span>', pg)
+        apex = re.findall(r'(?:corePrice|apex)[^"]*"[^>]*>[\s\S]{0,300}?a-offscreen">([^<]+)<', pg)[:2]
+        avista = re.search(r"([0-9]+% off à vista)", pg)
+        parc = re.search(r"total parcelado R\$ ?([\d.,]+)", pg)
+        print(f"{asin} {termo:16} {sufixo or '(sem smid)':26} vendedor={(vend or vend2).group(1).strip() if (vend or vend2) else '?'} | preço={apex} | {avista.group(1) if avista else 'sem desconto à vista'} | parcelado={parc.group(1) if parc else '-'}", flush=True)
+        time.sleep(8)
