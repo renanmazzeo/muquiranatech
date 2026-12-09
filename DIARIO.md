@@ -426,3 +426,10 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   com a coleta do PC de 07/12 (1.034 produtos em comum): 694 com preço idêntico, 860 com menos de 5% de diferença,
   mediana da diferença 0%. Enviados 4 produtos ao dono para conferir na página (IdeaPad Slim 3i B0FCVNLSGV,
   RTX 5060 Ti B0HRJ385WC, Switch 2 + DK Bananza B0GV5YTPFT, Galaxy Book6 B0HF7D9C2J).
+- **Preço da Amazon diferente no link (achado do dono, 08/12 22h):** de 4 produtos conferidos, 2 batiam (IdeaPad,
+  Switch 2) e 2 não (Galaxy Book6: site R$ 8.199, página R$ 7.789,05; RTX 5060 Ti: site R$ 5.499,01, página R$ 6.621,66).
+  Causa (workflow "Diagnóstico Amazon"): a busca filtrada "vendido pela Amazon" traz o preço da oferta da Amazon, mas o
+  link /dp/ASIN abre na oferta do vendedor que ganhou a vitrine (Samsung Loja Oficial, PCYES/UP LINK). Com
+  `?smid=A1ZZFT5FULY4LN` a página abre na oferta da Amazon: R$ 8.199,00 e R$ 5.499,01, iguais ao site. O erro já
+  existia na coleta do PC; não veio do Cloudflare. Correção: `amazon.link()` + `exportar` forçam o smid em todo link da
+  Amazon. Vale para o site, as páginas do Google, o Telegram e os alertas a partir da próxima coleta.

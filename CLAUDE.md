@@ -62,6 +62,9 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   do `CLOUDFLARE_API_TOKEN`. Às vezes vem uma página curta de desafio: são até 3 tentativas por busca. 1ª coleta
   completa: 1.193 produtos, sem erros (o PC trazia ~1.200 por dia). Se o Cloudflare for bloqueado, volte `"onde": "pc"` na
   watchlist e o PC do dono volta a coletar (sem AMAZON_PROXY vai direto). Nunca rode testes em massa.
+  **Link com `?smid=A1ZZFT5FULY4LN`** (`amazon.link()`, também forçado no `exportar`): sem ele a página abre na oferta de
+  outro vendedor que "ganhou" a vitrine, com outro preço (achado do dono em 08/12: Galaxy Book6 e RTX 5060 Ti).
+  Diagnóstico manual: workflow "Diagnóstico Amazon" (`testes/diagnostico_amazon.py`, não salva nada).
 - `collector/coletar-pc.ps1`: o robô do PC. Fica numa cópia própria do repositório em
   `%LOCALAPPDATA%\MuquiranaTech\repo`, com log em `%LOCALAPPDATA%\MuquiranaTech\coleta.log`. Tarefa do Windows:
   "MuquiranaTech - Amazon". Para reinstalar: `-Instalar`.

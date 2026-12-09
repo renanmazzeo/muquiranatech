@@ -26,6 +26,13 @@ HEADERS = {
 }
 
 
+def link(asin):
+    """Página do produto JÁ na oferta da própria Amazon (smid = vendedor Amazon.com.br). Sem o smid, a página abre na
+    oferta de outro vendedor quando ele "ganha" a vitrine, com outro preço: em 08/12 o Galaxy Book6 abria na Samsung Loja
+    Oficial (R$ 7.789,05) e a RTX 5060 Ti na PCYES (R$ 6.621,66), e o site mostrava o preço da Amazon (R$ 8.199 / R$ 5.499,01)."""
+    return f"{BASE}/dp/{asin}?smid={AMAZON_SELLER}"
+
+
 class Blocked(Exception):
     """A Amazon pediu captcha: parar a loja nesta rodada em vez de insistir."""
 
@@ -72,7 +79,7 @@ def parse(page):
             "list_price": round(max(price, _brl(lp.group(1)) or 0), 2) if lp else round(price, 2),
             "seller": "Amazon.com.br",
             "img": img.group(1) if img else None,
-            "url": f"{BASE}/dp/{asin[-1]}",
+            "url": link(asin[-1]),
             "available": True,
             "offer_ends": None,
         })

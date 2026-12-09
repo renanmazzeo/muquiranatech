@@ -81,7 +81,7 @@ class AmazonParse(unittest.TestCase):
         self.assertEqual(it["B000000001"]["list_price"], 449.0)  # preço riscado
         self.assertEqual(it["B000000003"]["price"], 1099.9)
         self.assertEqual(it["B000000003"]["list_price"], 1099.9)  # sem preço riscado
-        self.assertEqual(it["B000000001"]["url"], "https://www.amazon.com.br/dp/B000000001")
+        self.assertEqual(it["B000000001"]["url"], "https://www.amazon.com.br/dp/B000000001?smid=A1ZZFT5FULY4LN")  # oferta da própria Amazon
 
     def test_captcha(self):
         with self.assertRaises(amazon.Blocked):

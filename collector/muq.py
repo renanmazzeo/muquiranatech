@@ -265,7 +265,7 @@ def cmd_exportar(a):
         if not checked_at or checked_at < recente:  # preço velho pode não bater com o da loja: fica fora do site
             continue
         produtos.append({
-            "id": pid, "n": name, "cat": cat, "st": store, "url": url, "img": img,
+            "id": pid, "n": name, "cat": cat, "st": store, "url": amazon.link(pid.split(":", 1)[1]) if store == "amazon" else url, "img": img,
             # vendido pela própria loja: o site escreve "Vendido e entregue por <loja>"
             "seller": None if store in kabum.norm(seller).replace(".com.br", "") else
             f"Vendido por {seller} · parceiro oficial {nomes[store]}",
