@@ -2,25 +2,15 @@
  {
   "loja": "aliexpress",
   "codigo": "0HD1PIR7BZJB",
-  "titulo": "R$ 30,83 de desconto em compras acima de R$ 30,80 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 30,90 de desconto em compras acima de R$ 30,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-29T22:59:59+08:00",
-  "minimo": 30.8,
-  "valor": 30.83,
+  "minimo": 30.9,
+  "valor": 30.9,
   "pct": null,
   "produtos": [
-   "1005013029213534"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "0HD1PIR7BZJB",
-  "titulo": "R$ 30,74 de desconto em compras acima de R$ 30,80 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-29T22:59:59+08:00",
-  "minimo": 30.8,
-  "valor": 30.74,
-  "pct": null,
-  "produtos": [
+   "1005012976684122",
+   "1005013018100551",
+   "1005013029213534",
    "1005013569664372"
   ],
   "fonte": "aliexpress"
@@ -28,10 +18,10 @@
  {
   "loja": "aliexpress",
   "codigo": "1RFHXQ4XZ08P",
-  "titulo": "R$ 18,50 de desconto em compras acima de R$ 18,50 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 18,54 de desconto em compras acima de R$ 18,60 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-27T23:59:59+08:00",
-  "minimo": 18.5,
-  "valor": 18.5,
+  "minimo": 18.6,
+  "valor": 18.54,
   "pct": null,
   "produtos": [
    "1005009998608148"
@@ -41,10 +31,10 @@
  {
   "loja": "aliexpress",
   "codigo": "2OVPLJJK7LTI",
-  "titulo": "R$ 92,38 de desconto em compras acima de R$ 739,00 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 92,61 de desconto em compras acima de R$ 740,80 (cupom da loja, pode acabar antes)",
   "ate": "2027-06-01T23:59:59+08:00",
-  "minimo": 739.0,
-  "valor": 92.38,
+  "minimo": 740.8,
+  "valor": 92.61,
   "pct": null,
   "produtos": [
    "1005008275858017",
@@ -55,26 +45,15 @@
  {
   "loja": "aliexpress",
   "codigo": "5R719AFKZQ1B",
-  "titulo": "R$ 30,83 de desconto em compras acima de R$ 616,50 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 30,90 de desconto em compras acima de R$ 617,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-29T22:59:59+08:00",
-  "minimo": 616.5,
-  "valor": 30.83,
+  "minimo": 617.9,
+  "valor": 30.9,
   "pct": null,
   "produtos": [
    "1005010727353079",
-   "1005012938765412"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "5R719AFKZQ1B",
-  "titulo": "R$ 30,74 de desconto em compras acima de R$ 614,70 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-29T22:59:59+08:00",
-  "minimo": 614.7,
-  "valor": 30.74,
-  "pct": null,
-  "produtos": [
+   "1005012930913303",
+   "1005012938765412",
    "1005012979184000"
   ],
   "fonte": "aliexpress"
@@ -82,10 +61,10 @@
  {
   "loja": "aliexpress",
   "codigo": "86JWR65",
-  "titulo": "R$ 50,81 de desconto em compras acima de R$ 443,40 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 50,94 de desconto em compras acima de R$ 444,50 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-14T23:59:59+08:00",
-  "minimo": 443.4,
-  "valor": 50.81,
+  "minimo": 444.5,
+  "valor": 50.94,
   "pct": null,
   "produtos": [
    "1005010271101368",
@@ -93,7 +72,7 @@
    "1005010275402102",
    "1005011786243906",
    "1005012821683819",
-   "1005013089903130",
+   "1005013337931170",
    "1005013347872772"
   ],
   "fonte": "aliexpress"
@@ -101,10 +80,10 @@
  {
   "loja": "aliexpress",
   "codigo": "APRILBR",
-  "titulo": "R$ 6,17 de desconto em compras acima de R$ 6,20 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 6,18 de desconto em compras acima de R$ 6,20 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-26T22:59:59+08:00",
   "minimo": 6.2,
-  "valor": 6.17,
+  "valor": 6.18,
   "pct": null,
   "produtos": [
    "1005009383210882"
@@ -114,10 +93,10 @@
  {
   "loja": "aliexpress",
   "codigo": "ASECAM662",
-  "titulo": "R$ 30,83 de desconto em compras acima de R$ 616,50 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 30,90 de desconto em compras acima de R$ 617,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-30T22:59:59+08:00",
-  "minimo": 616.5,
-  "valor": 30.83,
+  "minimo": 617.9,
+  "valor": 30.9,
   "pct": null,
   "produtos": [
    "1005002073439304",
@@ -132,10 +111,10 @@
  {
   "loja": "aliexpress",
   "codigo": "BOOMAX828",
-  "titulo": "R$ 36,99 de desconto em compras acima de R$ 616,50 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 37,08 de desconto em compras acima de R$ 617,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-29T22:59:59+08:00",
-  "minimo": 616.5,
-  "valor": 36.99,
+  "minimo": 617.9,
+  "valor": 37.08,
   "pct": null,
   "produtos": [
    "1005010149314647"
@@ -145,10 +124,10 @@
  {
   "loja": "aliexpress",
   "codigo": "BRBLR90",
-  "titulo": "R$ 215,80 de desconto em compras acima de R$ 3.884,40 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 216,28 de desconto em compras acima de R$ 3.893,00 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-04T23:59:59+08:00",
-  "minimo": 3884.4,
-  "valor": 215.8,
+  "minimo": 3893.0,
+  "valor": 216.28,
   "pct": null,
   "produtos": [
    "1005006425341949"
@@ -158,10 +137,10 @@
  {
   "loja": "aliexpress",
   "codigo": "BRBLU90",
-  "titulo": "R$ 246,63 de desconto em compras acima de R$ 2.158,00 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 247,18 de desconto em compras acima de R$ 2.162,80 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-04T23:59:59+08:00",
-  "minimo": 2158.0,
-  "valor": 246.63,
+  "minimo": 2162.8,
+  "valor": 247.18,
   "pct": null,
   "produtos": [
    "1005007943489903"
@@ -171,10 +150,10 @@
  {
   "loja": "aliexpress",
   "codigo": "BRG808",
-  "titulo": "R$ 49,33 de desconto em compras acima de R$ 493,20 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 49,44 de desconto em compras acima de R$ 494,30 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-30T23:59:59+08:00",
-  "minimo": 493.2,
-  "valor": 49.33,
+  "minimo": 494.3,
+  "valor": 49.44,
   "pct": null,
   "produtos": [
    "1005005821098684",
@@ -187,16 +166,17 @@
  {
   "loja": "aliexpress",
   "codigo": "BRKZ79",
-  "titulo": "R$ 19,40 de desconto em compras acima de R$ 19,40 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 19,45 de desconto em compras acima de R$ 19,40 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
   "minimo": 19.4,
-  "valor": 19.4,
+  "valor": 19.45,
   "pct": null,
   "produtos": [
-   "1005006134878448",
+   "1005006402305013",
+   "1005006446485277",
    "1005007273918801",
    "1005007443435298",
-   "1005009585936281",
+   "1005007445074466",
    "1005009618610060"
   ],
   "fonte": "aliexpress"
@@ -204,10 +184,10 @@
  {
   "loja": "aliexpress",
   "codigo": "FAFA98WQ",
-  "titulo": "R$ 308,29 de desconto em compras acima de R$ 1.233,10 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 308,98 de desconto em compras acima de R$ 1.235,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 1233.1,
-  "valor": 308.29,
+  "minimo": 1235.9,
+  "valor": 308.98,
   "pct": null,
   "produtos": [
    "1005006185920017"
@@ -217,10 +197,10 @@
  {
   "loja": "aliexpress",
   "codigo": "FERN99WQ",
-  "titulo": "R$ 493,26 de desconto em compras acima de R$ 1.849,70 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 494,36 de desconto em compras acima de R$ 1.853,80 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 1849.7,
-  "valor": 493.26,
+  "minimo": 1853.8,
+  "valor": 494.36,
   "pct": null,
   "produtos": [
    "1005005087069390",
@@ -231,10 +211,10 @@
  {
   "loja": "aliexpress",
   "codigo": "FFBR022",
-  "titulo": "R$ 12,33 de desconto em compras acima de R$ 12,30 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 12,36 de desconto em compras acima de R$ 12,40 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-13T23:59:59+08:00",
-  "minimo": 12.3,
-  "valor": 12.33,
+  "minimo": 12.4,
+  "valor": 12.36,
   "pct": null,
   "produtos": [
    "1005010374322966"
@@ -244,10 +224,10 @@
  {
   "loja": "aliexpress",
   "codigo": "FFBR110",
-  "titulo": "R$ 18,50 de desconto em compras acima de R$ 184,90 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 18,54 de desconto em compras acima de R$ 185,30 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-30T23:59:59+08:00",
-  "minimo": 184.9,
-  "valor": 18.5,
+  "minimo": 185.3,
+  "valor": 18.54,
   "pct": null,
   "produtos": [
    "1005003423148377",
@@ -258,8 +238,10 @@
    "1005005467477341",
    "1005005501395529",
    "1005005905462505",
+   "1005005909962264",
    "1005005916008949",
    "1005005950115658",
+   "1005005955511907",
    "1005006226699278",
    "1005006244456513",
    "1005006257092996",
@@ -271,6 +253,7 @@
    "1005006641880329",
    "1005006647167007",
    "1005006648408257",
+   "1005006895882649",
    "1005007495712340",
    "1005008023675418",
    "1005008060124253",
@@ -289,39 +272,23 @@
    "1005010359095134",
    "1005010359729653",
    "1005012087450235",
-   "1005012143449590",
    "1005012382777683",
    "1005012414209092",
    "1005012466952725",
    "1005012605098956",
    "1005012793331983",
    "1005012793851660",
-   "1005012805690816",
-   "1005013060222997"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "FFBR110",
-  "titulo": "R$ 18,44 de desconto em compras acima de R$ 184,40 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-30T23:59:59+08:00",
-  "minimo": 184.4,
-  "valor": 18.44,
-  "pct": null,
-  "produtos": [
-   "1005005955511907",
-   "1005006895882649"
+   "1005012805690816"
   ],
   "fonte": "aliexpress"
  },
  {
   "loja": "aliexpress",
   "codigo": "FH5566",
-  "titulo": "R$ 18,50 de desconto em compras acima de R$ 18,50 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 18,54 de desconto em compras acima de R$ 18,60 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-30T23:59:59+08:00",
-  "minimo": 18.5,
-  "valor": 18.5,
+  "minimo": 18.6,
+  "valor": 18.54,
   "pct": null,
   "produtos": [
    "1005006960459370"
@@ -331,16 +298,15 @@
  {
   "loja": "aliexpress",
   "codigo": "GUJE5NMB40A1",
-  "titulo": "R$ 18,50 de desconto em compras acima de R$ 308,20 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 18,54 de desconto em compras acima de R$ 308,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-27T22:59:59+08:00",
-  "minimo": 308.2,
-  "valor": 18.5,
+  "minimo": 308.9,
+  "valor": 18.54,
   "pct": null,
   "produtos": [
    "1005008713129885",
    "1005010327131569",
    "1005013136450476",
-   "1005013136536761",
    "1005013366345655"
   ],
   "fonte": "aliexpress"
@@ -348,10 +314,10 @@
  {
   "loja": "aliexpress",
   "codigo": "H00D5FL0QXA4",
-  "titulo": "R$ 64,67 de desconto em compras acima de R$ 645,70 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 64,83 de desconto em compras acima de R$ 647,30 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-27T23:59:59+08:00",
-  "minimo": 645.7,
-  "valor": 64.67,
+  "minimo": 647.3,
+  "valor": 64.83,
   "pct": null,
   "produtos": [
    "1005006486265028",
@@ -373,10 +339,10 @@
  {
   "loja": "aliexpress",
   "codigo": "LOUKOSPGQ",
-  "titulo": "R$ 92,49 de desconto em compras acima de R$ 431,60 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 92,69 de desconto em compras acima de R$ 432,50 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-01T23:59:59+08:00",
-  "minimo": 431.6,
-  "valor": 92.49,
+  "minimo": 432.5,
+  "valor": 92.69,
   "pct": null,
   "produtos": [
    "1005008164054254",
@@ -387,10 +353,10 @@
  {
   "loja": "aliexpress",
   "codigo": "MARCUS98WQ",
-  "titulo": "R$ 308,29 de desconto em compras acima de R$ 1.233,10 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 308,98 de desconto em compras acima de R$ 1.235,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 1233.1,
-  "valor": 308.29,
+  "minimo": 1235.9,
+  "valor": 308.98,
   "pct": null,
   "produtos": [
    "1005008423624165"
@@ -400,10 +366,10 @@
  {
   "loja": "aliexpress",
   "codigo": "MARCUSPGQ",
-  "titulo": "R$ 92,49 de desconto em compras acima de R$ 431,60 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 92,69 de desconto em compras acima de R$ 432,50 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-01T23:59:59+08:00",
-  "minimo": 431.6,
-  "valor": 92.49,
+  "minimo": 432.5,
+  "valor": 92.69,
   "pct": null,
   "produtos": [
    "1005009105168795"
@@ -413,10 +379,10 @@
  {
   "loja": "aliexpress",
   "codigo": "MKU55U",
-  "titulo": "R$ 339,12 de desconto em compras acima de R$ 1.541,40 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 339,87 de desconto em compras acima de R$ 1.544,80 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-29T22:59:59+08:00",
-  "minimo": 1541.4,
-  "valor": 339.12,
+  "minimo": 1544.8,
+  "valor": 339.87,
   "pct": null,
   "produtos": [
    "1005001797860104"
@@ -426,10 +392,10 @@
  {
   "loja": "aliexpress",
   "codigo": "MNGT09YIO35H",
-  "titulo": "R$ 12,33 de desconto em compras acima de R$ 12,30 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 12,36 de desconto em compras acima de R$ 12,40 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 12.3,
-  "valor": 12.33,
+  "minimo": 12.4,
+  "valor": 12.36,
   "pct": null,
   "produtos": [
    "1005010143850555",
@@ -440,10 +406,10 @@
  {
   "loja": "aliexpress",
   "codigo": "NCA40S",
-  "titulo": "R$ 18,48 de desconto em compras acima de R$ 138,50 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 18,52 de desconto em compras acima de R$ 138,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 138.5,
-  "valor": 18.48,
+  "minimo": 138.9,
+  "valor": 18.52,
   "pct": null,
   "produtos": [
    "1005007379498569",
@@ -453,11 +419,24 @@
  },
  {
   "loja": "aliexpress",
+  "codigo": "O9PFVTSE54O1",
+  "titulo": "R$ 12,36 de desconto em compras acima de R$ 12,40 (cupom da loja, pode acabar antes)",
+  "ate": "2026-12-20T23:59:59+08:00",
+  "minimo": 12.4,
+  "valor": 12.36,
+  "pct": null,
+  "produtos": [
+   "1005013002241388"
+  ],
+  "fonte": "aliexpress"
+ },
+ {
+  "loja": "aliexpress",
   "codigo": "ONUJ0OLRX2JF",
-  "titulo": "R$ 98,65 de desconto em compras acima de R$ 924,80 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 98,87 de desconto em compras acima de R$ 926,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-29T22:59:59+08:00",
-  "minimo": 924.8,
-  "valor": 98.65,
+  "minimo": 926.9,
+  "valor": 98.87,
   "pct": null,
   "produtos": [
    "1005012417949190",
@@ -468,10 +447,10 @@
  {
   "loja": "aliexpress",
   "codigo": "RETEKE001",
-  "titulo": "R$ 6,17 de desconto em compras acima de R$ 123,30 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 6,18 de desconto em compras acima de R$ 123,50 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-13T23:59:59+08:00",
-  "minimo": 123.3,
-  "valor": 6.17,
+  "minimo": 123.5,
+  "valor": 6.18,
   "pct": null,
   "produtos": [
    "1005012804685204",
@@ -481,24 +460,11 @@
  },
  {
   "loja": "aliexpress",
-  "codigo": "RETEKE006",
-  "titulo": "R$ 36,99 de desconto em compras acima de R$ 739,90 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-13T23:59:59+08:00",
-  "minimo": 739.9,
-  "valor": 36.99,
-  "pct": null,
-  "produtos": [
-   "32823347625"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
   "codigo": "SCHARDPGQ",
-  "titulo": "R$ 92,49 de desconto em compras acima de R$ 431,60 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 92,69 de desconto em compras acima de R$ 432,50 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-01T23:59:59+08:00",
-  "minimo": 431.6,
-  "valor": 92.49,
+  "minimo": 432.5,
+  "valor": 92.69,
   "pct": null,
   "produtos": [
    "1005012107455974",
@@ -509,10 +475,10 @@
  {
   "loja": "aliexpress",
   "codigo": "SHAVIM127",
-  "titulo": "R$ 24,66 de desconto em compras acima de R$ 24,70 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 24,72 de desconto em compras acima de R$ 24,70 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-05T22:59:59+08:00",
   "minimo": 24.7,
-  "valor": 24.66,
+  "valor": 24.72,
   "pct": null,
   "produtos": [
    "1005008463038071"
@@ -522,10 +488,10 @@
  {
   "loja": "aliexpress",
   "codigo": "SHC98WQ",
-  "titulo": "R$ 308,29 de desconto em compras acima de R$ 1.233,10 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 308,98 de desconto em compras acima de R$ 1.235,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 1233.1,
-  "valor": 308.29,
+  "minimo": 1235.9,
+  "valor": 308.98,
   "pct": null,
   "produtos": [
    "1005007783563482",
@@ -536,10 +502,10 @@
  {
   "loja": "aliexpress",
   "codigo": "T50BRBY",
-  "titulo": "R$ 493,26 de desconto em compras acima de R$ 1.849,70 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 494,36 de desconto em compras acima de R$ 1.853,80 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-30T23:59:59+08:00",
-  "minimo": 1849.7,
-  "valor": 493.26,
+  "minimo": 1853.8,
+  "valor": 494.36,
   "pct": null,
   "produtos": [
    "1005010524730545"
@@ -549,10 +515,10 @@
  {
   "loja": "aliexpress",
   "codigo": "T55555",
-  "titulo": "R$ 308,29 de desconto em compras acima de R$ 1.233,10 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 308,98 de desconto em compras acima de R$ 1.235,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-29T22:59:59+08:00",
-  "minimo": 1233.1,
-  "valor": 308.29,
+  "minimo": 1235.9,
+  "valor": 308.98,
   "pct": null,
   "produtos": [
    "1005005227286877"
@@ -562,10 +528,10 @@
  {
   "loja": "aliexpress",
   "codigo": "TD118AH",
-  "titulo": "R$ 49,33 de desconto em compras acima de R$ 369,90 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 49,44 de desconto em compras acima de R$ 370,70 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-30T23:59:59+08:00",
-  "minimo": 369.9,
-  "valor": 49.33,
+  "minimo": 370.7,
+  "valor": 49.44,
   "pct": null,
   "produtos": [
    "1005005491874894",
@@ -579,10 +545,10 @@
  {
   "loja": "aliexpress",
   "codigo": "TD118AT",
-  "titulo": "R$ 49,33 de desconto em compras acima de R$ 616,50 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 49,44 de desconto em compras acima de R$ 617,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-30T23:59:59+08:00",
-  "minimo": 616.5,
-  "valor": 49.33,
+  "minimo": 617.9,
+  "valor": 49.44,
   "pct": null,
   "produtos": [
    "1005003429788940",
@@ -595,10 +561,10 @@
  {
   "loja": "aliexpress",
   "codigo": "TD951AH",
-  "titulo": "R$ 61,66 de desconto em compras acima de R$ 61,70 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 61,80 de desconto em compras acima de R$ 61,80 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 61.7,
-  "valor": 61.66,
+  "minimo": 61.8,
+  "valor": 61.8,
   "pct": null,
   "produtos": [
    "1005013535110120"
@@ -608,10 +574,10 @@
  {
   "loja": "aliexpress",
   "codigo": "TT11702",
-  "titulo": "R$ 12,33 de desconto em compras acima de R$ 123,30 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 12,36 de desconto em compras acima de R$ 123,50 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-13T23:59:59+08:00",
-  "minimo": 123.3,
-  "valor": 12.33,
+  "minimo": 123.5,
+  "valor": 12.36,
   "pct": null,
   "produtos": [
    "1005006166318981"
@@ -621,10 +587,10 @@
  {
   "loja": "aliexpress",
   "codigo": "U14DE50",
-  "titulo": "R$ 308,29 de desconto em compras acima de R$ 1.541,40 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 308,98 de desconto em compras acima de R$ 1.544,80 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 1541.4,
-  "valor": 308.29,
+  "minimo": 1544.8,
+  "valor": 308.98,
   "pct": null,
   "produtos": [
    "1005011660470892"
@@ -634,10 +600,10 @@
  {
   "loja": "aliexpress",
   "codigo": "U4DE24",
-  "titulo": "R$ 147,98 de desconto em compras acima de R$ 554,90 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 148,31 de desconto em compras acima de R$ 556,10 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 554.9,
-  "valor": 147.98,
+  "minimo": 556.1,
+  "valor": 148.31,
   "pct": null,
   "produtos": [
    "1005006965436436"
@@ -647,10 +613,10 @@
  {
   "loja": "aliexpress",
   "codigo": "U4GUST",
-  "titulo": "R$ 135,65 de desconto em compras acima de R$ 554,90 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 135,95 de desconto em compras acima de R$ 556,10 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-30T22:59:59+08:00",
-  "minimo": 554.9,
-  "valor": 135.65,
+  "minimo": 556.1,
+  "valor": 135.95,
   "pct": null,
   "produtos": [
    "1005007587741414",
@@ -661,40 +627,25 @@
  {
   "loja": "aliexpress",
   "codigo": "U6BRMARCUS",
-  "titulo": "R$ 308,29 de desconto em compras acima de R$ 1.048,10 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 308,98 de desconto em compras acima de R$ 1.050,50 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 1048.1,
-  "valor": 308.29,
+  "minimo": 1050.5,
+  "valor": 308.98,
   "pct": null,
   "produtos": [
-   "1005007251573239",
-   "1005012932358393"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "V115001",
-  "titulo": "R$ 6,17 de desconto em compras acima de R$ 61,60 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-13T23:59:59+08:00",
-  "minimo": 61.6,
-  "valor": 6.17,
-  "pct": null,
-  "produtos": [
-   "32696764096"
+   "1005007251573239"
   ],
   "fonte": "aliexpress"
  },
  {
   "loja": "aliexpress",
   "codigo": "XL6667",
-  "titulo": "R$ 55,43 de desconto em compras acima de R$ 92,30 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 55,57 de desconto em compras acima de R$ 92,60 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-03T23:59:59+08:00",
-  "minimo": 92.3,
-  "valor": 55.43,
+  "minimo": 92.6,
+  "valor": 55.57,
   "pct": null,
   "produtos": [
-   "1005010269958954",
    "1005012813476993"
   ],
   "fonte": "aliexpress"
@@ -702,25 +653,13 @@
  {
   "loja": "aliexpress",
   "codigo": "Y1VKDB",
-  "titulo": "R$ 64,67 de desconto em compras acima de R$ 277,10 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 64,83 de desconto em compras acima de R$ 277,80 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 277.1,
-  "valor": 64.67,
+  "minimo": 277.8,
+  "valor": 64.83,
   "pct": null,
   "produtos": [
-   "1005007575050737"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "Y1VKDB",
-  "titulo": "R$ 64,54 de desconto em compras acima de R$ 276,60 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 276.6,
-  "valor": 64.54,
-  "pct": null,
-  "produtos": [
+   "1005007575050737",
    "1005012778149428"
   ],
   "fonte": "aliexpress"
@@ -728,10 +667,10 @@
  {
   "loja": "aliexpress",
   "codigo": "ZAPISKIEVFS",
-  "titulo": "R$ 92,49 de desconto em compras acima de R$ 308,20 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 92,69 de desconto em compras acima de R$ 308,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-24T22:59:59+08:00",
-  "minimo": 308.2,
-  "valor": 92.49,
+  "minimo": 308.9,
+  "valor": 92.69,
   "pct": null,
   "produtos": [
    "1005009691594235"
