@@ -33,7 +33,8 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
 - **Ícones (sem emoji nas imagens):** `marca/icones.py`, estilo neon do logo (traço ciano, degradê leve, detalhes
   verde-limão, brilho), grade 64x64. **Nenhum emoji dentro das imagens** (aprovado pelo dono em 08-09/12): `icone_tema()`
   para a capa de cada tema (pechincha = moeda com cifrão, jogos = controle, abaixo100 = etiqueta com seta, historia =
-  gráfico caindo, descontos = selo %, procurados = lupa subindo, firmeza = ícone da temporada, fraude = lupa com "!") e
+  gráfico caindo, descontos = selo %, procurados = lupa subindo, firmeza = ícone da temporada, fraude = lupa com "!", upgrade = placa de vídeo,
+  perifericos = headset) e
   `inline()` no meio do texto (etiqueta, queda, trofeu, baixo, link, ok). Vale para stories, Reels, carrossel, posts e
   mosaico. Ícone novo: mesmo estilo, com antes/depois para o dono aprovar. Legendas e mensagens de texto (Telegram,
   Instagram) continuam com emoji.

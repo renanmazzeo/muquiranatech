@@ -83,8 +83,13 @@ ICONES = {
 }
 ICONES["jogos"] = ICONES["gamer"]
 ICONES["selo"] = ICONES["firmeza"]
-ICONES["upgrade"] = ICONES["cyber"]  # provisório: notebook com raio (12/12)
-ICONES["perifericos"] = ICONES["gamer"]  # provisório: controle
+ICONES["upgrade"] = (  # placa de vídeo com 2 ventoinhas (12/12)
+    ['M8 17h46a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H8z', 'M8 12v42', 'M17 47v6h24v-6'],
+    ['C23 32 8.5', 'C43 32 8.5', 'M23 32V26.5M23 32l4.8 2.8M23 32l-4.8 2.8', 'M43 32V26.5M43 32l4.8 2.8M43 32l-4.8 2.8'])
+ICONES["perifericos"] = (  # headset gamer com microfone (12/12)
+    ['M12 36v-5a20 20 0 0 1 40 0v5', 'M9 35h7a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H9a3 3 0 0 1-3-3V38a3 3 0 0 1 3-3z',
+     'M55 35h-7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h7a3 3 0 0 0 3-3V38a3 3 0 0 0-3-3z'],
+    ['M14 52c2 6 8 8 15 7.5', 'F:C31.5 59.4 2.6', 'M10 40v6', 'M54 40v6'])
 
 
 def _forma(d, cor, sw, fill, preenche=False):

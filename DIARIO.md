@@ -471,3 +471,9 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   produto sem marca e 5 de console antigo.
 - Exemplo de lote "Upgrade no PC" hoje: RTX 5050, RX 550, 2 monitores TCL, fonte Redragon 850W, Ryzen 5 5600X,
   i5-12600K. Reel fraude: i5-14400F; firmeza: JBL Tune 530BT.
+- Ícones próprios dos temas novos (pedido do dono): `upgrade` = placa de vídeo com 2 ventoinhas, `perifericos` =
+  headset com microfone, no estilo neon (antes eram o notebook e o controle emprestados).
+- 5 Reels explicativos com o mascote (visor pixel), feitos uma vez para o dono postar aos poucos (não entram no robô):
+  1) o preço "de" é mentira?, 2) o truque de subir o preço antes, 3) 3 sinais de promoção falsa, 4) Me avise quando
+  baixar, 5) como o Muquirana confere os preços (11 mil+ produtos, 15 lojas, a cada 6 h). Motivo: o Reel que explica o
+  Muquirana foi o de mais views (400).
