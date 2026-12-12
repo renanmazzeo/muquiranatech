@@ -133,6 +133,16 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
 - Robô @MuquiranaTechBot; secret `TELEGRAM_BOT_TOKEN`, variável `TELEGRAM_CANAL` (@muquiranatech). Não faz commit:
   o que já foi postado fica no cache do GitHub. Teste: Run workflow com modo `previa` (não posta) ou `chats`.
 
+- **Curadoria do Instagram** (`vitrine()` em telegram_ofertas.py, 12/12, pedido do dono: "muita coisa genérica"):
+  stories, Reels (listas, fraude e firmeza) e carrossel usam `escolher(..., so_vitrine=True)`. Só entra: categoria
+  procurada (`VITRINE_CATS`: GPU, CPU, RAM, SSD, placa-mãe, fonte, monitor, notebook, console, periférico, áudio,
+  celular, tablet, relógio, TV, jogos), marca relevante (`VITRINE_MARCAS`, sem as genéricas), sem acessório (cabo,
+  carregador, pen drive, microSD, keycap...) nem console antigo (PS4/Xbox One), preço mínimo (`VITRINE_MINIMO`) e
+  desconto real de 10%+ (ou menor preço da história com 5%+; jogos 50%+). No máximo 2 do mesmo tipo por lote.
+  Temas novos `upgrade` (peças de PC) e `perifericos` (teclado, mouse, headset); "pechincha" saiu do rodízio dos
+  stories e dos Reels (itens até R$ 50 são quase sempre genéricos). O canal do Telegram continua com tudo, só que
+  acessório genérico, produto sem marca e console antigo perdem pontos na `nota()`.
+  **O Reel que mais deu certo (400 views) foi o que explica como o Muquirana funciona** (`reel_explica.py`).
 - **Stories do Instagram** (`marca/stories.py` + `.github/workflows/stories.yml`): todo dia às 17h gera 5 stories
   (capa, 6 ofertas pela mesma regra do canal, 2 lotes: 11h e 17h com ofertas diferentes, convite para o Telegram) e o robô manda as imagens e os links
   ao dono no Telegram (secret `TELEGRAM_DONO`); o dono posta à mão (API da Meta não põe link em story).

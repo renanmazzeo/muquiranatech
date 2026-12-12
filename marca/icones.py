@@ -83,6 +83,8 @@ ICONES = {
 }
 ICONES["jogos"] = ICONES["gamer"]
 ICONES["selo"] = ICONES["firmeza"]
+ICONES["upgrade"] = ICONES["cyber"]  # provisório: notebook com raio (12/12)
+ICONES["perifericos"] = ICONES["gamer"]  # provisório: controle
 
 
 def _forma(d, cor, sw, fill, preenche=False):

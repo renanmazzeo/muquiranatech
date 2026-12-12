@@ -25,8 +25,9 @@ SAIDA.mkdir(parents=True, exist_ok=True)
 N = int(ARGS[1]) if len(ARGS) > 1 else 8
 # tema do lote (collector/telegram_ofertas.TEMAS); "a"/"b" = rodízio pelo dia da semana (ver ROTACAO)
 TEMA = next((x.split("=")[1] for x in sys.argv if x.startswith("--tema=")), "destaques")
-ROTACAO = {"a": ["pechincha", "abaixo100", "historia", "descontos", "pechincha", "abaixo100", "procurados"],
-           "b": ["abaixo100", "descontos", "pechincha", "procurados", "historia", "pechincha", "descontos"]}
+# 12/12: sem "pechincha" (itens até R$ 50 são quase sempre genéricos); entram upgrade de PC e periféricos de marca
+ROTACAO = {"a": ["upgrade", "perifericos", "historia", "descontos", "upgrade", "perifericos", "procurados"],
+           "b": ["perifericos", "descontos", "upgrade", "procurados", "historia", "abaixo100", "descontos"]}
 if TEMA == "a" and tg.temporada():  # em temporada (Black, Cyber, Natal...) o lote das 14h é o Top Firmeza
     TEMA = "firmeza"
 if TEMA in ROTACAO:
@@ -166,7 +167,9 @@ def main():
         postados = json.loads(estado.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         postados = {}
-    escolha = tg.escolher(dados, N, postados, TEMA) or tg.escolher(dados, N, postados)  # sem Firmeza nova: destaques
+    # curadoria do Instagram (12/12): só produtos que passam em tg.vitrine()
+    escolha = (tg.escolher(dados, N, postados, TEMA, so_vitrine=True)
+               or tg.escolher(dados, N, postados, so_vitrine=True))  # sem Firmeza nova: destaques
     tema = escolha[0][1].get("tema", "destaques") if escolha else "destaques"
     print(f"tema: {tema}")
     hoje_iso = dt.date.today().isoformat()

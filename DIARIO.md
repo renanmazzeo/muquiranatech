@@ -458,3 +458,16 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   ícones dos temas (pechincha, jogos, abaixo100, historia, descontos, procurados, destaques, fraude) e os pequenos para o
   meio do texto (etiqueta, queda, trofeu, baixo, link, ok), com `icone_tema()` e `inline()`. Trocados em stories.py,
   reels.py, reel_explica.py, carrossel.py, instagram.py e mosaico.py. Aprovado com as capas de exemplo.
+
+## 12/12/2026: curadoria do Instagram (pelo celular)
+- O dono achou os stories e Reels fracos: muita coisa genérica (carregador, cabo). Quer o que chama atenção: placa de
+  vídeo, kit upgrade, periféricos de marca com preço bom. Stories têm 3 a 5 views; Reels vão melhor (até 400 views,
+  o melhor foi o que explica como o Muquirana funciona). Telegram sem inscritos novos em 2 semanas.
+- `vitrine()` + `escolher(..., so_vitrine=True)` em stories, Reels e carrossel (regras no CLAUDE.md). Temas novos
+  `upgrade` e `perifericos` no lugar de "pechincha" no rodízio dos stories e dos Reels de lista. Ícones provisórios:
+  notebook com raio (upgrade) e controle (periféricos); ícones próprios precisam da aprovação do dono.
+- Canal do Telegram: o dono pediu para continuar normal. Simulação de um dia (96 posts): antes ~30 genéricos (vários
+  carregadores ELG), agora 19 de 47 que não são jogo, sem carregadores. A nota tira 12 de acessório (antes 8), 6 de
+  produto sem marca e 5 de console antigo.
+- Exemplo de lote "Upgrade no PC" hoje: RTX 5050, RX 550, 2 monitores TCL, fonte Redragon 850W, Ryzen 5 5600X,
+  i5-12600K. Reel fraude: i5-14400F; firmeza: JBL Tune 530BT.

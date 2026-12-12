@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       tipo:
-        description: "fraude, firmeza, pechincha, abaixo100, historia, descontos, jogos ou procurados (vazio = pelo horário)"
+        description: "fraude, firmeza, upgrade, perifericos, abaixo100, historia, descontos, jogos, procurados ou pechincha (vazio = pelo horário)"
         default: ""
 permissions:
   contents: read
@@ -43,7 +43,7 @@ jobs:
           tipo="${{ inputs.tipo }}"
           slot="${{ github.event.schedule }}"
           [ -z "$slot" ] && slot="$(date -u +%-H)"
-          listas=(pechincha abaixo100 jogos historia descontos pechincha abaixo100)
+          listas=(upgrade perifericos jogos historia descontos upgrade perifericos)
           lista=${listas[$(( $(date -u +%-j) % 7 ))]}
           if [ -z "$tipo" ]; then
             case "$slot" in
@@ -53,7 +53,7 @@ jobs:
           fi
           echo "tipo: $tipo"
           # se o tipo não tiver produtos bons hoje, tenta os outros
-          for t in "$tipo" abaixo100 pechincha jogos firmeza fraude; do
+          for t in "$tipo" perifericos upgrade descontos jogos firmeza fraude; do
             python marca/reels.py "$RUNNER_TEMP/reels" "$t" --enviar && exit 0
           done
           exit 1

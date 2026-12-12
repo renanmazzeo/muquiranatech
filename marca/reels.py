@@ -66,7 +66,9 @@ def escolher(dados, tipo, ja=()):
     cands = []
     for p in dados["produtos"]:
         a = analisar(p)
-        if a and a["tipo"] == tipo and p["id"] not in ja and p.get("img"):
+        # curadoria do Instagram (12/12): produto que interessa (marca, categoria, preço); na fraude o desconto é falso
+        if (a and a["tipo"] == tipo and p["id"] not in ja and p.get("img")
+                and tg.vitrine(p, None if tipo == "fraude" else {"vs": a["vs"], "menor": a["menor"], "dias": 30})):
             vals = [v for _, v in p["hist"]]
             # vídeo acusando "fraude" só com histórico limpo: sem saltos absurdos (erro de leitura ou outro produto)
             if max(vals) / min(vals) > 1.8 or any(max(x, y) / min(x, y) > 1.45 for x, y in zip(vals, vals[1:])):
@@ -145,13 +147,15 @@ window.quadro=t=>{{
 </script>"""
 
 
-LISTAS = {"pechincha", "abaixo100", "historia", "descontos", "jogos", "procurados"}
+LISTAS = {"pechincha", "abaixo100", "historia", "descontos", "jogos", "procurados", "upgrade", "perifericos"}
 CAPA = {  # (linha de cima, título grande, frase)
     "pechincha": ("ACHADOS ATÉ R$ 50", "Pechincha do<br><em>Muquirana</em> " + icones.inline("pechincha"), "Preço conferido no histórico. Nada de desconto maquiado."),
     "abaixo100": ("TOP 5", "Abaixo de<br><em>R$ 100</em> " + icones.inline("abaixo100"), "As melhores ofertas de verdade de hoje."),
     "historia": ("HOJE", "Menor preço<br>da <em>história</em> " + icones.inline("historia"), "O menor preço que o Muquirana já viu."),
     "descontos": ("SEM MAQUIAGEM", "Descontos<br><em>de verdade</em> " + icones.inline("descontos"), "Contra o preço normal dos últimos meses."),
     "jogos": ("PROMOÇÃO OFICIAL", "Jogos com<br><em>50% OFF</em> ou mais " + icones.inline("jogos"), "Steam, GOG, Nintendo e Xbox."),
+    "upgrade": ("TOP 5", "Upgrade<br>no <em>PC</em> " + icones.inline("upgrade"), "Peças de PC com desconto de verdade."),
+    "perifericos": ("TOP 5", "Periféricos<br>de <em>marca</em> " + icones.inline("perifericos"), "Teclado, mouse e headset com preço bom de verdade."),
     "procurados": ("NA SEMANA", "Os mais<br><em>procurados</em> " + icones.inline("procurados"), "Os mais clicados no MuquiranaTech, com preço bom."),
 }
 
@@ -255,7 +259,7 @@ def main():
         feitos = []
     if TIPO in LISTAS:
         ja = {k: dt.date.today().isoformat() for k in feitos}
-        itens = [x for x in tg.escolher(dados, 5, ja, TIPO) if x[0].get("img")]
+        itens = [x for x in tg.escolher(dados, 5, ja, TIPO, so_vitrine=True) if x[0].get("img")]
         if len(itens) < 3 or itens[0][1].get("tema") != TIPO:
             print(f"poucas ofertas para {TIPO} agora")
             sys.exit(1)  # o workflow tenta outro tipo

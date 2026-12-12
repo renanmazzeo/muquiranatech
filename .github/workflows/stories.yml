@@ -16,7 +16,7 @@ on:
         description: "Quantas ofertas"
         default: "8"
       tema:
-        description: "destaques, a, b, jogos, pechincha, abaixo100, historia, descontos, procurados (vazio = pelo horário)"
+        description: "destaques, a, b, jogos, upgrade, perifericos, abaixo100, historia, descontos, procurados, pechincha (vazio = pelo horário)"
         default: ""
 permissions:
   contents: read

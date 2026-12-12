@@ -198,7 +198,24 @@ MARCAS = {"samsung", "galaxy", "xiaomi", "redmi", "poco", "apple", "iphone", "ip
           "thermaltake", "cooler", "noctua", "lian", "nzxt", "kabum", "elgato", "hikvision", "eufy", "tapo", "mercusys"}
 # acessório genérico chama menos atenção (continua podendo entrar, só perde pontos)
 ACESSORIO = re.compile(r"\b(cabo|adaptador|conversor|suporte|capa|pelicula|fonte de alimentacao|extensor|hub|organizador|"
-                       r"limpeza|bateria para|refil|parafuso|filtro|ventoinha|mousepad)\b")
+                       r"limpeza|bateria para|refil|parafuso|filtro|ventoinha|mousepad|carregador|power ?bank|pen ?drive|"
+                       r"cartao de memoria|micro ?sd|keycaps?|base de teclado|lampada|tomada|pilhas?|controle remoto|"
+                       r"protetor|cooler para notebook|carregamento)\b")
+# jogo de console antigo (PS4, Xbox One, PS3): menos interesse
+ANTIGO = re.compile(r"\b(ps4|ps3|xbox one|xbox 360|wii u|3ds)\b")
+
+# ---------- curadoria do Instagram (12/12): só o que chama atenção de verdade ----------
+# O canal do Telegram mostra de tudo (só ordenado pela nota). Stories, Reels e carrossel usam esta "vitrine":
+# categoria que o público procura + marca relevante + preço que vale a pena + desconto de verdade.
+VITRINE_CATS = {"gpu", "cpu", "ram", "ssd", "mobo", "fonte", "monitor", "notebook", "console", "perif", "audio",
+                "celular", "tablet", "wear", "tv", "game"}
+# marcas que o público reconhece (sem as genéricas de MARCAS, que valem para o canal)
+VITRINE_MARCAS = MARCAS - {"multilaser", "baseus", "ugreen", "cooler", "fire", "echo", "rise", "husky", "kabum",
+                           "positivo", "intelbras", "tapo", "mercusys", "hikvision", "eufy", "tp-link", "tplink",
+                           "pichau", "mancer", "pcyes", "havit", "qcy", "haylou", "fifine", "moto", "nothing", "honor",
+                           "switch", "alexa"}  # "switch" pegava "Switch Blue" de teclado genérico
+VITRINE_MINIMO = {"perif": 80, "audio": 80, "celular": 400, "wear": 150, "tv": 300, "game": 15, "console": 60,
+                  "ssd": 150, "ram": 120}
 _CLIQ = None
 
 
@@ -224,6 +241,36 @@ def marca_conhecida(p):
     return bool(set(re.findall(r"[a-z0-9][a-z0-9-]*", nome)) & MARCAS)
 
 
+def _norm(nome):
+    return unicodedata.normalize("NFD", nome.lower()).encode("ascii", "ignore").decode()
+
+
+def vitrine(p, a=None, desconto=True):
+    """Produto bom para o Instagram? Categoria procurada, marca relevante, sem acessório genérico, preço mínimo e
+    (com desconto=True) desconto de verdade: 10%+ abaixo do normal, ou menor preço da história com 5%+.
+    desconto=False serve para o Reel "fraude" (o produto é interessante, a promoção é que é falsa)."""
+    if p["cat"] not in VITRINE_CATS or p["cur"] < VITRINE_MINIMO.get(p["cat"], 100):
+        return False
+    nome = _norm(p["n"])
+    if ACESSORIO.search(nome[:60]) or ANTIGO.search(nome):
+        return False
+    if p["cat"] != "game" and not set(re.findall(r"[a-z0-9][a-z0-9-]*", nome)) & VITRINE_MARCAS:
+        return False
+    if not desconto or a is None:
+        return True
+    if a.get("tipo") == "jogo":
+        return a["vs"] <= -0.50
+    historia = p["cur"] <= a["menor"] + 0.005 and a["dias"] >= 30
+    return a["vs"] <= -0.10 or (historia and a["vs"] <= -0.05)
+
+
+def tipo_vitrine(p):
+    """Tipo do produto para variar a vitrine: em periféricos e áudio, a 1ª palavra (teclado, mouse, headset...)."""
+    if p["cat"] in ("perif", "audio"):
+        return "perif:" + (_norm(p["n"]).split() or [""])[0]
+    return p["cat"]
+
+
 def nota(p, a):
     """Quanto a oferta chama atenção: desconto de verdade, menor preço da história, categoria procurada, marca
     conhecida e cliques no site. Só ordena ofertas que JÁ passaram nas regras (nunca transforma oferta ruim em boa)."""
@@ -236,7 +283,11 @@ def nota(p, a):
     n += POP.get(p["cat"], 2) + (5 if marca_conhecida(p) else 0)
     nome = unicodedata.normalize("NFD", p["n"].lower()).encode("ascii", "ignore").decode()
     if ACESSORIO.search(nome[:40]):  # o tipo do produto vem no começo do nome
-        n -= 8
+        n -= 12
+    if ANTIGO.search(nome):
+        n -= 5
+    if p["cat"] != "game" and not marca_conhecida(p):
+        n -= 6
     n += min(10, 2 * cliques().get(p["id"], 0))
     return round(n, 1)
 
@@ -309,6 +360,8 @@ TEMAS = {
     "descontos": ("🔥 Maiores descontos reais", "Os maiores descontos contra o preço normal, sem desconto maquiado"),
     "procurados": ("👀 Os mais procurados", "Os mais clicados no MuquiranaTech na semana, com preço bom"),
     "jogos": ("🎮 Jogos em promoção", "Promoções oficiais de 50% ou mais"),
+    "upgrade": ("🖥️ Upgrade no PC", "Placa de vídeo, processador, memória e SSD com desconto de verdade"),
+    "perifericos": ("🎧 Periféricos de marca", "Teclado, mouse e headset de marca com preço bom de verdade"),
     # muda com a temporada do site; o Top 10 sai depois de cada coleta (o painel do site acabou de mudar)
     "firmeza": (f"{emoji_firmeza()} Top 10 {nome_firmeza()}", "8% ou mais abaixo do preço normal dos últimos 3 meses, com o "
                 "maior desconto e os mais procurados primeiro"),
@@ -325,6 +378,10 @@ def lista_tema(dados, tema):
         return [x for x in base if x[0]["cur"] <= FAIXAS_PECHINCHA[-1]]
     if tema == "abaixo100":
         return [x for x in base if x[0]["cur"] < 100]
+    if tema == "upgrade":
+        return [x for x in base if x[0]["cat"] in ("gpu", "cpu", "ram", "ssd", "mobo", "fonte", "monitor")]
+    if tema == "perifericos":
+        return [x for x in base if x[0]["cat"] in ("perif", "audio")]
     if tema == "historia":
         return [x for x in base if x[1].get("tipo") == "veredito" and x[0]["cur"] <= x[1]["menor"] + 0.005]
     if tema == "descontos":
@@ -339,11 +396,12 @@ def lista_tema(dados, tema):
     return base
 
 
-def escolher(dados, n, postados, tema="destaques"):
+def escolher(dados, n, postados, tema="destaques", so_vitrine=False):
     """Escolhe n ofertas sem repetir produto (3 dias), o mesmo nome em outra loja, nem a mesma família no dia.
     destaques: mistura as de nota mais alta, sem repetir categoria no horário, com ~40% de jogos (se houver).
     pechincha: a melhor de cada faixa (até R$ 10, 20, 30, 40, 50), depois as melhores até R$ 50.
-    Outros temas: as melhores do tema. Tema com menos de 3 ofertas novas volta para destaques."""
+    Outros temas: as melhores do tema. Tema com menos de 3 ofertas novas volta para destaques.
+    so_vitrine=True (stories, Reels, carrossel): só produtos que passam em vitrine()."""
     hoje = dt.date.today().toordinal()
     limite = hoje - (1 if tema == "firmeza" else REPETIR_DIAS)  # o Top Firmeza é um ranking: só não repete no mesmo dia
     recentes = {k for k, d in postados.items() if _dia(d) > limite and not k.startswith("fam:")}
@@ -353,6 +411,10 @@ def escolher(dados, n, postados, tema="destaques"):
 
     def pegar(lista, ate, variar=True):
         for p, a in lista:
+            if so_vitrine and not vitrine(p, a):  # Instagram: só a curadoria (12/12)
+                continue
+            if so_vitrine and p["cat"] != "game" and sum(tipo_vitrine(e[0]) == tipo_vitrine(p) for e in escolhidos) >= 2:
+                continue  # no máximo 2 do mesmo tipo (nada de 4 monitores seguidos)
             if len(escolhidos) >= ate:
                 return
             if (p["id"] in recentes or nome_chave(p) in recentes or familia(p) in familias_hoje
@@ -383,6 +445,8 @@ def escolher(dados, n, postados, tema="destaques"):
         chaves.clear()
     outros = boas(dados)
     reserva_jogos = max(1, (n * 2) // 5)  # ~40% do horário para promoções de jogos (se houver)
+    if so_vitrine:  # Instagram: jogos têm o tema deles; nos destaques o foco é hardware e periférico
+        reserva_jogos = max(1, n // 4)
     pegar(outros, n - reserva_jogos)
     pegar(jogos_nota(dados), n)
     pegar(outros, n)  # faltaram jogos: completa com o resto

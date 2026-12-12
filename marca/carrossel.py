@@ -77,7 +77,7 @@ def fim():
 def main():
     SAIDA.mkdir(parents=True, exist_ok=True)
     dados, info = tg.carregar_dados(), tg.lojas()
-    escolha = tg.escolher(dados, 5, {})
+    escolha = tg.escolher(dados, 5, {}, so_vitrine=True)  # curadoria do Instagram (12/12)
     hoje = dt.date.today()
     semana = f"{(hoje - dt.timedelta(days=6)):%d/%m} A {hoje:%d/%m}"
     docs = [capa(len(escolha), semana)] + [oferta(i, len(escolha), p, a, info.get(p["st"], {"nome": p["st"]}))
