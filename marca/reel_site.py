@@ -25,7 +25,7 @@ import mascote  # noqa: E402
 import icones  # noqa: E402
 
 ARGS = [x for x in sys.argv[1:] if not x.startswith("--")]
-SAIDA = pathlib.Path(ARGS[0] if ARGS else "saida-reel-site")
+SAIDA = pathlib.Path(ARGS[0] if ARGS else "saida-reel-site").resolve()
 FPS, DUR = 30, 31.0
 CY, LI, RD, AM = "#00e5ff", "#a6ff3b", "#ff4d6d", "#ffb020"
 SITE_W, SITE_H, DPR = 390, 844, 2
