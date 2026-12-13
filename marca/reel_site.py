@@ -331,7 +331,8 @@ def main():
         return
     saida = SAIDA / "Reel do site - para narrar.mp4"
     subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(quadros / "q%04d.jpg"),
-                    "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-crf", "20", str(saida)], check=True)
+                    "-vf", "scale=1080:1920,setsar=1", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-crf", "20",
+                    "-movflags", "+faststart", str(saida)], check=True)
     shutil.rmtree(quadros, ignore_errors=True)
     link = f"https://muquiranatech.com.br/?p={p['id']}&o=instagram"
     roteiro = roteiro_voz(p, a, de=p.get("full"), termo=pos["termo"])
@@ -342,6 +343,7 @@ def main():
         api = f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/"
         with open(saida, "rb") as f:
             requests.post(api + "sendVideo", data={"chat_id": os.environ["TELEGRAM_DONO"], "supports_streaming": "true",
+                          "width": 1080, "height": 1920, "duration": int(DUR),  # sem isso o Telegram mostrou achatado (13/12)
                           "caption": "🎙️ Reel do site para você narrar: grave a voz por cima no Instagram (o roteiro vem na próxima mensagem)."},
                           files={"video": (saida.name, f, "video/mp4")}, timeout=180).raise_for_status()
         requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": roteiro,
