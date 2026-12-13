@@ -482,3 +482,9 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - O dono aprovou os ícones novos (placa de vídeo e headset) e pediu capas SEM data: às vezes posta no dia seguinte.
   Stories: "OFERTAS CONFERIDAS" e "N OFERTAS" no lugar de "OFERTAS DE dd/mm"; carrossel: "CONFERIDAS PELO MUQUIRANA" no
   lugar de "SEMANA dd/mm A dd/mm". Reels já não tinham data na imagem.
+- Reel "olha no site" para o dono narrar (pedido: os explicativos ainda pareciam IA; falta voz e coisa real):
+  `marca/reel_site.py` + workflow manual "Reel do site (para narrar)". Abre o index.html como um celular, digita a busca,
+  abre a janela do produto, rola até o Muquirômetro e o gráfico (com zoom), depois o Muquirômetro gigante sobe até
+  "Cilada" com o preço "de", explode, cai para "Compra" e solta moedas, "FIRMEZA!", e o final. Quase sem texto (a voz
+  do dono explica). O robô manda o vídeo + um roteiro de narração. Mascote agora em `marca/mascote.py`.
+- Link clicável em Reel: só anúncio pago ou assinatura Meta Verified (poucos por mês); orgânico = "link na bio".

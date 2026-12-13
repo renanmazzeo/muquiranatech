@@ -1,0 +1,37 @@
+# Reel "olha no site" (13/12/2026): navega no site de verdade (busca, janela do produto, histórico) com o mascote e o
+# Muquirômetro gigante, SEM texto falado: o dono grava a voz por cima no Instagram. Só manual (Run workflow).
+# O @MuquiranaTechBot manda o vídeo e um roteiro de narração ao dono. Não faz commit (não gasta build).
+name: Reel do site (para narrar)
+on:
+  workflow_dispatch:
+    inputs:
+      produto:
+        description: "loja:código do produto (vazio = o melhor 'menor preço da história' da curadoria)"
+        default: ""
+permissions:
+  contents: read
+concurrency: reel-site
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install requests playwright imageio-ffmpeg && python -m playwright install --with-deps chromium
+      - run: mkdir -p ~/.local/share/fonts && cp fontes/ttf/*.ttf ~/.local/share/fonts/ && fc-cache -f  # Inter e JetBrains Mono
+      - name: Gerar o Reel e mandar ao dono
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
+          PRODUTO: ${{ inputs.produto }}
+        run: python marca/reel_site.py saida-reel-site --enviar ${PRODUTO:+--produto "$PRODUTO"}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-do-site
+          path: |
+            saida-reel-site/*.mp4
+            saida-reel-site/roteiro.txt
+          retention-days: 7
