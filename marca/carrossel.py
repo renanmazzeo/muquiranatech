@@ -38,7 +38,7 @@ def marca(i=None, total=None):
 
 def capa(n, semana):
     return CSS + marca() + f"""<div class="a" style="left:70px;top:330px;width:940px">
-<div style="font:700 42px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">SEMANA {semana}</div>
+<div style="font:700 42px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">CONFERIDAS PELO MUQUIRANA</div>
 <div style="font:900 150px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;margin-top:28px">Top {n}<br><span style="color:#a6ff3b">ofertas</span><br>da semana</div>
 <div style="font:500 50px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px">Preço conferido contra o histórico. Nada de desconto maquiado. {icones.inline('etiqueta')}</div>
 <div style="font:800 58px Inter,Segoe UI,system-ui,sans-serif;margin-top:70px">Arrasta para o lado ▶</div></div>"""

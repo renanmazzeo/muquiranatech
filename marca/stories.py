@@ -59,7 +59,7 @@ def capa(n, hoje, tema="destaques"):
     if tema == "destaques":
         return CSS + marca() + f"""
 <div class="a" style="left:80px;top:560px;width:920px">
-  <div style="font:700 44px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">OFERTAS DE {hoje}</div>
+  <div style="font:700 44px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px">OFERTAS CONFERIDAS</div>
   <div style="font:900 150px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;margin-top:30px">{n} preços<br><span class="l">no menor</span><br>valor de verdade</div>
   <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:60px">Conferidos contra o histórico pelo Muquirana. Nada de Black Fraude. {icones.inline('etiqueta')}</div>
   <div style="font:800 60px Inter,Segoe UI,system-ui,sans-serif;margin-top:80px">Toca para ver ▶</div>
@@ -71,7 +71,7 @@ def capa(n, hoje, tema="destaques"):
     return CSS + marca() + f"""
 <div class="a" style="left:80px;top:520px;width:920px">
   {figura}
-  <div style="font:700 44px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px;margin-top:30px">{hoje} · {n} OFERTAS</div>
+  <div style="font:700 44px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;color:#a6ff3b;letter-spacing:2px;margin-top:30px">{n} OFERTAS</div>
   <div style="font:900 132px/1 Inter,Segoe UI,system-ui,sans-serif;letter-spacing:-5px;margin-top:24px">{html.escape(nome)}</div>
   <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:50px">{html.escape(sub)}. Conferido no histórico. {icones.inline('etiqueta')}</div>
   <div style="font:800 60px Inter,Segoe UI,system-ui,sans-serif;margin-top:70px">Toca para ver ▶</div>
@@ -177,7 +177,7 @@ def main():
         postados[p["id"]] = postados[tg.nome_chave(p)] = postados[tg.familia(p)] = hoje_iso
     estado.parent.mkdir(exist_ok=True)
     estado.write_text(json.dumps(postados), encoding="utf-8")
-    hoje = dt.date.today().strftime("%d/%m")
+    hoje = ""  # sem data na capa: o dono às vezes posta no dia seguinte (13/12)
     docs = [("1-capa", capa(len(escolha), hoje, tema))]
     for i, (p, a) in enumerate(escolha, 1):
         docs.append((f"{i + 1}-oferta", oferta(i, len(escolha), p, a, info.get(p["st"], {"nome": p["st"]}), tema)))

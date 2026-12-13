@@ -477,3 +477,8 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   1) o preço "de" é mentira?, 2) o truque de subir o preço antes, 3) 3 sinais de promoção falsa, 4) Me avise quando
   baixar, 5) como o Muquirana confere os preços (11 mil+ produtos, 15 lojas, a cada 6 h). Motivo: o Reel que explica o
   Muquirana foi o de mais views (400).
+
+## 13/12/2026: capas sem data (pelo celular)
+- O dono aprovou os ícones novos (placa de vídeo e headset) e pediu capas SEM data: às vezes posta no dia seguinte.
+  Stories: "OFERTAS CONFERIDAS" e "N OFERTAS" no lugar de "OFERTAS DE dd/mm"; carrossel: "CONFERIDAS PELO MUQUIRANA" no
+  lugar de "SEMANA dd/mm A dd/mm". Reels já não tinham data na imagem.
