@@ -12,6 +12,14 @@ export async function onRequestGet({ request, waitUntil }) {
   if (!destino || destino.protocol !== "https:" || !PERMITIDOS.test(destino.hostname)) {
     return Response.redirect("https://muquiranatech.com.br/", 302);
   }
+  // Robôs (Google, buscadores de IA, verificadores de link...) não contam e não passam pelo link de afiliado:
+  // em 12-13/12 um robô que ignora o robots.txt "clicou" uma vez em cada um dos ~10 mil produtos.
+  const ua = request.headers.get("user-agent") || "";
+  const robo = !request.headers.get("accept-language") ||
+    /bot|crawl|spider|slurp|preview|fetch|scrap|python|curl|wget|axios|okhttp|java\/|go-http|headless|lighthouse|monitor|scan|checker|validator|facebookexternalhit|embedly|^whatsapp\//i.test(ua);
+  if (robo) {
+    return new Response(null, { status: 302, headers: { Location: "https://muquiranatech.com.br/", "X-Robots-Tag": "noindex", "Cache-Control": "no-store" } });
+  }
   waitUntil(fetch(CONTADOR, { method: "POST", body: JSON.stringify({ p: q.get("p"), o: q.get("o") || "site" }) }).catch(() => {}));
   return new Response(null, { status: 302, headers: { Location: destino.toString(), "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }

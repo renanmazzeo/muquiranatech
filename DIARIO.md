@@ -488,3 +488,12 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   "Cilada" com o preço "de", explode, cai para "Compra" e solta moedas, "FIRMEZA!", e o final. Quase sem texto (a voz
   do dono explica). O robô manda o vídeo + um roteiro de narração. Mascote agora em `marca/mascote.py`.
 - Link clicável em Reel: só anúncio pago ou assinatura Meta Verified (poucos por mês); orgânico = "link na bio".
+
+## 13/12/2026: Google despencou depois do título com preço (pelo celular)
+- Search Console (export de 13/12): impressões de 600-1.600/dia (01-07/12) para 116-147/dia (09-11/12), 0 cliques,
+  posição de ~25 para 52-67. Começou no dia do teste do título com preço (08/12 18h53). Causas prováveis: nome cortado
+  em ~32 letras (as buscas são nomes completos e códigos de modelo, ex. "83qe0002bo", "legion 5i ultra 9 290hx") e
+  título mudando a cada coleta por causa do preço. Voltou o título antigo (nome até 48 letras + "menor preço e
+  histórico na <loja> | MuquiranaTech"; descrição antiga). Recuperação esperada em dias a ~2 semanas.
+- Publicado também o filtro de robôs do `/ir` (o dono pediu de novo depois do bloqueio da checagem automática).
+- A conferência de 28/12 vira "o Google voltou ao nível de antes de 08/12?".

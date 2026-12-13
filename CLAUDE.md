@@ -107,8 +107,9 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   preço por mês, link da loja com comissão, "Me avise", JSON-LD Product), `categoria/<cat>/` (60 melhores),
   `api/n/<xx>.json` (nomes para o robô de alertas, 256 arquivos pelo md5 do id) e `sitemap.xml` completo.
   ~8 mil páginas, ~35 s. Limite do Cloudflare grátis: 20 mil arquivos por publicação. GitHub Pages não tem essas páginas.
-  **Título/descrição no Google** (`textos_google()`, 08/12): "<nome curto> por R$ X: já foi R$ Y" (ou "menor preço já
-  visto"); nome até a 1ª vírgula, ~32 letras, sem a marca quando ela é a própria loja. Teste de CTR: ver DIARIO 08/12.
+  **Título/descrição no Google** (`textos_google()`): "<nome até ~48 letras>: menor preço e histórico na <loja> |
+  MuquiranaTech", SEM preço no título (o preço vai só na descrição). O teste de 08/12 com preço e nome curto no título
+  derrubou as impressões ~90% em 3 dias (de ~1.000/dia para ~130, posição 25 → 60) e voltou em 13/12. Não repetir.
   `--amostra` gera só 3 produtos para conferir o visual. O `sitemap.xml` do git é só o reserva (3 páginas).
 
 ## Canal do Telegram (t.me/muquiranatech, "MuquiranaTech Ofertas")
@@ -170,6 +171,9 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
 
 ## Contador de cliques (sem dados pessoais)
 - Tabela `cliques` (dia, produto, loja, origem, n) no D1 dos alertas. O Worker recebe `POST /clique` {p, o}.
+- **Robôs não contam** (13/12): `functions/ir.js` trata como robô quem chega sem `Accept-Language` ou com user-agent de
+  robô; não conta e manda para a página inicial (nunca para o link de afiliado). Em 12-13/12 um robô "clicou" em ~10 mil
+  produtos, e os ~10-20 cliques/dia "google" de antes também eram robô (o Search Console mostrava 0).
 - Site: `clique(p)` (sendBeacon) nos botões com `data-c` (cartão e janela) e no botão do cupom; a origem vem de
   `?o=` (telegram, instagram, alerta…) guardada na sessão, senão "site".
 - Telegram, avisos "Baixou!" e páginas do Google: o link da loja passa por `muquiranatech.com.br/ir?u=&p=&o=`

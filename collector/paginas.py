@@ -134,27 +134,19 @@ def preco_curto(v):
 
 
 def textos_google(p, loja, v):
-    """Título e descrição do resultado no Google. O preço vem no título (é o que a pessoa procura) e logo depois o
-    gancho do histórico. O Google mostra ~60 letras e já põe "MuquiranaTech" em cima, então o nome fica curto."""
+    """Título e descrição do resultado no Google: o formato ANTIGO, estável (voltou em 13/12).
+    O teste de 08/12 ("<nome curto> por R$ X: já foi R$ Y") derrubou as impressões ~90% em 3 dias: o nome cortado em
+    ~32 letras perdia as palavras e códigos de modelo que as pessoas buscam, e o preço trocava o título a cada coleta.
+    Regra: título sem preço (não muda a cada coleta) e com o nome até ~48 letras; o preço fica só na descrição."""
     nome = re.sub(r"^\[[^\]]*\]\s*", "", p["n"])  # tira "[Produto no Brasil]" do AliExpress
-    if nome.lower().startswith(loja["nome"].lower() + " "):  # "Lenovo Monitor..." na própria Lenovo: a loja já aparece
-        nome = nome[len(loja["nome"]) + 1:]
-    if "," in nome[:40] and nome.index(",") >= 12:  # "Gabinete Gamer SQUAD QG200, Mini tower, ..." -> antes da 1ª vírgula
-        nome = nome[:nome.index(",")]
-    if len(nome) > 32:
-        pal = nome[:32].rsplit(" ", 1)[0].split()
-        while len(pal) > 2 and pal[-1].lower().strip(",") in {"para", "de", "da", "do", "com", "e", "em", "-", "–", "|", "/"}:
+    if len(nome) > 48:
+        pal = nome[:48].rsplit(" ", 1)[0].split()
+        while len(pal) > 2 and pal[-1].lower() in {"para", "de", "da", "do", "com", "e", "em", "-", "–", "|", "/"}:
             pal.pop()
         nome = " ".join(pal).rstrip(",-–")
-    no_menor = p["cur"] <= v["menor"] * 1.005
-    gancho = "menor preço já visto" if no_menor else f"já foi {preco_curto(v['menor'])}"
-    titulo = f"{nome} por {preco_curto(p['cur'])}: {gancho}"
-    # descrição: o Google mostra ~150 letras; o essencial (preço, loja, menor preço) vem primeiro
-    if no_menor:
-        desc = f"Hoje {reais(p['cur'])} na {loja['nome']}, o menor preço que o Muquirana já viu. "
-    else:
-        desc = f"Hoje {reais(p['cur'])} na {loja['nome'].rstrip('.')}{'' if loja['nome'].endswith('!') else '.'} Já foi {reais(v['menor'])} ({dbr(v['menor_d'])[:5]}). "
-    desc += "Veja o histórico, se vale comprar agora e receba aviso grátis quando baixar."
+    titulo = f"{nome}: menor preço e histórico na {loja['nome']} | MuquiranaTech"
+    desc = (f"Hoje {reais(p['cur'])} na {loja['nome']}. Menor preço já visto: {reais(v['menor'])} ({dbr(v['menor_d'])}). "
+            f"Veja o gráfico do histórico e se vale comprar agora.")
     return titulo, desc
 
 
