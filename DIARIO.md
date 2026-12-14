@@ -503,3 +503,14 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   vencia o atributo `hidden`, então o botão aparecia mesmo sem nada para mostrar (lista curta: filtro, busca ou seção
   Natal Fraude/Firmeza), e cada clique subtraía mais 60. Correção: `.more[hidden]{display:none}` e o contador nunca passa
   do tamanho da lista. Testado: aparece com 10.243 restantes, soma 60 por clique, some numa busca curta.
+- Checkup geral de QA do site (pedido do dono), com teste automático no PC (1400x900) e no celular (390x844):
+  categorias, lojas, faixas, ordens (menor/maior preço conferidos), cupom, 13 buscas, janela de 1 produto de cada loja
+  (link da loja, Esc, rolagem lateral), links diretos (?p=, ?temporada=, ?o=), como-funciona e privacidade, textos
+  "undefined/NaN", rolagem horizontal. Sem erro de JavaScript. Corrigido:
+  1) "Melhor negócio" abria com 14 produtos sem veredito (só a KaBuM! já tem 30 dias de histórico; as outras lojas
+     ganham veredito a partir de ~26/12), entre eles cadeira de massagem e processador de alimentos. Agora vêm primeiro
+     os produtos com veredito e os "de olho" entram 1 a cada 4, alternando lojas e começando pelas categorias procuradas.
+  2) Produto repetido (mesma loja e mesmo nome, ex. variações do AliExpress): 63 cartões a mais; fica só o mais barato.
+  3) Busca de 1 letra ("a") esvaziava a vitrine com "Nada encontrado"; agora a busca só vale com 2+ letras.
+  4) Painel da busca no celular: o selo da faixa (ex. "ATÉ O MUQUIRANA COMPRA") espremia o nome ("Noteboc...").
+  Números do como-funciona conferidos com o código (2/10/30%, 3%, 8%, 25%): batem.
