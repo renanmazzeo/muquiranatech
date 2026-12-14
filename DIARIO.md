@@ -497,3 +497,9 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   histórico na <loja> | MuquiranaTech"; descrição antiga). Recuperação esperada em dias a ~2 semanas.
 - Publicado também o filtro de robôs do `/ir` (o dono pediu de novo depois do bloqueio da checagem automática).
 - A conferência de 28/12 vira "o Google voltou ao nível de antes de 08/12?".
+
+## 14/12/2026: botão "Ver mais" com número negativo (pelo celular)
+- O dono viu "Ver mais -173 de -173 restantes" e o clique não trazia nada. Causa: `.more{display:block}` no CSS
+  vencia o atributo `hidden`, então o botão aparecia mesmo sem nada para mostrar (lista curta: filtro, busca ou seção
+  Natal Fraude/Firmeza), e cada clique subtraía mais 60. Correção: `.more[hidden]{display:none}` e o contador nunca passa
+  do tamanho da lista. Testado: aparece com 10.243 restantes, soma 60 por clique, some numa busca curta.

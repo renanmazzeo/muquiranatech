@@ -70,6 +70,7 @@ header .wrap{display:flex;align-items:center;gap:20px;height:66px}
 .sug .all:hover{background:rgba(0,229,255,.07)}
 .sug .no{padding:16px;color:var(--mut);font-size:13px;line-height:1.5}
 .sug .hint{padding:8px 12px;font:11px var(--mono);color:var(--dim);border-bottom:1px solid var(--line)}
+.more[hidden]{display:none}  /* sem isso o display:block mostrava o botão com "-173 restantes" (14/12) */
 .more{display:block;margin:0 auto 60px;padding:12px 26px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--tx);font:600 14px var(--mono);cursor:pointer}
 .more:hover{border-color:var(--cy);color:var(--cy)}
 .count a{color:var(--cy);cursor:pointer;margin-left:8px}
@@ -920,7 +921,7 @@ function render(keep){
   $('more').textContent=`Ver mais ${milhar(Math.min(rest,PAG))} de ${milhar(rest)} restantes`;
 }
 $('more').onclick=()=>{const from=shown;shown+=PAG;$('grid').insertAdjacentHTML('beforeend',lastList.slice(from,shown).map(card).join(''));
-  const rest=lastList.length-shown;$('more').hidden=rest<=0;$('more').textContent=`Ver mais ${milhar(Math.min(rest,PAG))} de ${milhar(rest)} restantes`};
+  shown=Math.min(shown,lastList.length);const rest=lastList.length-shown;$('more').hidden=rest<=0;$('more').textContent=`Ver mais ${milhar(Math.min(rest,PAG))} de ${milhar(rest)} restantes`};
 
 /* ---------- painel de resultados embaixo da busca ---------- */
 let selI=-1,sugList=[];
