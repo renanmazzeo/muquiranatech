@@ -272,9 +272,15 @@ def main():
     try:
         feitos = json.loads(estado.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        feitos = []
+        feitos = {}
+    hoje = dt.date.today()
+    if isinstance(feitos, list):  # formato antigo (lista sem data, bloqueava 500 produtos para sempre)
+        feitos = {k: (hoje - dt.timedelta(days=2)).isoformat() for k in feitos[-150:]}
+    # 15/12: não repete o mesmo produto por 3 dias (o Top da temporada só no mesmo dia)
+    dias = 1 if TIPO == "topfirmeza" else 3
+    recentes = {k for k, d in feitos.items() if (hoje - dt.date.fromisoformat(d)).days < dias}
     if TIPO in LISTAS:
-        ja = {k: dt.date.today().isoformat() for k in feitos}
+        ja = {k: hoje.isoformat() for k in recentes}
         tema_tg = TEMA_TG.get(TIPO, TIPO)
         itens = [x for x in tg.escolher(dados, 5, ja, tema_tg, so_vitrine=True) if x[0].get("img")]
         if len(itens) < 3 or itens[0][1].get("tema") != tema_tg:
@@ -288,7 +294,7 @@ def main():
         usados = [p["id"] for p, _ in itens]
         nome_tipo = TIPO
     else:
-        p, a = escolher(dados, TIPO, set(feitos))
+        p, a = escolher(dados, TIPO, recentes)
         if not p:
             print(f"nenhum produto com {TIPO} agora")
             sys.exit(1)  # o workflow tenta o outro tipo
@@ -317,7 +323,9 @@ def main():
     arq.unlink()
     (SAIDA / f"{saida.stem}-legenda.txt").write_text(texto, encoding="utf-8")
     estado.parent.mkdir(exist_ok=True)
-    estado.write_text(json.dumps((feitos + usados)[-500:]), encoding="utf-8")
+    feitos.update({k: hoje.isoformat() for k in usados})
+    feitos = {k: d for k, d in feitos.items() if (hoje - dt.date.fromisoformat(d)).days < 30}
+    estado.write_text(json.dumps(feitos), encoding="utf-8")
     print(f"{saida} | {nome_tipo} | {len(usados)} produto(s)")
     if "--enviar" in sys.argv:
         import requests

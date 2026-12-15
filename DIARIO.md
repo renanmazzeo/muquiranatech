@@ -524,3 +524,6 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   (`marca/reels_explicativos.py`, número de produtos e lojas tirado do data.js). O Reel das 15h deixou de existir.
 - Prévia de hoje: fraude = Ryzen 5 7600X (R$ 1.299,99); firmeza = Marvel's Wolverine PS5; Top 5 Natal Firmeza =
   DualSense, Galaxy Buds Core, TV TCL 55", JBL Boombox 4, placa-mãe Husky A520.
+- 1º cardápio (15/12, 19h40): 4 de 6 vídeos. O Top 5 da temporada e uma lista foram pulados porque `.reels/feitos.json`
+  bloqueava para sempre os últimos 500 produtos usados. Agora guarda a data: não repete por 3 dias (o Top da
+  temporada só no mesmo dia) e esquece depois de 30 dias.
