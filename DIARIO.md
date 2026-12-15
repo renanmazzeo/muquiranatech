@@ -514,3 +514,13 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   3) Busca de 1 letra ("a") esvaziava a vitrine com "Nada encontrado"; agora a busca só vale com 2+ letras.
   4) Painel da busca no celular: o selo da faixa (ex. "ATÉ O MUQUIRANA COMPRA") espremia o nome ("Noteboc...").
   Números do como-funciona conferidos com o código (2/10/30%, 3%, 8%, 25%): batem.
+
+## 15/12/2026: cardápio diário de Reels para Instagram e TikTok (pelo celular)
+- Pedido do dono: "Periféricos de marca" é brega; mais opções de Reels por dia (fraude, temporada, promocional,
+  explicativo/meme); veio um Reel de fraude de iPhone de R$ 11 mil que não faz sentido; agora também posta no TikTok.
+- Feito: tema "perifericos" = "Setup gamer"; fraude/firmeza só de R$ 80 a R$ 5.000 e a curadoria toda até R$ 6.000;
+  `reels.yml` virou um cardápio às 10h com até 6 vídeos (ver CLAUDE.md), cada um com legenda de Instagram e de TikTok;
+  lista nova `topfirmeza` (Top 5 da temporada); os 5 explicativos com o mascote agora estão no repositório
+  (`marca/reels_explicativos.py`, número de produtos e lojas tirado do data.js). O Reel das 15h deixou de existir.
+- Prévia de hoje: fraude = Ryzen 5 7600X (R$ 1.299,99); firmeza = Marvel's Wolverine PS5; Top 5 Natal Firmeza =
+  DualSense, Galaxy Buds Core, TV TCL 55", JBL Boombox 4, placa-mãe Husky A520.

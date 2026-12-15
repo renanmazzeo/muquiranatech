@@ -1,17 +1,18 @@
-# Reels do Instagram: 2 por dia. 10h (Brasília): "Essa promoção é fraude?" com um produto real (dia par: fraude
-# desmascarada; dia ímpar: promoção de verdade). 15h: lista em rodízio (Pechincha do Muquirana, Top abaixo de R$ 100,
-# Jogos 50% OFF, Menor preço da história, Maiores descontos). O @MuquiranaTechBot manda o vídeo e a
-# legenda ao dono no Telegram. O dono posta como Reel e escolhe a música no Instagram. Não faz commit (não gasta build);
-# os produtos já usados ficam no cache do GitHub (.reels/feitos.json) para não repetir.
+# "Cardápio" de Reels (15/12, pedido do dono): todo dia às 10h (Brasília) o @MuquiranaTechBot manda ~6 vídeos para o
+# dono escolher o que postar no Instagram e no TikTok, cada um com legenda de Instagram e de TikTok:
+#   1) Fraude ou firmeza? (produto real, R$ 80 a R$ 5.000, da curadoria)   2) temporada: Top 5 <Natal> Firmeza
+#   3-4) duas listas em rodízio (upgrade, setup gamer, jogos, abaixo de 100, menor preço da história, descontos)
+#   5) Reel do site (navegação + Muquirômetro gigante, para narrar)          6) explicativo com o mascote (rodízio de 6)
+# Se um item não tiver produto bom no dia, ele é pulado. Não faz commit (não gasta build); os produtos já usados ficam
+# no cache do GitHub (.reels/feitos.json) para não repetir.
 name: Reels do Instagram
 on:
   schedule:
-    - cron: "0 13 * * *"   # 10h00 Brasília: fraude (dia par) ou firmeza (dia ímpar)
-    - cron: "0 18 * * *"   # 15h00 Brasília: lista do dia (rodízio)
+    - cron: "0 13 * * *"   # 10h00 Brasília: cardápio do dia
   workflow_dispatch:
     inputs:
       tipo:
-        description: "fraude, firmeza, upgrade, perifericos, abaixo100, historia, descontos, jogos, procurados ou pechincha (vazio = pelo horário)"
+        description: "vazio = cardápio completo; ou um só: fraude, firmeza, topfirmeza, upgrade, perifericos, abaixo100, historia, descontos, jogos, procurados"
         default: ""
 permissions:
   contents: read
@@ -19,7 +20,7 @@ concurrency: reels
 jobs:
   reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,19 +42,33 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           tipo="${{ inputs.tipo }}"
-          slot="${{ github.event.schedule }}"
-          [ -z "$slot" ] && slot="$(date -u +%-H)"
-          listas=(upgrade perifericos jogos historia descontos upgrade perifericos)
-          lista=${listas[$(( $(date -u +%-j) % 7 ))]}
-          if [ -z "$tipo" ]; then
-            case "$slot" in
-              "0 18 * * *"|18|19|20|21|22|23) tipo=$lista ;;
-              *) [ $(( $(date -u +%-d) % 2 )) = 0 ] && tipo=fraude || tipo=firmeza ;;
-            esac
+          R="$RUNNER_TEMP/reels"
+          if [ -n "$tipo" ]; then python marca/reels.py "$R" "$tipo" --enviar; exit $?; fi
+          python - <<'PY'
+          import os, requests
+          requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"],
+              "text": "🎬 Cardápio de Reels de hoje: escolha os que quiser para o Instagram e o TikTok. Cada vídeo vem com a legenda de cada rede."}, timeout=60)
+          PY
+          d=$(date -u +%-j)
+          listas=(upgrade perifericos jogos abaixo100 historia descontos)
+          ok=0
+          python marca/reels.py "$R" fraude --enviar "--rotulo=Fraude ou firmeza?" && ok=$((ok+1)) || true
+          if python -c "import sys; sys.path.insert(0,'collector'); import telegram_ofertas as tg; sys.exit(0 if tg.temporada() else 1)"; then
+            if python marca/reels.py "$R" topfirmeza --enviar "--rotulo=Top 5 da temporada"; then ok=$((ok+1))
+            elif python marca/reels.py "$R" firmeza --enviar "--rotulo=Promoção de verdade"; then ok=$((ok+1)); fi
+          else
+            python marca/reels.py "$R" firmeza --enviar "--rotulo=Promoção de verdade" && ok=$((ok+1)) || true
           fi
-          echo "tipo: $tipo"
-          # se o tipo não tiver produtos bons hoje, tenta os outros
-          for t in "$tipo" perifericos upgrade descontos jogos firmeza fraude; do
-            python marca/reels.py "$RUNNER_TEMP/reels" "$t" --enviar && exit 0
+          for k in 0 3; do
+            t=${listas[$(( (d + k) % 6 ))]}
+            python marca/reels.py "$R" "$t" --enviar "--rotulo=Lista: $t" && ok=$((ok+1)) || true
           done
-          exit 1
+          python marca/reel_site.py "$R/site" --enviar "--rotulo=Oferta do dia no site" && ok=$((ok+1)) || true
+          e=$(( d % 6 + 1 ))
+          if [ $e -le 5 ]; then
+            python marca/reels_explicativos.py "$R/explica" $e --enviar "--rotulo=Explicativo" && ok=$((ok+1)) || true
+          else
+            python marca/reel_explica.py "$R/explica" --enviar && ok=$((ok+1)) || true
+          fi
+          echo "vídeos enviados: $ok"
+          [ $ok -gt 0 ]

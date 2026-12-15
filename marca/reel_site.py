@@ -344,10 +344,18 @@ def main():
         with open(saida, "rb") as f:
             requests.post(api + "sendVideo", data={"chat_id": os.environ["TELEGRAM_DONO"], "supports_streaming": "true",
                           "width": 1080, "height": 1920, "duration": int(DUR),  # sem isso o Telegram mostrou achatado (13/12)
-                          "caption": "🎙️ Reel do site para você narrar: grave a voz por cima no Instagram (o roteiro vem na próxima mensagem)."},
+                          "caption": "🎬 " + next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--rotulo=")), "Reel do site")
+                          + "\nNarre por cima (roteiro abaixo) ou use uma música em alta. As legendas vêm a seguir."},
                           files={"video": (saida.name, f, "video/mp4")}, timeout=180).raise_for_status()
-        requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": roteiro,
-                      "link_preview_options": {"is_disabled": True}}, timeout=60).raise_for_status()
+        nome = p["n"].split(",")[0][:70]
+        base = (f"🔍 Essa promoção é de verdade? Conferi no Muquirana: {nome} por {tg.reais(p['cur'])}"
+                f" na {LOJA.get(p['st'], p['st'].title())}.")
+        insta = (base + f"\n\nVeja o histórico: https://muquiranatech.com.br/?p={p['id']}&o=instagram\n🔔 Ofertas todo dia no Telegram "
+                 "(link na bio)\n\n#promocao #tecnologia #ofertas #muquiranatech")
+        tiktok = base + "\n\n🔗 Link na bio\n\n#promoção #tecnologia #ofertas #muquiranatech #fyp"
+        for t in (roteiro, "📸 INSTAGRAM\n\n" + insta, "🎵 TIKTOK\n\n" + tiktok):
+            requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": t,
+                          "link_preview_options": {"is_disabled": True}}, timeout=60).raise_for_status()
         print("enviado ao dono")
 
 

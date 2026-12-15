@@ -249,7 +249,7 @@ def vitrine(p, a=None, desconto=True):
     """Produto bom para o Instagram? Categoria procurada, marca relevante, sem acessório genérico, preço mínimo e
     (com desconto=True) desconto de verdade: 10%+ abaixo do normal, ou menor preço da história com 5%+.
     desconto=False serve para o Reel "fraude" (o produto é interessante, a promoção é que é falsa)."""
-    if p["cat"] not in VITRINE_CATS or p["cur"] < VITRINE_MINIMO.get(p["cat"], 100):
+    if p["cat"] not in VITRINE_CATS or p["cur"] < VITRINE_MINIMO.get(p["cat"], 100) or p["cur"] > 6000:  # 15/12: nada de iPhone de R$ 11 mil
         return False
     nome = _norm(p["n"])
     if ACESSORIO.search(nome[:60]) or ANTIGO.search(nome):
@@ -361,7 +361,7 @@ TEMAS = {
     "procurados": ("👀 Os mais procurados", "Os mais clicados no MuquiranaTech na semana, com preço bom"),
     "jogos": ("🎮 Jogos em promoção", "Promoções oficiais de 50% ou mais"),
     "upgrade": ("🖥️ Upgrade no PC", "Placa de vídeo, processador, memória e SSD com desconto de verdade"),
-    "perifericos": ("🎧 Periféricos de marca", "Teclado, mouse e headset de marca com preço bom de verdade"),
+    "perifericos": ("🎮 Setup gamer", "Teclado, mouse e headset com preço bom de verdade"),  # 15/12: "de marca" soava brega
     # muda com a temporada do site; o Top 10 sai depois de cada coleta (o painel do site acabou de mudar)
     "firmeza": (f"{emoji_firmeza()} Top 10 {nome_firmeza()}", "8% ou mais abaixo do preço normal dos últimos 3 meses, com o "
                 "maior desconto e os mais procurados primeiro"),

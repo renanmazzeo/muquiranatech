@@ -75,6 +75,8 @@ def escolher(dados, tipo, ja=()):
                 continue
             if len(p["hist"]) < 15:
                 continue
+            if not 80 <= p["cur"] <= 5000:  # 15/12: um iPhone de R$ 11 mil não faz sentido no Reel
+                continue
             nota = (a["claim"] + a["subida"]) if tipo == "fraude" else -a["vs"]
             cands.append((nota, p, a))
     cands.sort(key=lambda x: -x[0])
@@ -147,7 +149,8 @@ window.quadro=t=>{{
 </script>"""
 
 
-LISTAS = {"pechincha", "abaixo100", "historia", "descontos", "jogos", "procurados", "upgrade", "perifericos"}
+LISTAS = {"pechincha", "abaixo100", "historia", "descontos", "jogos", "procurados", "upgrade", "perifericos", "topfirmeza"}
+TEMA_TG = {"topfirmeza": "firmeza"}  # "topfirmeza" = Top 5 da temporada (Natal Firmeza...), tema "firmeza" do canal
 CAPA = {  # (linha de cima, título grande, frase)
     "pechincha": ("ACHADOS ATÉ R$ 50", "Pechincha do<br><em>Muquirana</em> " + icones.inline("pechincha"), "Preço conferido no histórico. Nada de desconto maquiado."),
     "abaixo100": ("TOP 5", "Abaixo de<br><em>R$ 100</em> " + icones.inline("abaixo100"), "As melhores ofertas de verdade de hoje."),
@@ -155,7 +158,9 @@ CAPA = {  # (linha de cima, título grande, frase)
     "descontos": ("SEM MAQUIAGEM", "Descontos<br><em>de verdade</em> " + icones.inline("descontos"), "Contra o preço normal dos últimos meses."),
     "jogos": ("PROMOÇÃO OFICIAL", "Jogos com<br><em>50% OFF</em> ou mais " + icones.inline("jogos"), "Steam, GOG, Nintendo e Xbox."),
     "upgrade": ("TOP 5", "Upgrade<br>no <em>PC</em> " + icones.inline("upgrade"), "Peças de PC com desconto de verdade."),
-    "perifericos": ("TOP 5", "Periféricos<br>de <em>marca</em> " + icones.inline("perifericos"), "Teclado, mouse e headset com preço bom de verdade."),
+    "perifericos": ("TOP 5", "Setup<br><em>gamer</em> " + icones.inline("perifericos"), "Teclado, mouse e headset com preço bom de verdade."),
+    "topfirmeza": ("TOP 5", (tg.nome_firmeza().rsplit(" ", 1)[0] + "<br>" if " " in tg.nome_firmeza() else "") + "<em>Firmeza</em> "
+                   + icones.inline("firmeza"), "Desconto de verdade: 8% ou mais abaixo do preço normal."),
     "procurados": ("NA SEMANA", "Os mais<br><em>procurados</em> " + icones.inline("procurados"), "Os mais clicados no MuquiranaTech, com preço bom."),
 }
 
@@ -220,8 +225,19 @@ window.DUR={fim + FIM};
 </script>"""
 
 
+def legenda_tiktok(txt):
+    """No TikTok o link da legenda não é clicável: tira as linhas com link e manda para a bio."""
+    linhas = [x for x in txt.split("\n") if "http" not in x]
+    txt = "\n".join(linhas).replace("Histórico de qualquer produto: muquiranatech.com.br", "Histórico de qualquer produto: link na bio")
+    txt = txt.replace("no nosso Telegram (link na bio)", "no nosso Telegram").replace("#muquiranatech", "#muquiranatech #fyp")
+    while "\n\n\n" in txt:
+        txt = txt.replace("\n\n\n", "\n\n")
+    return txt
+
+
 def legenda_lista(itens, tema, info):
-    titulo, sub = tg.TEMAS[tema]
+    titulo, sub = tg.TEMAS[TEMA_TG.get(tema, tema)]
+    titulo = titulo.replace("Top 10", f"Top {len(itens)}")
     linhas = [f"{i}. {p['n'][:60]}: {tg.reais(p['cur'])} ({info.get(p['st'], {'nome': p['st']})['nome']})\n"
               f"🔗 {tg.SITE}?o=instagram&p={p['id']}" for i, (p, _) in enumerate(itens, 1)]
     return (f"{titulo}\n{sub}.\n\n" + "\n".join(linhas) + "\n\nPreços conferidos pelo Muquirana no histórico; podem mudar "
@@ -259,8 +275,9 @@ def main():
         feitos = []
     if TIPO in LISTAS:
         ja = {k: dt.date.today().isoformat() for k in feitos}
-        itens = [x for x in tg.escolher(dados, 5, ja, TIPO, so_vitrine=True) if x[0].get("img")]
-        if len(itens) < 3 or itens[0][1].get("tema") != TIPO:
+        tema_tg = TEMA_TG.get(TIPO, TIPO)
+        itens = [x for x in tg.escolher(dados, 5, ja, tema_tg, so_vitrine=True) if x[0].get("img")]
+        if len(itens) < 3 or itens[0][1].get("tema") != tema_tg:
             print(f"poucas ofertas para {TIPO} agora")
             sys.exit(1)  # o workflow tenta outro tipo
         if TIPO == "pechincha":
@@ -306,10 +323,12 @@ def main():
         import requests
         api = f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/"
         with open(saida, "rb") as f:
-            requests.post(api + "sendVideo", data={"chat_id": os.environ["TELEGRAM_DONO"], "caption": f"🎬 Reel ({nome_tipo}): poste como Reel e escolha uma música em alta no Instagram (ou sem música para poder impulsionar). A legenda vem na próxima mensagem.",
-                                                   "supports_streaming": "true"}, files={"video": (saida.name, f, "video/mp4")}, timeout=180).raise_for_status()
-        requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": texto,
-                      "link_preview_options": {"is_disabled": True}}, timeout=60).raise_for_status()
+            rotulo = next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--rotulo=")), f"Reel ({nome_tipo})")
+            requests.post(api + "sendVideo", data={"chat_id": os.environ["TELEGRAM_DONO"], "caption": f"🎬 {rotulo}\nInstagram e TikTok: escolha uma música em alta no app. As legendas vêm a seguir.",
+                                                   "supports_streaming": "true", "width": 1080, "height": 1920}, files={"video": (saida.name, f, "video/mp4")}, timeout=180).raise_for_status()
+        for t in ("📸 INSTAGRAM\n\n" + texto, "🎵 TIKTOK\n\n" + legenda_tiktok(texto)):
+            requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": t,
+                          "link_preview_options": {"is_disabled": True}}, timeout=60).raise_for_status()
         print("enviado ao dono")
 
 

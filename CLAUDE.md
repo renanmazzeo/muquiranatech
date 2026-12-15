@@ -153,10 +153,16 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   capa com o tema e selo "ATÉ R$ X" na Pechincha; memória (`.stories/` no cache): não repete produto em 3 dias.
 - **Carrossel da semana** (`marca/carrossel.py` + `carrossel.yml`): domingo 10h, "Top 5 ofertas da semana" (7 imagens
   1080x1350 + legenda) mandado ao dono; é 1 post na grade. Reels ficam NA GRADE (no Instagram do dono, "remover da grade" esconde o Reel dos visitantes; 02/12).
-- **Reels** (`marca/reels.py` + `.github/workflows/reels.yml`): 2 por dia. 15h: LISTA (capa + 5 ofertas de 4,5 s + final, ~28 s, legenda com o link de cada produto) em rodízio
-  pechincha/abaixo100/jogos/historia/descontos (`pagina_lista`); se faltar oferta, tenta outro tipo. 10h (dia par fraude, ímpar firmeza), vídeo 18 s "Essa promoção é fraude?"
-  com produto real de histórico LIMPO (sem saltos > 45%/dia nem máx/mín > 1,8); quadros
-  pelo navegador + ffmpeg (imageio-ffmpeg); robô manda vídeo + legenda ao dono; sem som (música no Instagram).
+- **Reels: "cardápio" diário** (15/12, pedido do dono): `reels.yml` às 10h manda ~6 vídeos ao dono no Telegram, cada um
+  com legenda de **Instagram** e de **TikTok** (`legenda_tiktok()`: sem links, "link na bio"; o dono posta nas duas
+  redes desde 14/12): 1) fraude/firmeza com produto real (`reels.py`, só R$ 80 a R$ 5.000); 2) em temporada, lista
+  `topfirmeza` ("Top 5 Natal Firmeza"), fora dela um vídeo de firmeza; 3-4) duas listas em rodízio (upgrade, perifericos =
+  "Setup gamer", jogos, abaixo100, historia, descontos); 5) `reel_site.py` (navegação no site, com roteiro para narrar);
+  6) explicativo com o mascote em rodízio (`reels_explicativos.py` 1-5 + `reel_explica.py`). Item sem produto bom é pulado.
+  Toda a curadoria do Instagram vai até R$ 6.000 (`vitrine()`). "Periféricos de marca" virou "Setup gamer" (o dono achou
+  brega). Ideia em aberto: Reels de meme com o mascote (formato precisa da aprovação do dono).
+  Detalhes do vídeo de lista: capa + 5 ofertas de 4,5 s + final (~28 s); fraude/firmeza: 18 s com produto de histórico
+  LIMPO (sem saltos > 45%/dia nem máx/mín > 1,8); quadros pelo navegador + ffmpeg (imageio-ffmpeg); sem som.
 
 ## Alertas "Me avise quando baixar" (robô do Telegram, sem login no site)
 - Botão na janela do produto abre `t.me/MuquiranaTechBot?start=a_<loja>_<código>_<centavos>`. O Telegram entrega as
