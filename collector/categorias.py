@@ -10,7 +10,10 @@ import re
 from kabum import norm
 
 # (categoria, expressão no COMEÇO do nome já normalizado: minúsculas, sem acento, hífen vira espaço)
+IMP3D = r"impressora 3d|impressora de resina|impressora resina|filamento (pla|petg|abs|tpu|asa|silk|para impressora|3d)|filamento pla|"\
+        r"resina (3d|uv|para impressora|lavavel|standard|abs like|8k)"
 INICIO = [
+    ("imp3d", IMP3D),  # 16/12: impressão 3D (impressoras, filamentos, resinas) antes de "impressora" em casa
     ("game", r"jogo |game |gift card|cartao presente|assinatura|playstation plus|xbox game pass"),
     ("console", r"console |controle|joy con|dualsense|dualshock"),
     ("notebook", r"notebook|macbook|chromebook|ultrabook|pc gamer|computador|imac|mini pc|all in one"),
@@ -49,11 +52,28 @@ _INICIO = [(c, re.compile(r"^(?:%s)" % e)) for c, e in INICIO]
 _MEIO = [(c, re.compile(e)) for c, e in MEIO]
 
 
+# nome que começa pela marca ("Creality Ender-3 V3 SE impressora 3D", comum no AliExpress); peça solta fica de fora
+_IMP3D_MARCA = re.compile(r"^(creality|bambu lab|elegoo|anycubic|flashforge|sovol|prusa|voolt|3d fila)\b.*"
+                          r"\b(impressora 3d|3d printer|filamento|resina)\b")
+_PECA_3D = re.compile(r"\b(bico|bocal|hotend|hot end|extrusor|extrusora|mesa|cama|correia|ventoinha|sensor|peca|pecas|"
+                      r"reposicao|placa|cabo|fonte|motor|espatula|kit de bicos|nozzle)\b")
+
+
+def eh_imp3d(nome):
+    """Impressora 3D, filamento ou resina pelo nome (também reclassifica produtos antigos no exportar)."""
+    n = norm(nome).strip()
+    if re.match(r"^(?:%s)" % IMP3D, n):
+        return True
+    return bool(_IMP3D_MARCA.match(n) and not _PECA_3D.search(n))
+
+
 def classificar(nome, padrao="perif"):
     n = norm(nome).strip()
     for cat, rx in _INICIO:
         if rx.match(n):
             return cat
+    if eh_imp3d(nome):
+        return "imp3d"
     for cat, rx in _MEIO:
         if rx.search(n):
             return cat

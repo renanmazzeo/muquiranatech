@@ -30,7 +30,7 @@ CATS = {"console": "Consoles", "game": "Jogos", "celular": "Celulares", "tv": "T
         "monitor": "Monitores", "perif": "Periféricos", "notebook": "Notebooks e PCs", "gpu": "Placas de vídeo",
         "cpu": "Processadores", "mobo": "Placas-mãe", "ram": "Memória RAM", "ssd": "Armazenamento", "fonte": "Fontes",
         "gab": "Gabinetes e coolers", "tablet": "Tablets e e-readers", "wear": "Smartwatches", "rede": "Redes e energia",
-        "casa": "Casa inteligente"}
+        "imp3d": "Impressão 3D", "casa": "Casa inteligente"}
 FAIXAS = [(0.02, "Até o Muquirana compra", "#a6ff3b", "Está no menor preço já visto (ou a até 2% dele)."),
           (0.10, "Muquirana aprova", "#00e5ff", "Está a até 10% do menor preço já visto."),
           (0.30, "Segura a carteira", "#ffb020", "Já esteve bem mais barato: se puder, espere."),

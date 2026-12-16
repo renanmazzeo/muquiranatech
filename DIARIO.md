@@ -527,3 +527,10 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - 1º cardápio (15/12, 19h40): 4 de 6 vídeos. O Top 5 da temporada e uma lista foram pulados porque `.reels/feitos.json`
   bloqueava para sempre os últimos 500 produtos usados. Agora guarda a data: não repete por 3 dias (o Top da
   temporada só no mesmo dia) e esquece depois de 30 dias.
+
+## 16/12/2026: categoria Impressão 3D (pelo celular)
+- O dono perguntou por impressoras 3D e filamentos: o site tinha só 5 impressoras Bambu Lab (em "Casa") e ~7 filamentos
+  (em "Periféricos"). Nova categoria `imp3d` (ver CLAUDE.md), chip no site, 6 buscas novas (KaBuM!, Amazon e as outras
+  lojas que fazem busca), AliExpress aceita impressão 3D pelo nome, curadoria do Instagram aceita a partir de R$ 60.
+  Teste local: 12 produtos já existentes foram para "Impressão 3D" (testes `tests/test_imp3d.py`). Os novos chegam na
+  próxima coleta; conferir na seguinte se os nomes e preços batem (5 amostras).

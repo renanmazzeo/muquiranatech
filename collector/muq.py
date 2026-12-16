@@ -276,7 +276,7 @@ def cmd_exportar(a):
             continue
         produtos.append({
             # Amazon: link sempre na oferta de quem tem o preço (smid); links antigos sem smid = oferta da própria Amazon
-            "id": pid, "n": name, "cat": cat, "st": store,
+            "id": pid, "n": name, "cat": "imp3d" if categorias.eh_imp3d(name) else cat, "st": store,
             "url": amazon.link(pid.split(":", 1)[1]) if store == "amazon" and "smid=" not in url else url, "img": img,
             # vendido pela própria loja: o site escreve "Vendido e entregue por <loja>"
             "seller": None if store in kabum.norm(seller).replace(".com.br", "") else

@@ -25,7 +25,7 @@ URL = "https://api-sg.aliexpress.com/sync"
 LOJAS_GRANDES = {"Magalu Store"}  # lojas oficiais de varejistas brasileiros dentro do AliExpress
 OFICIAL = re.compile(r"official|flagship|oficial", re.I)
 # categoria de 2º nível do AliExpress (second_level_category_id) -> categoria do site. "?" = decide pelo nome do
-# produto (categorias.classificar); o que não está aqui (capas, películas, câmeras, impressão 3D, cozinha...) fica de fora.
+# produto (categorias.classificar); o que não está aqui (capas, películas, câmeras, cozinha...) fica de fora; impressão 3D entra pelo nome (16/12).
 CATS = {
     701: "notebook", 702: "notebook", 70803003: "notebook", 200048142: "notebook",  # desktops, notebooks, mini PC
     200154144: "ssd", 200001074: "ssd",                                            # armazenamento
@@ -88,13 +88,14 @@ def _item(p):
     if not (OFICIAL.search(loja) or loja in LOJAS_GRANDES):
         return None
     sub = int(p.get("second_level_category_id") or 0)
-    if sub not in CATS:
+    nome0 = " ".join(str(p.get("product_title") or "").split())
+    if sub not in CATS and not categorias.eh_imp3d(nome0):  # 16/12: impressão 3D entra pelo nome
         return None
     if str(p.get("target_sale_price_currency") or "BRL") != "BRL":
         return None
     preco = _num(p.get("target_sale_price"))
     nome = " ".join(str(p.get("product_title") or "").split())
-    cat = CATS[sub]
+    cat = "imp3d" if categorias.eh_imp3d(nome) else CATS[sub]
     if cat == "?":  # o nome costuma começar pela marca ("UGREEN Hub USB-C..."): tenta também sem a 1ª palavra
         palavras = nome.split()
         cat = next((c for c in (categorias.classificar(" ".join(palavras[k:]), None) for k in (0, 1)) if c),

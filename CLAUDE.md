@@ -80,6 +80,13 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
 - `collector/coletar-pc.ps1`: o robô do PC. Fica numa cópia própria do repositório em
   `%LOCALAPPDATA%\MuquiranaTech\repo`, com log em `%LOCALAPPDATA%\MuquiranaTech\coleta.log`. Tarefa do Windows:
   "MuquiranaTech - Amazon". Para reinstalar: `-Instalar`.
+- **Impressão 3D** (categoria `imp3d`, 16/12, pedido do dono): impressoras 3D, filamentos (PLA, PETG, ABS, TPU...) e
+  resinas. `categorias.IMP3D`/`eh_imp3d()` (nome começando pelo tipo, ou pela marca Creality/Bambu Lab/Elegoo/Anycubic...
+  com "impressora 3d"/"filamento"/"resina"); peça solta (bico, hotend, mesa, correia...) e lâmpada de filamento ficam
+  fora. O `exportar` reclassifica produtos antigos pelo nome (estavam em "casa"/"perif"). Fontes: 6 buscas na watchlist
+  (impressora-3d, filamento-pla, filamento-petg, resina-impressora-3d, bambu-lab, creality) e o AliExpress aceita
+  impressão 3D pelo nome mesmo fora da lista `CATS`. Chip "Impressão 3D" no site, `VITRINE_CATS` (mínimo R$ 60) e
+  ícone neon `imp3d` (impressora imprimindo uma peça). Shopee: só se achar loja oficial (Creality/Bambu) com Shopee Mall.
 - `collector/watchlist.json`: `lojas` (nome, vendedores confiáveis, `not`, `pausa` e `max_busca` por loja; `catalogo` na KaBuM!) e 124 `buscas`
   comuns (`q`, `cat`, `must`, `not`, `max`), com ajustes por loja (ex.: `"amazon": {"must": [...]}` ou
   `{"skip": true}`). Antes de adicionar uma busca, teste o `search` + `pick` e confira se o produto bate com o nome.

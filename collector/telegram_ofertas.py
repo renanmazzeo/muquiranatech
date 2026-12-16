@@ -37,7 +37,7 @@ CAT = {"game": "Jogos", "console": "Consoles", "notebook": "Notebooks e PCs", "m
        "gpu": "Placa de vídeo", "cpu": "Processador", "mobo": "Placa-mãe", "ram": "Memória", "ssd": "SSD e HD",
        "fonte": "Fonte", "gab": "Gabinete e cooler", "celular": "Celulares", "tablet": "Tablets",
        "wear": "Relógios", "tv": "TVs", "rede": "Redes", "casa": "Casa inteligente", "audio": "Áudio",
-       "perif": "Periféricos"}
+       "perif": "Periféricos", "imp3d": "Impressão 3D"}
 
 
 def _dia(d):
@@ -207,14 +207,14 @@ ANTIGO = re.compile(r"\b(ps4|ps3|xbox one|xbox 360|wii u|3ds)\b")
 # ---------- curadoria do Instagram (12/12): só o que chama atenção de verdade ----------
 # O canal do Telegram mostra de tudo (só ordenado pela nota). Stories, Reels e carrossel usam esta "vitrine":
 # categoria que o público procura + marca relevante + preço que vale a pena + desconto de verdade.
-VITRINE_CATS = {"gpu", "cpu", "ram", "ssd", "mobo", "fonte", "monitor", "notebook", "console", "perif", "audio",
+VITRINE_CATS = {"imp3d", "gpu", "cpu", "ram", "ssd", "mobo", "fonte", "monitor", "notebook", "console", "perif", "audio",
                 "celular", "tablet", "wear", "tv", "game"}
 # marcas que o público reconhece (sem as genéricas de MARCAS, que valem para o canal)
 VITRINE_MARCAS = MARCAS - {"multilaser", "baseus", "ugreen", "cooler", "fire", "echo", "rise", "husky", "kabum",
                            "positivo", "intelbras", "tapo", "mercusys", "hikvision", "eufy", "tp-link", "tplink",
                            "pichau", "mancer", "pcyes", "havit", "qcy", "haylou", "fifine", "moto", "nothing", "honor",
                            "switch", "alexa"}  # "switch" pegava "Switch Blue" de teclado genérico
-VITRINE_MINIMO = {"perif": 80, "audio": 80, "celular": 400, "wear": 150, "tv": 300, "game": 15, "console": 60,
+VITRINE_MINIMO = {"imp3d": 60, "perif": 80, "audio": 80, "celular": 400, "wear": 150, "tv": 300, "game": 15, "console": 60,
                   "ssd": 150, "ram": 120}
 _CLIQ = None
 

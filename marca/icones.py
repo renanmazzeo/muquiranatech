@@ -86,6 +86,9 @@ ICONES["selo"] = ICONES["firmeza"]
 ICONES["upgrade"] = (  # placa de vídeo com 2 ventoinhas (12/12)
     ['M8 17h46a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H8z', 'M8 12v42', 'M17 47v6h24v-6'],
     ['C23 32 8.5', 'C43 32 8.5', 'M23 32V26.5M23 32l4.8 2.8M23 32l-4.8 2.8', 'M43 32V26.5M43 32l4.8 2.8M43 32l-4.8 2.8'])
+ICONES["imp3d"] = (  # impressora 3D imprimindo uma peça (16/12)
+    ['M10 9h44v6H10z', 'M14 15v39', 'M50 15v39', 'M7 54h50v4H7z', 'M19 45h26v4H19z', 'M25 20h14v9H25z', 'M29.5 29h5l-2.5 4z'],
+    ['M24 45l4.5-8h7l4.5 8', 'M39 24c6 0 7-7 13-7', 'M28 41h8'])
 ICONES["perifericos"] = (  # headset gamer com microfone (12/12)
     ['M12 36v-5a20 20 0 0 1 40 0v5', 'M9 35h7a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H9a3 3 0 0 1-3-3V38a3 3 0 0 1 3-3z',
      'M55 35h-7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h7a3 3 0 0 0 3-3V38a3 3 0 0 0-3-3z'],

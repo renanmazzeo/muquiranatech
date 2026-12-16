@@ -414,6 +414,12 @@
     {"q": "ryzen-7-5700x", "cat": "cpu", "must": ["processador", "5700"], "max": 3},
     {"q": "ryzen-7-5800x3d", "cat": "cpu", "must": ["processador", "5800x3d"], "max": 3},
     {"q": "core-i3-12100f", "cat": "cpu", "must": ["processador", "12100"], "max": 3},
-    {"q": "core-i5-13400f", "cat": "cpu", "must": ["processador", "13400"], "max": 3}
+    {"q": "core-i5-13400f", "cat": "cpu", "must": ["processador", "13400"], "max": 3},
+    {"q": "impressora-3d", "cat": "imp3d", "must": ["impressora 3d"], "not": ["bico", "mesa", "placa", "cabo", "extrusor", "hotend", "peca", "kit de"], "max": 25},
+    {"q": "filamento-pla", "cat": "imp3d", "must": ["filamento"], "not": ["lampada"], "max": 20},
+    {"q": "filamento-petg", "cat": "imp3d", "must": ["filamento"], "not": ["lampada"], "max": 10},
+    {"q": "resina-impressora-3d", "cat": "imp3d", "must": ["resina"], "max": 10},
+    {"q": "bambu-lab", "cat": "imp3d", "must": ["impressora 3d"], "max": 10},
+    {"q": "creality", "cat": "imp3d", "must": ["impressora 3d"], "max": 10}
   ]
 }
