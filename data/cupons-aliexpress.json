@@ -8,9 +8,8 @@
   "valor": 31.28,
   "pct": null,
   "produtos": [
-   "1005012976684122",
-   "1005013018100551",
-   "1005013029213534"
+   "1005011787209401",
+   "1005013018100551"
   ],
   "fonte": "aliexpress"
  },
@@ -91,7 +90,8 @@
   "produtos": [
    "1005012323930618",
    "1005012324710679",
-   "1005012348470573"
+   "1005012348470573",
+   "1005012944009007"
   ],
   "fonte": "aliexpress"
  },
@@ -120,6 +120,7 @@
    "1005002073439304",
    "1005002815922407",
    "1005003158256460",
+   "1005005024974979",
    "1005006784065626"
   ],
   "fonte": "aliexpress"
@@ -210,7 +211,6 @@
   "produtos": [
    "1005010279408693",
    "1005011656932187",
-   "1005012881492482",
    "1005012899877788"
   ],
   "fonte": "aliexpress"
@@ -346,6 +346,19 @@
  },
  {
   "loja": "aliexpress",
+  "codigo": "GEARBOX1",
+  "titulo": "R$ 31,28 de desconto em compras acima de R$ 31,30 (cupom da loja, pode acabar antes)",
+  "ate": "2026-12-27T22:59:59+08:00",
+  "minimo": 31.3,
+  "valor": 31.28,
+  "pct": null,
+  "produtos": [
+   "1005004674080897"
+  ],
+  "fonte": "aliexpress"
+ },
+ {
+  "loja": "aliexpress",
   "codigo": "GUJE5NMB40A1",
   "titulo": "R$ 18,76 de desconto em compras acima de R$ 312,70 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-27T22:59:59+08:00",
@@ -355,9 +368,9 @@
   "produtos": [
    "1005008713129885",
    "1005010327131569",
+   "1005013136450476",
    "1005013136536761",
-   "1005013362979466",
-   "1005013375154402"
+   "1005013362979466"
   ],
   "fonte": "aliexpress"
  },
@@ -378,7 +391,8 @@
    "1005008955081666",
    "1005009677030840",
    "1005010788147741",
-   "1005012140059464"
+   "1005012140059464",
+   "1005012637461404"
   ],
   "fonte": "aliexpress"
  },
@@ -408,13 +422,10 @@
   "pct": null,
   "produtos": [
    "1005010275402102",
-   "1005010280181001",
    "1005010726966696",
    "1005011786243906",
-   "1005012821683819",
    "1005013089903130",
-   "1005013337931170",
-   "1005013347872772"
+   "1005013337931170"
   ],
   "fonte": "aliexpress"
  },
@@ -500,6 +511,19 @@
  },
  {
   "loja": "aliexpress",
+  "codigo": "O9PFVTSE54O1",
+  "titulo": "R$ 12,51 de desconto em compras acima de R$ 12,50 (cupom da loja, pode acabar antes)",
+  "ate": "2026-12-20T23:59:59+08:00",
+  "minimo": 12.5,
+  "valor": 12.51,
+  "pct": null,
+  "produtos": [
+   "1005013002241388"
+  ],
+  "fonte": "aliexpress"
+ },
+ {
+  "loja": "aliexpress",
   "codigo": "ONUJ0OLRX2JF",
   "titulo": "R$ 100,08 de desconto em compras acima de R$ 938,20 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-29T22:59:59+08:00",
@@ -508,7 +532,8 @@
   "pct": null,
   "produtos": [
    "1005012417949190",
-   "1005013117238797"
+   "1005013117238797",
+   "1005013293459475"
   ],
   "fonte": "aliexpress"
  },
@@ -535,20 +560,8 @@
   "pct": null,
   "produtos": [
    "1005006166318981",
-   "1005012804685204"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "SCHARDPGQ",
-  "titulo": "R$ 93,82 de desconto em compras acima de R$ 437,80 (cupom da loja, pode acabar antes)",
-  "ate": "2027-01-01T23:59:59+08:00",
-  "minimo": 437.8,
-  "valor": 93.82,
-  "pct": null,
-  "produtos": [
-   "1005012690597704"
+   "1005012804685204",
+   "32696764096"
   ],
   "fonte": "aliexpress"
  },
@@ -616,21 +629,9 @@
   "produtos": [
    "1005005491874894",
    "1005007536797593",
-   "1005009121171000"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "TD118AH",
-  "titulo": "R$ 49,94 de desconto em compras acima de R$ 374,50 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-30T23:59:59+08:00",
-  "minimo": 374.5,
-  "valor": 49.94,
-  "pct": null,
-  "produtos": [
    "1005007982428935",
-   "1005008250666901"
+   "1005008250666901",
+   "1005009121171000"
   ],
   "fonte": "aliexpress"
  },
@@ -738,7 +739,19 @@
   "valor": 65.32,
   "pct": null,
   "produtos": [
-   "1005007575050737",
+   "1005007575050737"
+  ],
+  "fonte": "aliexpress"
+ },
+ {
+  "loja": "aliexpress",
+  "codigo": "Y1VKDB",
+  "titulo": "R$ 65,28 de desconto em compras acima de R$ 279,70 (cupom da loja, pode acabar antes)",
+  "ate": "2026-12-31T23:59:59+08:00",
+  "minimo": 279.7,
+  "valor": 65.28,
+  "pct": null,
+  "produtos": [
    "1005012778149428"
   ],
   "fonte": "aliexpress"
