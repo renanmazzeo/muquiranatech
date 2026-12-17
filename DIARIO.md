@@ -534,3 +534,8 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   lojas que fazem busca), AliExpress aceita impressão 3D pelo nome, curadoria do Instagram aceita a partir de R$ 60.
   Teste local: 12 produtos já existentes foram para "Impressão 3D" (testes `tests/test_imp3d.py`). Os novos chegam na
   próxima coleta; conferir na seguinte se os nomes e preços batem (5 amostras).
+
+## 17/12/2026: Mercado Livre afiliado aprovado (pelo celular)
+- O dono não tinha recebido e-mail, mas a "Central de afiliados e criadores" já abre no app (0 cliques, 0 pedidos):
+  o cadastro de afiliado está aprovado. Isso libera links de comissão, não a coleta de preços (ainda precisa da
+  aplicação de desenvolvedor em developers.mercadolivre.com.br, que travou em 26/11; tentar de novo).
