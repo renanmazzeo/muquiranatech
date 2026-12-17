@@ -10,7 +10,8 @@
   "produtos": [
    "1005011787209401",
    "1005012976684122",
-   "1005013018100551"
+   "1005013018100551",
+   "1005013029213534"
   ],
   "fonte": "aliexpress"
  },
@@ -97,19 +98,6 @@
  },
  {
   "loja": "aliexpress",
-  "codigo": "APRILBR",
-  "titulo": "R$ 6,23 de desconto em compras acima de R$ 6,20 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-26T22:59:59+08:00",
-  "minimo": 6.2,
-  "valor": 6.23,
-  "pct": null,
-  "produtos": [
-   "1005009383210882"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
   "codigo": "ASECAM662",
   "titulo": "R$ 31,15 de desconto em compras acima de R$ 623,00 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-30T22:59:59+08:00",
@@ -176,8 +164,7 @@
   "produtos": [
    "1005005821098684",
    "1005005896232973",
-   "1005010473793061",
-   "4001305804975"
+   "1005010473793061"
   ],
   "fonte": "aliexpress"
  },
@@ -252,7 +239,8 @@
   "valor": 498.47,
   "pct": null,
   "produtos": [
-   "1005005087069390"
+   "1005005087069390",
+   "1005013522753749"
   ],
   "fonte": "aliexpress"
  },
@@ -355,8 +343,8 @@
    "1005008713129885",
    "1005010327131569",
    "1005013136450476",
+   "1005013136536761",
    "1005013362979466",
-   "1005013366345655",
    "1005013375154402"
   ],
   "fonte": "aliexpress"
@@ -407,9 +395,10 @@
   "pct": null,
   "produtos": [
    "1005010275402102",
+   "1005010726966696",
    "1005011786243906",
    "1005012821683819",
-   "1005013337931170",
+   "1005013089903130",
    "1005013347872772"
   ],
   "fonte": "aliexpress"
@@ -515,6 +504,7 @@
   "valor": 12.46,
   "pct": null,
   "produtos": [
+   "1005012374543655",
    "1005013002241388"
   ],
   "fonte": "aliexpress"
@@ -529,20 +519,7 @@
   "pct": null,
   "produtos": [
    "1005012417949190",
-   "1005013117238797"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "RADIO6",
-  "titulo": "R$ 37,39 de desconto em compras acima de R$ 747,70 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-18T23:59:59+08:00",
-  "minimo": 747.7,
-  "valor": 37.39,
-  "pct": null,
-  "produtos": [
-   "32823347625"
+   "1005013293459475"
   ],
   "fonte": "aliexpress"
  },
@@ -556,7 +533,8 @@
   "pct": null,
   "produtos": [
    "1005006166318981",
-   "1005012804685204"
+   "1005012804685204",
+   "32696764096"
   ],
   "fonte": "aliexpress"
  },
@@ -675,14 +653,14 @@
  },
  {
   "loja": "aliexpress",
-  "codigo": "TD951AH",
-  "titulo": "R$ 62,31 de desconto em compras acima de R$ 62,30 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 62.3,
-  "valor": 62.31,
+  "codigo": "TD98M2",
+  "titulo": "R$ 124,62 de desconto em compras acima de R$ 124,60 (cupom da loja, pode acabar antes)",
+  "ate": "2026-12-30T23:59:59+08:00",
+  "minimo": 124.6,
+  "valor": 124.62,
   "pct": null,
   "produtos": [
-   "1005013535110120"
+   "1005006679894583"
   ],
   "fonte": "aliexpress"
  },
