@@ -8,7 +8,8 @@
   "valor": 30.97,
   "pct": null,
   "produtos": [
-   "1005011787209401"
+   "1005011787209401",
+   "1005013029213534"
   ],
   "fonte": "aliexpress"
  },
@@ -90,22 +91,10 @@
   "produtos": [
    "1005002073439304",
    "1005002815922407",
+   "1005003158256460",
    "1005005024974979",
    "1005006063986412",
    "1005006784065626"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "BOOMAX828",
-  "titulo": "R$ 37,16 de desconto em compras acima de R$ 619,40 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-29T22:59:59+08:00",
-  "minimo": 619.4,
-  "valor": 37.16,
-  "pct": null,
-  "produtos": [
-   "1005010149314647"
   ],
   "fonte": "aliexpress"
  },
@@ -119,19 +108,6 @@
   "pct": null,
   "produtos": [
    "1005006425341949"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "BRBLU90",
-  "titulo": "R$ 247,76 de desconto em compras acima de R$ 2.167,90 (cupom da loja, pode acabar antes)",
-  "ate": "2027-01-04T23:59:59+08:00",
-  "minimo": 2167.9,
-  "valor": 247.76,
-  "pct": null,
-  "produtos": [
-   "1005007943489903"
   ],
   "fonte": "aliexpress"
  },
@@ -257,7 +233,6 @@
    "1005005916008949",
    "1005005950115658",
    "1005005955511907",
-   "1005006226699278",
    "1005006244456513",
    "1005006257092996",
    "1005006356702381",
@@ -276,7 +251,6 @@
    "1005008154338694",
    "1005008393439495",
    "1005008455574108",
-   "1005008988741240",
    "1005009420766514",
    "1005009420846524",
    "1005009420901453",
@@ -336,7 +310,6 @@
   "valor": 64.62,
   "pct": null,
   "produtos": [
-   "1005006486265028",
    "1005006768285847",
    "1005007062284032",
    "1005007266689077",
@@ -358,7 +331,6 @@
   "valor": 46.16,
   "pct": null,
   "produtos": [
-   "1005010275402102",
    "1005010726966696",
    "1005011786243906",
    "1005013089903130"
@@ -463,34 +435,6 @@
  },
  {
   "loja": "aliexpress",
-  "codigo": "RETE01",
-  "titulo": "R$ 6,19 de desconto em compras acima de R$ 123,80 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-20T23:59:59+08:00",
-  "minimo": 123.8,
-  "valor": 6.19,
-  "pct": null,
-  "produtos": [
-   "1005006166318981",
-   "1005012804685204",
-   "32696764096"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "RETE05",
-  "titulo": "R$ 30,97 de desconto em compras acima de R$ 619,40 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-20T23:59:59+08:00",
-  "minimo": 619.4,
-  "valor": 30.97,
-  "pct": null,
-  "produtos": [
-   "32823347625"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
   "codigo": "ROSLEON20",
   "titulo": "R$ 24,92 de desconto em compras acima de R$ 24,90 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
@@ -513,8 +457,7 @@
   "pct": null,
   "produtos": [
    "1005012821683819",
-   "1005013337931170",
-   "1005013347872772"
+   "1005013337931170"
   ],
   "fonte": "aliexpress"
  },
@@ -610,7 +553,6 @@
    "1005005491874894",
    "1005007536797593",
    "1005007982428935",
-   "1005008250666901",
    "1005009121171000"
   ],
   "fonte": "aliexpress"
