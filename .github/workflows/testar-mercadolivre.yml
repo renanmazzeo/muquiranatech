@@ -94,7 +94,11 @@ jobs:
               print("   ", (it.get("title") or "")[:50], "| preço:", it.get("price"), "| de:", it.get("original_price"),
                     "| loja oficial:", it.get("official_store_id"), "| vendedor:", it.get("seller_id"))
               b = get("anúncio /items/bulk", "/items/bulk", ids=it_id)
-              for x in (b if isinstance(b, list) else []):
+              lista = b if isinstance(b, list) else (b or {}).get("results") or []
+              if lista:
+                  x0 = lista[0]
+                  print("    bulk chaves:", sorted(x0)[:25], "| body:", sorted((x0.get("body") or {}))[:40])
+              for x in lista:
                   bd = x.get("body") or {}
                   print("    bulk:", x.get("code"), "| preço:", bd.get("price"), "| loja oficial:", bd.get("official_store_id"), "| vendedor:", bd.get("seller_id"))
                   it = it or bd
