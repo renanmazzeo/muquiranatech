@@ -158,6 +158,20 @@
         {"path": "2084", "cat": "monitor", "fixa": true}
       ]
     },
+    "dell": {
+      "nome": "Dell",
+      "onde": "teste",
+      "_onde": "Em teste (19/12): falta conferir os preços e saber se a rede do GitHub passa (Akamai).",
+      "pausa": 3,
+      "vendedores_confiaveis": ["Dell"],
+      "not": ["recondicionado", "usado", "seminovo", "outlet"],
+      "buscas": [],
+      "catalogo": [
+        {"path": "notebooks/scr/laptop", "cat": "notebook", "fixa": true},
+        {"path": "desktops-e-all-in-one/scr/desktop", "cat": "notebook", "fixa": true},
+        {"path": "pc-accessories/ar/computer-monitors", "cat": "monitor", "fixa": true}
+      ]
+    },
     "lenovo": {
       "nome": "Lenovo",
       "lomadee": "Lenovo",
