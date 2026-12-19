@@ -539,3 +539,4 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - O dono não tinha recebido e-mail, mas a "Central de afiliados e criadores" já abre no app (0 cliques, 0 pedidos):
   o cadastro de afiliado está aprovado. Isso libera links de comissão, não a coleta de preços (ainda precisa da
   aplicação de desenvolvedor em developers.mercadolivre.com.br, que travou em 26/11; tentar de novo).
+- 19/12: Mercado Livre aprovou o app; secrets ML_* salvos pelo dono. Teste (token do app): catálogo, mais vendidos e categorias OK, mas nenhum caminho com preço (busca de anúncios, ofertas do produto e busca por loja oficial = 403; buy_box_winner vazio). Loja continua fora do site.
