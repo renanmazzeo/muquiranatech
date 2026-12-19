@@ -1,7 +1,17 @@
 # Teste rápido da API do Mercado Livre com as chaves do app (secrets ML_CLIENT_ID e ML_CLIENT_SECRET).
-# Mostra só o código de resposta de cada caminho da API e quantos itens vieram. Nunca imprime as chaves.
+# Mostra só o código de resposta de cada caminho da API e quantos itens vieram. Nunca imprime as chaves nem os tokens.
+# Sem "codigo": usa o token do APP (client_credentials). Com "codigo" (o TG-... que aparece no endereço depois que o
+# dono autoriza o app): troca pelo token de USUÁRIO e testa os mesmos caminhos (o código vale 1 vez e por 10 minutos).
 name: Testar Mercado Livre
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      codigo:
+        description: "Código TG-... da autorização (vazio = token do app)"
+        default: ""
+      redirect:
+        description: "Endereço de retorno cadastrado no app"
+        default: "https://muquiranatech.com.br"
 permissions:
   contents: read
 jobs:
@@ -15,6 +25,8 @@ jobs:
         env:
           ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
           ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+          ML_CODIGO: ${{ inputs.codigo }}
+          ML_REDIRECT: ${{ inputs.redirect }}
         run: |
           pip install -q requests
           python - <<'EOF'
@@ -23,13 +35,21 @@ jobs:
           H = {"User-Agent": "MuquiranaTech/1.0", "Accept": "application/json"}
           if not os.environ.get("ML_CLIENT_ID") or not os.environ.get("ML_CLIENT_SECRET"):
               raise SystemExit("Faltam os secrets ML_CLIENT_ID e ML_CLIENT_SECRET")
-          r = requests.post(f"{API}/oauth/token", headers=H, timeout=30, data={
-              "grant_type": "client_credentials",
-              "client_id": os.environ["ML_CLIENT_ID"], "client_secret": os.environ["ML_CLIENT_SECRET"]})
-          print("token:", r.status_code, (r.json().get("error") if r.status_code != 200 else "ok"))
+          dados = {"client_id": os.environ["ML_CLIENT_ID"], "client_secret": os.environ["ML_CLIENT_SECRET"]}
+          codigo = os.environ.get("ML_CODIGO", "").strip()
+          if codigo:
+              dados.update(grant_type="authorization_code", code=codigo, redirect_uri=os.environ["ML_REDIRECT"].strip())
+              print("modo: token de USUÁRIO (o dono autorizou o app)")
+          else:
+              dados.update(grant_type="client_credentials")
+              print("modo: token do APP")
+          r = requests.post(f"{API}/oauth/token", headers=H, timeout=30, data=dados)
+          j = r.json()
           if r.status_code != 200:
+              print("token:", r.status_code, j.get("error"), "-", j.get("message"))
               raise SystemExit(1)
-          A = {**H, "Authorization": "Bearer " + r.json()["access_token"]}
+          print("token: ok | permissões:", j.get("scope"), "| tem refresh_token:", bool(j.get("refresh_token")))
+          A = {**H, "Authorization": "Bearer " + j["access_token"]}
 
           def get(nome, path, **params):
               x = requests.get(API + path, headers=A, params=params, timeout=30)
@@ -43,31 +63,23 @@ jobs:
               print(f"{nome:28} {x.status_code}  itens={n}  {erro or ''}")
               return j if x.status_code == 200 else None
 
-          get("busca de anúncios", "/sites/MLB/search", q="rtx 3060", limit=5)
-          cat = get("busca no catálogo", "/products/search", status="active", site_id="MLB", q="rtx 3060")
-          if cat and cat.get("results"):
-              pid = cat["results"][0]["id"]
-              print("  1º do catálogo:", cat["results"][0].get("name"))
-              ofs = get("ofertas do produto", f"/products/{pid}/items")
-              if ofs and ofs.get("results"):
-                  o = ofs["results"][0]
-                  print("  preço:", o.get("price"), "| loja oficial:", o.get("official_store_id"), "| item:", o.get("item_id"))
-                  get("detalhe do anúncio", "/items", ids=o.get("item_id"))
+          busca = get("busca de anúncios", "/sites/MLB/search", q="rtx 3060", limit=5)
+          for o in ((busca or {}).get("results") or [])[:3]:
+              print("  ", o.get("title", "")[:60], "| preço:", o.get("price"), "| loja oficial:", o.get("official_store_id"))
+          get("busca só lojas oficiais", "/sites/MLB/search", q="galaxy", official_store="all", limit=3)
           hl = get("mais vendidos (celulares)", "/highlights/MLB/category/MLB1055")
-          ids = [c.get("id") for c in (hl or {}).get("content", [])][:3]
-          print("  tipos:", [c.get("type") for c in (hl or {}).get("content", [])][:5], ids)
+          ids = [c.get("id") for c in (hl or {}).get("content", []) if c.get("type") == "PRODUCT"][:3]
           for pid in ids:
               p = get("produto do catálogo", f"/products/{pid}")
-              if p:
-                  bb = p.get("buy_box_winner") or {}
-                  print("  ", (p.get("name") or "")[:60], "| preço:", bb.get("price"), "| loja oficial:", bb.get("official_store_id"),
-                        "| item:", bb.get("item_id"), "| perm:", p.get("permalink"))
-                  if bb.get("item_id"):
-                      it = get("anúncio (items/ID)", "/items/" + bb["item_id"])
-                      if it:
-                          print("   anúncio:", it.get("price"), it.get("original_price"), it.get("official_store_id"), it.get("condition"))
-                      get("preço do anúncio", f"/items/{bb['item_id']}/sale_price", context="channel_marketplace")
-          get("lojas oficiais (Samsung)", "/users/480263032/brands")
-          get("busca por loja oficial", "/sites/MLB/search", official_store_id=1929, limit=3)
-          get("categorias MLB", "/sites/MLB/categories")
+              bb = (p or {}).get("buy_box_winner") or {}
+              print("  ", ((p or {}).get("name") or "")[:60], "| preço buy box:", bb.get("price"), "| item:", bb.get("item_id"))
+              ofs = get("ofertas do produto", f"/products/{pid}/items")
+              for o in ((ofs or {}).get("results") or [])[:3]:
+                  print("   oferta:", o.get("price"), "| loja oficial:", o.get("official_store_id"), "| item:", o.get("item_id"))
+              item = bb.get("item_id") or next((o.get("item_id") for o in ((ofs or {}).get("results") or [])), None)
+              if item:
+                  it = get("anúncio (items/ID)", "/items/" + item)
+                  if it:
+                      print("   anúncio:", it.get("price"), "| de:", it.get("original_price"), "|", it.get("condition"), "|", it.get("permalink"))
+                  get("preço do anúncio", f"/items/{item}/sale_price", context="channel_marketplace")
           EOF
