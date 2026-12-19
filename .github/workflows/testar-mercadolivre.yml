@@ -9,6 +9,9 @@ on:
       codigo:
         description: "Código TG-... da autorização (vazio = token do app)"
         default: ""
+      itens:
+        description: "IDs ou links de anúncios para testar (ex.: MLB123456789), separados por espaço"
+        default: ""
       redirect:
         description: "Endereço de retorno cadastrado no app"
         default: "https://muquiranatech.com.br"
@@ -27,6 +30,7 @@ jobs:
           ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
           ML_CODIGO: ${{ inputs.codigo }}
           ML_REDIRECT: ${{ inputs.redirect }}
+          ML_ITENS: ${{ inputs.itens }}
         run: |
           pip install -q requests
           python - <<'EOF'
@@ -82,8 +86,10 @@ jobs:
                   print("     ", (q.get("name") or "")[:50], "| buy box:", bq.get("price"), "| loja oficial:", bq.get("official_store_id"), "| item:", bq.get("item_id"))
                   if bq.get("item_id"):
                       itens.append(bq["item_id"])
-          # 3) anúncio direto
-          for it_id in itens[:3]:
+          # 3) anúncio direto (os do input primeiro: aceita link inteiro, pega o MLB-123 ou item_id:MLB123)
+          import re
+          itens = ["MLB" + m for m in re.findall(r"MLB-?(\d{6,})", os.environ.get("ML_ITENS", ""))] + itens
+          for it_id in list(dict.fromkeys(itens))[:6]:
               it = get("anúncio /items/ID", "/items/" + it_id) or {}
               print("   ", (it.get("title") or "")[:50], "| preço:", it.get("price"), "| de:", it.get("original_price"),
                     "| loja oficial:", it.get("official_store_id"), "| vendedor:", it.get("seller_id"))
