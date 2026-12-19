@@ -540,3 +540,4 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   o cadastro de afiliado está aprovado. Isso libera links de comissão, não a coleta de preços (ainda precisa da
   aplicação de desenvolvedor em developers.mercadolivre.com.br, que travou em 26/11; tentar de novo).
 - 19/12: Mercado Livre aprovou o app; secrets ML_* salvos pelo dono. Teste (token do app): catálogo, mais vendidos e categorias OK, mas nenhum caminho com preço (busca de anúncios, ofertas do produto e busca por loja oficial = 403; buy_box_winner vazio). Loja continua fora do site.
+- 19/12: Mercado Livre com token de USUÁRIO (dono autorizou o app): mesmos 403 (busca, ofertas do produto, lojas oficiais) e sem buy_box. Preço não é liberado para app não certificado. Próximo: pedir acesso ao suporte de desenvolvedores do ML.
