@@ -85,13 +85,13 @@ SPEC = re.compile(r"(Processador|Sistema operacional|Placa gr[aá]fica|Mem[oó]r
 
 
 def _nome_config(familia, modelo, specs):
-    cpu = specs.get("Processador", "").split(",")[0]
+    cpu = re.match(r"[^,]*(?:,\s*(?=\d{4,5}[A-Z]*\b)[^,]*)?", specs.get("Processador", "")).group(0)  # "Core i7, 14700" também
     mem = specs.get("Memória") or specs.get("Memoria") or ""
     mem = re.sub(r"(\d+)\s*GB,?\s*", r"\1 GB ", mem).strip()
     arm = specs.get("Armazenamento", "")
     m = re.match(r"([\d.]+\s*[GT]B),?\s*(.*)", arm)
     arm = f"{m.group(2) or 'SSD'} {m.group(1)}".strip() if m else arm.replace("SSD de ", "SSD ")
-    gpu = re.search(r"(?:RTX|GTX|Radeon RX)\s?(?:PRO\s)?\w+(?:\sTi)?", specs.get("Placa grafica", ""))  # só placa dedicada
+    gpu = re.search(r"(?:RTX|GTX|Radeon RX)\s?(?:PRO\s)?\w+(?:\sTi)?", _limpa(specs.get("Placa grafica", "")))  # só placa dedicada
     tela = re.search(r'(\d+(?:,\d+)?)"', specs.get("Tela", ""))
     so = specs.get("Sistema operacional", "")
     so = "Linux" if "Linux" in so else so
@@ -128,7 +128,11 @@ def _familia(url, familia, img):
         out[code] = {"code": code, "name": _nome_config(familia, modelo, specs), "price": preco,
                      "list_price": max(lista, preco), "seller": "Dell", "img": img, "url": f"{base}/{code}",
                      "available": not esgotado, "offer_ends": None, "parc": _parcelas(txt, preco)}
-    return list(out.values())
+    unicos = {}  # a Dell repete a mesma configuração com outro código ("..._promo"): fica a mais barata
+    for it in out.values():
+        if it["name"] not in unicos or it["price"] < unicos[it["name"]]["price"]:
+            unicos[it["name"]] = it
+    return list(unicos.values())
 
 
 def catalogo(path, pausa=3.0, max_paginas=MAX_PAGINAS):
