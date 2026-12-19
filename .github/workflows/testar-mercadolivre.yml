@@ -93,7 +93,11 @@ jobs:
               it = get("anúncio /items/ID", "/items/" + it_id) or {}
               print("   ", (it.get("title") or "")[:50], "| preço:", it.get("price"), "| de:", it.get("original_price"),
                     "| loja oficial:", it.get("official_store_id"), "| vendedor:", it.get("seller_id"))
-              get("anúncio /items?ids=", "/items", ids=it_id)
+              b = get("anúncio /items/bulk", "/items/bulk", ids=it_id)
+              for x in (b if isinstance(b, list) else []):
+                  bd = x.get("body") or {}
+                  print("    bulk:", x.get("code"), "| preço:", bd.get("price"), "| loja oficial:", bd.get("official_store_id"), "| vendedor:", bd.get("seller_id"))
+                  it = it or bd
               if it.get("seller_id"):
                   get("busca por vendedor", "/sites/MLB/search", seller_id=it["seller_id"], limit=3)
           EOF
