@@ -77,7 +77,7 @@ jobs:
                        "functionality", "functionalities", "solution_type", "max_requests_per_hour", "notifications_mode") or "block" in k or "status" in k:
                   print(f"   app.{k} = {v}")
           print("   (campos do app:", [k for k in sorted(app) if "secret" not in k.lower()], ")")
- de várias categorias: guarda IDs de PRODUTO e de ANÚNCIO (ITEM)
+          # 1) mais vendidos de várias categorias: guarda IDs de PRODUTO e de ANÚNCIO (ITEM)
           prods, itens = [], []
           for cat in ("MLB1055", "MLB1648", "MLB1000", "MLB1144", "MLB1652", "MLB1002"):
               hl = get(f"mais vendidos {cat}", f"/highlights/MLB/category/{cat}")
