@@ -67,7 +67,17 @@ jobs:
               print(f"{nome:28} {x.status_code}  itens={n}  {erro or ''}")
               return j if x.status_code == 200 else None
 
-          # 1) mais vendidos de várias categorias: guarda IDs de PRODUTO e de ANÚNCIO (ITEM)
+          # 0) situação do app (só campos seguros; a resposta pode ter a chave secreta, que nunca é impressa)
+          app = get("situação do app", "/applications/" + os.environ["ML_CLIENT_ID"]) or {}
+          for k in sorted(app):
+              if "secret" in k.lower() or "token" in k.lower():
+                  continue
+              v = app[k]
+              if k in ("status", "blocked", "block", "blocked_reason", "reason", "certification_status", "active", "scopes",
+                       "functionality", "functionalities", "solution_type", "max_requests_per_hour", "notifications_mode") or "block" in k or "status" in k:
+                  print(f"   app.{k} = {v}")
+          print("   (campos do app:", [k for k in sorted(app) if "secret" not in k.lower()], ")")
+ de várias categorias: guarda IDs de PRODUTO e de ANÚNCIO (ITEM)
           prods, itens = [], []
           for cat in ("MLB1055", "MLB1648", "MLB1000", "MLB1144", "MLB1652", "MLB1002"):
               hl = get(f"mais vendidos {cat}", f"/highlights/MLB/category/{cat}")
