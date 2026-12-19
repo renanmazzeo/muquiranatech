@@ -63,23 +63,31 @@ jobs:
               print(f"{nome:28} {x.status_code}  itens={n}  {erro or ''}")
               return j if x.status_code == 200 else None
 
-          busca = get("busca de anúncios", "/sites/MLB/search", q="rtx 3060", limit=5)
-          for o in ((busca or {}).get("results") or [])[:3]:
-              print("  ", o.get("title", "")[:60], "| preço:", o.get("price"), "| loja oficial:", o.get("official_store_id"))
-          get("busca só lojas oficiais", "/sites/MLB/search", q="galaxy", official_store="all", limit=3)
-          hl = get("mais vendidos (celulares)", "/highlights/MLB/category/MLB1055")
-          ids = [c.get("id") for c in (hl or {}).get("content", []) if c.get("type") == "PRODUCT"][:3]
-          for pid in ids:
-              p = get("produto do catálogo", f"/products/{pid}")
-              bb = (p or {}).get("buy_box_winner") or {}
-              print("  ", ((p or {}).get("name") or "")[:60], "| preço buy box:", bb.get("price"), "| item:", bb.get("item_id"))
-              ofs = get("ofertas do produto", f"/products/{pid}/items")
-              for o in ((ofs or {}).get("results") or [])[:3]:
-                  print("   oferta:", o.get("price"), "| loja oficial:", o.get("official_store_id"), "| item:", o.get("item_id"))
-              item = bb.get("item_id") or next((o.get("item_id") for o in ((ofs or {}).get("results") or [])), None)
-              if item:
-                  it = get("anúncio (items/ID)", "/items/" + item)
-                  if it:
-                      print("   anúncio:", it.get("price"), "| de:", it.get("original_price"), "|", it.get("condition"), "|", it.get("permalink"))
-                  get("preço do anúncio", f"/items/{item}/sale_price", context="channel_marketplace")
+          # 1) mais vendidos de várias categorias: guarda IDs de PRODUTO e de ANÚNCIO (ITEM)
+          prods, itens = [], []
+          for cat in ("MLB1055", "MLB1648", "MLB1000", "MLB1144", "MLB1652", "MLB1002"):
+              hl = get(f"mais vendidos {cat}", f"/highlights/MLB/category/{cat}")
+              for c in (hl or {}).get("content", []):
+                  (itens if c.get("type") == "ITEM" else prods).append(c.get("id"))
+          print("  produtos:", len(prods), "| anúncios:", len(itens), itens[:3])
+          # 2) produto pai -> filhos (cada versão) com buy_box_winner
+          for pid in prods[:4]:
+              p = get("produto", f"/products/{pid}") or {}
+              bb = p.get("buy_box_winner") or {}
+              filhos = p.get("children_ids") or []
+              print("  ", (p.get("name") or "")[:50], "| status:", p.get("status"), "| buy box:", bb.get("price"), "| filhos:", len(filhos))
+              for fid in filhos[:2]:
+                  q = get("  produto filho", f"/products/{fid}") or {}
+                  bq = q.get("buy_box_winner") or {}
+                  print("     ", (q.get("name") or "")[:50], "| buy box:", bq.get("price"), "| loja oficial:", bq.get("official_store_id"), "| item:", bq.get("item_id"))
+                  if bq.get("item_id"):
+                      itens.append(bq["item_id"])
+          # 3) anúncio direto
+          for it_id in itens[:3]:
+              it = get("anúncio /items/ID", "/items/" + it_id) or {}
+              print("   ", (it.get("title") or "")[:50], "| preço:", it.get("price"), "| de:", it.get("original_price"),
+                    "| loja oficial:", it.get("official_store_id"), "| vendedor:", it.get("seller_id"))
+              get("anúncio /items?ids=", "/items", ids=it_id)
+              if it.get("seller_id"):
+                  get("busca por vendedor", "/sites/MLB/search", seller_id=it["seller_id"], limit=3)
           EOF
