@@ -545,3 +545,15 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - 19/12: Mercado Livre com "Publicação e sincronização" em LEITURA E ESCRITA (publish-sync:/read-write no token de usuário): /items/ID e /items/bulk continuam 403 "forbidden" por anúncio. Configuração esgotada; só o suporte do ML libera. Dono deve voltar a permissão para somente leitura.
 - 19/12: /applications/ID do app ML: active, blocked=False, partial_blocked=False, review_status APPROVED, certification_status not_certified, 18.000 req/h. Não está bloqueado: a trava de /items e /search é da política do ML para app não certificado/só leitura.
 - 19/12: o chamado ao suporte de devs do ML é "exclusivo para integradores certificados pelo Developer Partner Program": app não certificado não consegue abrir chamado. Mercado Livre volta para ESPERA (sem caminho oficial para preço agora).
+
+## 19/12/2026: loja da Dell no site (pelo PC)
+- O dono pediu a Dell porque ela não depende de aprovação de afiliado. Novo `collector/dell.py`: notebooks, desktops e monitores,
+  um produto por configuração, com link direto. Roda no GitHub (`"onde": "github"`), sem comissão.
+- Teste na rede do GitHub: 128 produtos (41 notebooks, 15 desktops, 72 monitores). A página 2 dos desktops dá erro 500 na própria
+  Dell; ficamos com a página 1.
+- Preços conferidos na ficha, 7 de 7 iguais: Dell 14 (R$ 7.467,98), Alienware 15 (7.998,94), Alienware 16 Aurora (12.098,95), Dell Slim
+  (6.899,04), Dell Pro Slim (9.556,60), monitores U2725QE (6.299,01) e S3425DW (4.159,00).
+- Atenção: a Dell usa proteção contra robôs (Akamai), que recusou o GitHub em 26/11. Se voltar a recusar, não contornar: os
+  produtos saem do site sozinhos depois de 36 h.
+- `/ir` (contador de cliques) agora aceita dell.com. Falta conferir a Dell no data.js depois da próxima coleta.
+- Cupom DELL5 (5%) aparece na ficha de alguns modelos: não incluído no preço.

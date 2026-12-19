@@ -160,8 +160,8 @@
     },
     "dell": {
       "nome": "Dell",
-      "onde": "teste",
-      "_onde": "Em teste (19/12): falta conferir os preços e saber se a rede do GitHub passa (Akamai).",
+      "onde": "github",
+      "_onde": "Passou na rede do GitHub em 19/12 (128 produtos). Usa Akamai: se voltar o Access Denied, não contornar.",
       "pausa": 3,
       "vendedores_confiaveis": ["Dell"],
       "not": ["recondicionado", "usado", "seminovo", "outlet"],

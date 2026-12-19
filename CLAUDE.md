@@ -272,7 +272,8 @@ Preço normal = mediana dos preços de 31 a 90 dias atrás (`BF` em `index.html`
 | Shopee | ✅ `collector/shopee.py`: API de afiliados (GraphQL, secrets `SHOPEE_APP_ID`/`SHOPEE_SECRET`; o App ID tem 11 dígitos). Só a lista fechada `LOJAS` de lojas oficiais de tecnologia com selo Shopee Mall (shopType 1); sem produtos com variação de preço; link = `offerLink`. A API dá o preço CHEIO (o dono conferiu 4 de 4 na página, 01/12); no Pix a Shopee dá desconto extra que a API não informa, por isso o site mostra "preço cheio · no Pix pode sair mais barato" (`STORES.shopee.pixExtra`). "System Error" 10000 é passageiro (3 tentativas). ~1.000 produtos, comissão 3-16% |
 | Shopinfo | ❌ Shopify limita robôs (429 depois de 3-4 acessos); deep link da Lomadee funciona: só com feed oficial |
 | Xbox Store | ✅ `collector/xbox.py` (navegador, job `coletar-navegador`), 20 jogos, 5 preços conferidos (26/11) |
-| Apple, Dell | ⏳ responderam à sondagem de 26/11 no GitHub; coletores pendentes (tarefa 5d); Apple deixada de lado |
+| Dell | ✅ `collector/dell.py` (19/12): páginas públicas de categoria; notebooks e desktops abrem a página do modelo (`/spd/`), que lista todas as configurações, e cada uma vira um produto com link direto; preço "à vista no PIX", parcelamento da própria página. 128 produtos (41 notebooks, 15 desktops, 72 monitores), 7 de 7 preços iguais à ficha. Usa Akamai: o GitHub levou Access Denied em 26/11 e passou em 19/12; se voltar a bloquear, não contornar (navegador automático leva 403). Sem afiliado |
+| Apple | ⏸️ deixada de lado (26/11) |
 | Magalu, Casas Bahia, Pichau, Terabyte, Nuuvem, LG | ❌ 403/captcha para robôs (Pichau/Terabyte só abrem no PC com navegador). Não burlar: só por afiliados/feeds oficiais (Awin em análise; Lomadee tem TeraByte e Lenovo, sem feed de produtos) |
 
 ## Infra

@@ -8,8 +8,8 @@
   produto, com link direto para ela (/spd/<modelo>/<código>, que abre já com a configuração e o preço certos).
 Preço = "à vista no PIX" (igual ao "Preço da Dell" nos testes de 19/12/2026); "de" = preço riscado, quando existe.
 robots.txt: /search e /pdr/ proibidos, e filtros com vírgula em /ar/; as listas e as páginas /spd/ e /apd/ são
-permitidas. A Dell usa a Akamai: na rede do GitHub a página às vezes vem "Access Denied" (nov/2026), por isso a loja
-é coletada pelo PC do dono ("onde": "pc"). Página bloqueada = `Blocked` (nunca tentamos contornar).
+permitidas. A Dell usa a Akamai: em nov/2026 o GitHub recebeu "Access Denied"; em 19/12/2026 passou (128 produtos).
+Página bloqueada = `Blocked`: a loja para por ali e nunca tentamos contornar. Navegador automático leva 403: só requests.
 """
 import html
 import re
@@ -46,7 +46,8 @@ def _texto(h):
 
 
 def _limpa(s):
-    s = re.sub(r"[®™©]|\((?:R|TM)\)", "", s or "")
+    s = re.sub(r"[®™©\u00ad]|\((?:R|TM)\)", "", s or "")  # \u00ad = hífen invisível
+    s = re.sub(r"^\s*Novo\s+", "", s)
     return re.sub(r"\s+", " ", s).strip(" ,")
 
 

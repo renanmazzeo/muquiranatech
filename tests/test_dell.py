@@ -35,6 +35,10 @@ class TestDell(unittest.TestCase):
                               "Placa grafica": "NVIDIA® GeForce RTX™ 5080, 16 GB GDDR7", "Memória": "32 GB, DDR5"})
         self.assertEqual(n, "PC Gamer Alienware ACT1250 - Intel Core Ultra 9 285K, RTX 5080, 32 GB DDR5")
 
+    def test_limpa_nome(self):
+        self.assertEqual(dell._limpa("Novo Notebook Gamer Alienware™ 15"), "Notebook Gamer Alienware 15")
+        self.assertEqual(dell._limpa("Monitor Dell Pro 20 \u00ad- E2026H"), "Monitor Dell Pro 20 - E2026H")
+
     def test_monitor(self):
         it = dell._simples(dell._cartoes(MONITOR)[0])
         self.assertEqual((it["code"], it["name"], it["price"]), ("se1", "Monitor Dell 24 - SE1", 1338.99))
