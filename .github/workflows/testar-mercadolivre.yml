@@ -53,5 +53,21 @@ jobs:
                   o = ofs["results"][0]
                   print("  preço:", o.get("price"), "| loja oficial:", o.get("official_store_id"), "| item:", o.get("item_id"))
                   get("detalhe do anúncio", "/items", ids=o.get("item_id"))
-          get("mais vendidos (celulares)", "/highlights/MLB/category/MLB1055")
+          hl = get("mais vendidos (celulares)", "/highlights/MLB/category/MLB1055")
+          ids = [c.get("id") for c in (hl or {}).get("content", [])][:3]
+          print("  tipos:", [c.get("type") for c in (hl or {}).get("content", [])][:5], ids)
+          for pid in ids:
+              p = get("produto do catálogo", f"/products/{pid}")
+              if p:
+                  bb = p.get("buy_box_winner") or {}
+                  print("  ", (p.get("name") or "")[:60], "| preço:", bb.get("price"), "| loja oficial:", bb.get("official_store_id"),
+                        "| item:", bb.get("item_id"), "| perm:", p.get("permalink"))
+                  if bb.get("item_id"):
+                      it = get("anúncio (items/ID)", "/items/" + bb["item_id"])
+                      if it:
+                          print("   anúncio:", it.get("price"), it.get("original_price"), it.get("official_store_id"), it.get("condition"))
+                      get("preço do anúncio", f"/items/{bb['item_id']}/sale_price", context="channel_marketplace")
+          get("lojas oficiais (Samsung)", "/users/480263032/brands")
+          get("busca por loja oficial", "/sites/MLB/search", official_store_id=1929, limit=3)
+          get("categorias MLB", "/sites/MLB/categories")
           EOF
