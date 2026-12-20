@@ -329,14 +329,9 @@ def main():
     print(f"{saida} | {nome_tipo} | {len(usados)} produto(s)")
     if "--enviar" in sys.argv:
         import requests
-        api = f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/"
-        with open(saida, "rb") as f:
-            rotulo = next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--rotulo=")), f"Reel ({nome_tipo})")
-            requests.post(api + "sendVideo", data={"chat_id": os.environ["TELEGRAM_DONO"], "caption": f"🎬 {rotulo}\nInstagram e TikTok: escolha uma música em alta no app. As legendas vêm a seguir.",
-                                                   "supports_streaming": "true", "width": 1080, "height": 1920}, files={"video": (saida.name, f, "video/mp4")}, timeout=180).raise_for_status()
-        for t in ("📸 INSTAGRAM\n\n" + texto, "🎵 TIKTOK\n\n" + legenda_tiktok(texto)):
-            requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": t,
-                          "link_preview_options": {"is_disabled": True}}, timeout=60).raise_for_status()
+        import telegram_dono
+        rotulo = next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--rotulo=")), f"Reel ({nome_tipo})")
+        telegram_dono.enviar_video(str(saida), rotulo, texto, legenda_tiktok(texto))
         print("enviado ao dono")
 
 

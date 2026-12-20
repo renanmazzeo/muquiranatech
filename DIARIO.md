@@ -557,3 +557,9 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   produtos saem do site sozinhos depois de 36 h.
 - `/ir` (contador de cliques) agora aceita dell.com. Falta conferir a Dell no data.js depois da próxima coleta.
 - Cupom DELL5 (5%) aparece na ficha de alguns modelos: não incluído no preço.
+
+## 20/12/2026: botão "Publicar no Instagram" (pelo celular)
+- O dono quis delegar as postagens; escolheu o semiautomático: cada Reel do cardápio chega com o botão
+  "📸 Publicar no Instagram" na legenda; tocou, o robô publica pela API oficial e avisa. Detalhes no CLAUDE.md.
+- Falta o dono: conta comercial no Instagram, app na Meta (developers.facebook.com, caso de uso Instagram, login do
+  Instagram), gerar o token e pôr os secrets IG_TOKEN e IG_USER_ID no GitHub; depois rodar o "Robô de alertas".

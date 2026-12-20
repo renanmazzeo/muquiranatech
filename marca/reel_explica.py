@@ -119,13 +119,8 @@ def main():
     (SAIDA / "reel-como-funciona-legenda.txt").write_text(LEGENDA, encoding="utf-8")
     print(saida)
     if "--enviar" in sys.argv:
-        import requests
-        api = f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/"
-        with open(saida, "rb") as f:
-            requests.post(api + "sendVideo", data={"chat_id": os.environ["TELEGRAM_DONO"], "supports_streaming": "true",
-                                                   "caption": "🎬 Reel explicativo (serve para Reel e Story). Legenda na próxima mensagem."},
-                          files={"video": (saida.name, f, "video/mp4")}, timeout=180).raise_for_status()
-        requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": LEGENDA}, timeout=60).raise_for_status()
+        import telegram_dono
+        telegram_dono.enviar_video(str(saida), "Explicativo: como funciona o Muquirana", LEGENDA)
 
 
 if __name__ == "__main__":

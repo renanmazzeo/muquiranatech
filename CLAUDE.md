@@ -182,6 +182,18 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   (Workers Scripts + D1, Edit), `TELEGRAM_BOT_TOKEN`; variável `CLOUDFLARE_ACCOUNT_ID`. Com o webhook ligado,
   `getUpdates` (modo `chats` do telegram_ofertas) não funciona mais. Privacidade: seção "Alertas de preço" em privacidade.html.
 
+## Publicar no Instagram pelo botão do Telegram (semiautomático, 20/12)
+- `marca/telegram_dono.enviar_video()` (usado por reels.py, reels_explicativos.py, reel_site.py e reel_explica.py)
+  manda o vídeo ao dono e, como resposta a ele, a legenda do Instagram com o botão "📸 Publicar no Instagram"
+  (callback `ig`) e depois a do TikTok. No `alertas/worker.js`: `publicarInstagram()` cria o Reel pela API oficial
+  (Instagram API com login do Instagram, `graph.instagram.com`, conta COMERCIAL, app próprio sem revisão da Meta);
+  o Instagram baixa o vídeo de `/v/<file_id>?k=<assinatura>` (o Worker repassa o arquivo do Telegram, até 20 MB);
+  o cron de 1 em 1 min (`scheduled` → `verificarFila()`) publica quando o status fica FINISHED e troca o botão por
+  "✅ Publicado" (link) ou "🔁 Deu erro". Tabelas `ig_fila` e `ig_config` no D1. Token: secrets `IG_TOKEN` e
+  `IG_USER_ID` no GitHub (o dono põe; o `alertas.yml` passa ao Worker); `renovarToken()` renova toda semana e guarda o
+  novo no D1 (ligado ao token de origem: se o dono trocar o secret, o novo passa a valer). Só o DONO pode apertar.
+  Limites da API: sem música em alta (o dono escolhe postar à mão quando quiser música) e sem figurinha de link em story.
+
 ## Contador de cliques (sem dados pessoais)
 - Tabela `cliques` (dia, produto, loja, origem, n) no D1 dos alertas. O Worker recebe `POST /clique` {p, o}.
 - **Robôs não contam** (13/12): `functions/ir.js` trata como robô quem chega sem `Accept-Language` ou com user-agent de

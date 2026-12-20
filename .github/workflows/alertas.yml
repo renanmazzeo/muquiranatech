@@ -19,6 +19,8 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}         # publicar Reels pelo botão do Telegram (20/12)
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
     defaults:
       run:
         working-directory: alertas
@@ -45,6 +47,17 @@ jobs:
           echo -n "$TELEGRAM_BOT_TOKEN" | npx -y wrangler@4 secret put TELEGRAM_BOT_TOKEN
           echo -n "$TELEGRAM_BOT_TOKEN" | sha256sum | cut -c1-40 | tr -d '\n' | npx -y wrangler@4 secret put WEBHOOK_SECRET
           echo -n "$TELEGRAM_DONO" | npx -y wrangler@4 secret put DONO  # só o dono recebe o /cliques
+          sub=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain')
+          echo -n "https://muquirana-alertas.$sub.workers.dev" | npx -y wrangler@4 secret put SELF_URL
+          # Instagram (botão "Publicar no Instagram"): só se o dono já pôs os secrets
+          if [ -n "$IG_TOKEN" ] && [ -n "$IG_USER_ID" ]; then
+            echo -n "$IG_TOKEN" | npx -y wrangler@4 secret put IG_TOKEN
+            echo -n "$IG_USER_ID" | npx -y wrangler@4 secret put IG_USER_ID
+            echo "Instagram ligado"
+          else
+            echo "Instagram ainda sem IG_TOKEN/IG_USER_ID"
+          fi
       - name: Apontar o robô do Telegram para o Worker
         run: |
           sub=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \

@@ -32,3 +32,13 @@ create table if not exists vendas (
   status text,                     -- pendente, confirmada, cancelada
   visto text                       -- quando o robô viu pela 1ª vez
 );
+
+-- Publicar no Instagram pelo botão do Telegram (20/12): fila dos Reels enviados e o token atual (renovado sozinho).
+create table if not exists ig_fila (
+  container text primary key,      -- id do contêiner de mídia na API do Instagram
+  chat_id integer not null,
+  msg_id integer not null,         -- mensagem da legenda (onde fica o botão)
+  criado text not null,
+  status text not null             -- enviando, publicado, erro
+);
+create table if not exists ig_config (k text primary key, v text);

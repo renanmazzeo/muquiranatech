@@ -80,9 +80,116 @@ async function listar(env, chat) {
     { reply_markup: { inline_keyboard: botoes } });
 }
 
+
+// ---------- Publicar no Instagram pelo botão do Telegram (20/12, "semiautomático") ----------
+// O robô dos Reels (GitHub) manda o vídeo ao dono e, respondendo a ele, a legenda do Instagram com o botão
+// "📸 Publicar no Instagram" (callback "ig"). Ao tocar, este Worker cria o Reel pela API oficial (Instagram Login):
+// o Instagram baixa o vídeo de /v/<file_id> (este Worker repassa o arquivo do Telegram, com assinatura) e o cron de
+// 1 em 1 minuto publica quando ficar pronto e avisa o dono. O token (60 dias) é renovado sozinho toda semana.
+const IG = "https://graph.instagram.com/v22.0";
+
+async function assinar(env, txt) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env.TELEGRAM_BOT_TOKEN + "|ig|" + txt));
+  return [...new Uint8Array(h)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function igToken(env) {
+  // o token do secret vale até ser trocado; depois de renovado, o novo fica no D1 (ligado ao secret de origem)
+  const origem = (await assinar(env, env.IG_TOKEN || "")).slice(0, 12);
+  const r = await env.DB.prepare("select v from ig_config where k = ?").bind("token:" + origem).first();
+  return (r && r.v) || env.IG_TOKEN;
+}
+
+async function igApi(env, caminho, params = {}, metodo = "POST") {
+  const q = new URLSearchParams({ ...params, access_token: await igToken(env) });
+  const r = await fetch(metodo === "GET" ? `${IG}/${caminho}?${q}` : `${IG}/${caminho}`,
+    metodo === "GET" ? {} : { method: "POST", body: q });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+  return j;
+}
+
+async function publicarInstagram(env, q) {
+  const chat = q.message.chat.id;
+  if (!env.DONO || String(chat) !== String(env.DONO)) return tg(env, "answerCallbackQuery", { callback_query_id: q.id });
+  if (!env.IG_TOKEN || !env.IG_USER_ID) {
+    return tg(env, "answerCallbackQuery", { callback_query_id: q.id, show_alert: true,
+      text: "Falta ligar o Instagram: os secrets IG_TOKEN e IG_USER_ID ainda não estão no GitHub." });
+  }
+  const video = q.message.reply_to_message && q.message.reply_to_message.video;
+  if (!video) return tg(env, "answerCallbackQuery", { callback_query_id: q.id, show_alert: true, text: "Não achei o vídeo desta legenda." });
+  if (video.file_size && video.file_size > 20e6) {
+    return tg(env, "answerCallbackQuery", { callback_query_id: q.id, show_alert: true, text: "Vídeo maior que 20 MB: poste à mão." });
+  }
+  const ja = await env.DB.prepare("select status from ig_fila where chat_id = ? and msg_id = ?").bind(chat, q.message.message_id).first();
+  if (ja && ja.status !== "erro") return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Esse Reel já foi enviado." });
+  const legenda = (q.message.text || "").replace(/^📸 INSTAGRAM\s*/, "").trim().slice(0, 2200);
+  const base = new URL(env.SELF_URL || "https://muquirana-alertas.workers.dev");
+  const videoUrl = `${base.origin}/v/${encodeURIComponent(video.file_id)}?k=${await assinar(env, video.file_id)}`;
+  await tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Enviando ao Instagram…" });
+  try {
+    const c = await igApi(env, `${env.IG_USER_ID}/media`, { media_type: "REELS", video_url: videoUrl, caption: legenda, share_to_feed: "true" });
+    await env.DB.prepare("insert or replace into ig_fila (container, chat_id, msg_id, criado, status) values (?, ?, ?, ?, 'enviando')")
+      .bind(c.id, chat, q.message.message_id, new Date().toISOString()).run();
+    await tg(env, "editMessageReplyMarkup", { chat_id: chat, message_id: q.message.message_id,
+      reply_markup: { inline_keyboard: [[{ text: "⏳ Enviando ao Instagram… (1 a 3 min)", callback_data: "nada" }]] } });
+  } catch (e) {
+    await enviar(env, chat, "❌ O Instagram recusou o envio: " + esc(e.message), { reply_parameters: { message_id: q.message.message_id } });
+  }
+}
+
+async function verificarFila(env) {
+  if (!env.IG_TOKEN || !env.IG_USER_ID) return;
+  const { results } = await env.DB.prepare("select * from ig_fila where status = 'enviando'").all();
+  for (const f of results) {
+    const botao = (texto, extra) => tg(env, "editMessageReplyMarkup", { chat_id: f.chat_id, message_id: f.msg_id,
+      reply_markup: { inline_keyboard: [[{ text: texto, ...extra }]] } });
+    try {
+      const st = await igApi(env, f.container, { fields: "status_code" }, "GET");
+      if (st.status_code === "FINISHED") {
+        const pub = await igApi(env, `${env.IG_USER_ID}/media_publish`, { creation_id: f.container });
+        let link = "https://www.instagram.com/muquiranatech/";
+        try { link = (await igApi(env, pub.id, { fields: "permalink" }, "GET")).permalink || link; } catch (e) { /* sem link */ }
+        await env.DB.prepare("update ig_fila set status = 'publicado' where container = ?").bind(f.container).run();
+        await botao("✅ Publicado: ver no Instagram", { url: link });
+      } else if (st.status_code === "ERROR" || st.status_code === "EXPIRED" || Date.now() - Date.parse(f.criado) > 30 * 60e3) {
+        await env.DB.prepare("update ig_fila set status = 'erro' where container = ?").bind(f.container).run();
+        await botao("🔁 Deu erro: tocar para tentar de novo", { callback_data: "ig" });
+      }
+    } catch (e) {
+      console.log("fila ig", e.message);
+    }
+  }
+}
+
+async function renovarToken(env) {
+  if (!env.IG_TOKEN) return;
+  const origem = (await assinar(env, env.IG_TOKEN)).slice(0, 12);
+  const ult = await env.DB.prepare("select v from ig_config where k = ?").bind("renovado:" + origem).first();
+  if (ult && Date.now() - Date.parse(ult.v) < 7 * 864e5) return;
+  const r = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(await igToken(env))}`);
+  const j = await r.json();
+  if (!j.access_token) return console.log("token ig não renovado", JSON.stringify(j).slice(0, 200));
+  await env.DB.batch([
+    env.DB.prepare("insert or replace into ig_config (k, v) values (?, ?)").bind("token:" + origem, j.access_token),
+    env.DB.prepare("insert or replace into ig_config (k, v) values (?, ?)").bind("renovado:" + origem, new Date().toISOString()),
+  ]);
+}
+
+// o Instagram baixa o vídeo daqui: repassa o arquivo que está no Telegram (só com a assinatura certa)
+async function repassarVideo(env, fileId, k) {
+  if (!fileId || k !== await assinar(env, fileId)) return new Response("", { status: 403 });
+  const f = await tg(env, "getFile", { file_id: fileId });
+  if (!f.ok) return new Response("", { status: 404 });
+  const r = await fetch(`https://api.telegram.org/file/bot${env.TELEGRAM_BOT_TOKEN}/${f.result.file_path}`);
+  return new Response(r.body, { status: r.status, headers: { "content-type": "video/mp4" } });
+}
+
 async function tratar(env, u) {
   if (u.callback_query) {
     const q = u.callback_query, chat = q.message.chat.id;
+    if (q.data === "ig") return publicarInstagram(env, q);
+    if (q.data === "nada") return tg(env, "answerCallbackQuery", { callback_query_id: q.id });
     if ((q.data || "").startsWith("del:")) {
       await env.DB.prepare("delete from alertas where chat_id = ? and produto = ?").bind(chat, q.data.slice(4)).run();
       await tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Alerta removido" });
@@ -178,10 +285,17 @@ export default {
       ctx.waitUntil(contar(env, d.p, d.o).catch((e) => console.log("clique", e && e.message)));
       return new Response("", { status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
     }
+    if (req.method === "GET" && url.pathname.startsWith("/v/")) {
+      return repassarVideo(env, decodeURIComponent(url.pathname.slice(3)), url.searchParams.get("k"));
+    }
     if (req.method !== "POST" || url.pathname !== "/tg") return new Response("MuquiranaTech", { status: 200 });
     if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) return new Response("", { status: 403 });
     const u = await req.json();
     ctx.waitUntil(tratar(env, u).catch((e) => console.log("erro", e && e.stack)));
     return new Response("ok");
+  },
+  // de 1 em 1 minuto: publica os Reels que o Instagram terminou de processar; 1x por semana renova o token
+  async scheduled(evento, env, ctx) {
+    ctx.waitUntil(verificarFila(env).then(() => renovarToken(env)).catch((e) => console.log("cron", e && e.message)));
   },
 };

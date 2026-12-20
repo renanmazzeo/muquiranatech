@@ -9,3 +9,7 @@ workers_dev = true
 binding = "DB"
 database_name = "muquirana-alertas"
 database_id = "DATABASE_ID"
+
+# de 1 em 1 minuto: publica no Instagram os Reels que terminaram de processar (botão do Telegram, 20/12)
+[triggers]
+crons = ["* * * * *"]

@@ -325,16 +325,9 @@ def main():
     insta, tiktok = legendas(n)
     print(saida)
     if "--enviar" in sys.argv:
-        import requests
-        api = f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/"
+        import telegram_dono
         rot = next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--rotulo=")), "Explicativo")
-        with open(saida, "rb") as f:
-            requests.post(api + "sendVideo", data={"chat_id": os.environ["TELEGRAM_DONO"], "supports_streaming": "true",
-                          "width": 1080, "height": 1920, "duration": int(v["dur"]),
-                          "caption": f"🎬 {rot}\nInstagram e TikTok: escolha uma música em alta no app. As legendas vêm a seguir."},
-                          files={"video": (saida.name, f, "video/mp4")}, timeout=180).raise_for_status()
-        for t in ("📸 INSTAGRAM\n\n" + insta, "🎵 TIKTOK\n\n" + tiktok):
-            requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": t}, timeout=60).raise_for_status()
+        telegram_dono.enviar_video(str(saida), rot, insta, tiktok, duracao=v["dur"])
         print("enviado ao dono")
 
 
