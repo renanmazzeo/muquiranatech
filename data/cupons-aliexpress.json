@@ -199,20 +199,6 @@
  },
  {
   "loja": "aliexpress",
-  "codigo": "FAFA98WQ",
-  "titulo": "R$ 305,36 de desconto em compras acima de R$ 1.221,40 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 1221.4,
-  "valor": 305.36,
-  "pct": null,
-  "produtos": [
-   "1005008423624165",
-   "1005009252507050"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
   "codigo": "FERN99WQ",
   "titulo": "R$ 488,57 de desconto em compras acima de R$ 1.832,10 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-31T23:59:59+08:00",
@@ -220,8 +206,7 @@
   "valor": 488.57,
   "pct": null,
   "produtos": [
-   "1005005087069390",
-   "1005013522753749"
+   "1005005087069390"
   ],
   "fonte": "aliexpress"
  },
@@ -305,6 +290,19 @@
  },
  {
   "loja": "aliexpress",
+  "codigo": "GEARBOX",
+  "titulo": "R$ 30,54 de desconto em compras acima de R$ 30,60 (cupom da loja, pode acabar antes)",
+  "ate": "2027-01-24T23:59:59+08:00",
+  "minimo": 30.6,
+  "valor": 30.54,
+  "pct": null,
+  "produtos": [
+   "1005004674080897"
+  ],
+  "fonte": "aliexpress"
+ },
+ {
+  "loja": "aliexpress",
   "codigo": "GUJE5NMB40A1",
   "titulo": "R$ 18,32 de desconto em compras acima de R$ 305,30 (cupom da loja, pode acabar antes)",
   "ate": "2026-12-27T22:59:59+08:00",
@@ -316,7 +314,8 @@
    "1005010327131569",
    "1005013136450476",
    "1005013136536761",
-   "1005013362979466"
+   "1005013362979466",
+   "1005013366345655"
   ],
   "fonte": "aliexpress"
  },
@@ -344,19 +343,6 @@
  },
  {
   "loja": "aliexpress",
-  "codigo": "IMAGINE",
-  "titulo": "R$ 30,54 de desconto em compras acima de R$ 30,60 (cupom da loja, pode acabar antes)",
-  "ate": "2027-01-24T22:59:59+08:00",
-  "minimo": 30.6,
-  "valor": 30.54,
-  "pct": null,
-  "produtos": [
-   "1005004674080897"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
   "codigo": "LOUKOSPGQ",
   "titulo": "R$ 91,61 de desconto em compras acima de R$ 427,50 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-01T23:59:59+08:00",
@@ -364,20 +350,20 @@
   "valor": 91.61,
   "pct": null,
   "produtos": [
-   "1005009105168795"
+   "1005012690597704"
   ],
   "fonte": "aliexpress"
  },
  {
   "loja": "aliexpress",
-  "codigo": "MARCUSPGQ",
-  "titulo": "R$ 91,61 de desconto em compras acima de R$ 427,50 (cupom da loja, pode acabar antes)",
-  "ate": "2027-01-01T23:59:59+08:00",
-  "minimo": 427.5,
-  "valor": 91.61,
+  "codigo": "MARCUS98WQ",
+  "titulo": "R$ 305,36 de desconto em compras acima de R$ 1.221,40 (cupom da loja, pode acabar antes)",
+  "ate": "2026-12-31T23:59:59+08:00",
+  "minimo": 1221.4,
+  "valor": 305.36,
   "pct": null,
   "produtos": [
-   "1005012298884571"
+   "1005006185920017"
   ],
   "fonte": "aliexpress"
  },
@@ -403,8 +389,8 @@
   "valor": 305.36,
   "pct": null,
   "produtos": [
-   "1005006185920017",
-   "1005007783563482"
+   "1005008423624165",
+   "1005009252507050"
   ],
   "fonte": "aliexpress"
  },
@@ -459,7 +445,6 @@
   "produtos": [
    "1005010275402102",
    "1005012821683819",
-   "1005013337931170",
    "1005013458966361"
   ],
   "fonte": "aliexpress"
@@ -526,7 +511,8 @@
   "pct": null,
   "produtos": [
    "1005008164054254",
-   "1005012690597704"
+   "1005009105168795",
+   "1005012298884571"
   ],
   "fonte": "aliexpress"
  },
@@ -540,6 +526,19 @@
   "pct": null,
   "produtos": [
    "1005008463038071"
+  ],
+  "fonte": "aliexpress"
+ },
+ {
+  "loja": "aliexpress",
+  "codigo": "SHC98WQ",
+  "titulo": "R$ 305,36 de desconto em compras acima de R$ 1.221,40 (cupom da loja, pode acabar antes)",
+  "ate": "2026-12-31T23:59:59+08:00",
+  "minimo": 1221.4,
+  "valor": 305.36,
+  "pct": null,
+  "produtos": [
+   "1005007783563482"
   ],
   "fonte": "aliexpress"
  },
@@ -679,19 +678,6 @@
   "pct": null,
   "produtos": [
    "1005010271025726"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "XL6667",
-  "titulo": "R$ 54,82 de desconto em compras acima de R$ 91,30 (cupom da loja, pode acabar antes)",
-  "ate": "2027-01-03T23:59:59+08:00",
-  "minimo": 91.3,
-  "valor": 54.82,
-  "pct": null,
-  "produtos": [
-   "1005010269958954"
   ],
   "fonte": "aliexpress"
  },
