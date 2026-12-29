@@ -21,7 +21,8 @@
   "valor": 91.82,
   "pct": null,
   "produtos": [
-   "1005008275858017"
+   "1005008275858017",
+   "1005013678046856"
   ],
   "fonte": "aliexpress"
  },
@@ -62,6 +63,19 @@
   "pct": null,
   "produtos": [
    "1005007671566406"
+  ],
+  "fonte": "aliexpress"
+ },
+ {
+  "loja": "aliexpress",
+  "codigo": "8876CU",
+  "titulo": "R$ 18,41 de desconto em compras acima de R$ 18,40 (cupom da loja, pode acabar antes)",
+  "ate": "2027-01-28T22:59:59+08:00",
+  "minimo": 18.4,
+  "valor": 18.41,
+  "pct": null,
+  "produtos": [
+   "1005006960459370"
   ],
   "fonte": "aliexpress"
  },
@@ -130,6 +144,7 @@
   "valor": 49.09,
   "pct": null,
   "produtos": [
+   "1005005821098684",
    "1005005896232973",
    "1005010473793061",
    "4001305804975"
@@ -191,7 +206,7 @@
   "valor": 306.79,
   "pct": null,
   "produtos": [
-   "1005006185920017"
+   "1005009252507050"
   ],
   "fonte": "aliexpress"
  },
@@ -204,7 +219,8 @@
   "valor": 490.86,
   "pct": null,
   "produtos": [
-   "1005005087069390"
+   "1005005087069390",
+   "1005013522753749"
   ],
   "fonte": "aliexpress"
  },
@@ -278,9 +294,9 @@
    "1005012414209092",
    "1005012466952725",
    "1005012605098956",
-   "1005012793331983",
    "1005012793851660",
-   "1005012805690816"
+   "1005012805690816",
+   "1005013060222997"
   ],
   "fonte": "aliexpress"
  },
@@ -309,7 +325,6 @@
    "1005008713129885",
    "1005010327131569",
    "1005013136450476",
-   "1005013362979466",
    "1005013366345655",
    "1005013375154402"
   ],
@@ -339,32 +354,6 @@
  },
  {
   "loja": "aliexpress",
-  "codigo": "HV3575",
-  "titulo": "R$ 18,41 de desconto em compras acima de R$ 18,40 (cupom da loja, pode acabar antes)",
-  "ate": "2027-01-26T23:59:59+08:00",
-  "minimo": 18.4,
-  "valor": 18.41,
-  "pct": null,
-  "produtos": [
-   "1005006960459370"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "LOUKOSPGQ",
-  "titulo": "R$ 92,04 de desconto em compras acima de R$ 429,50 (cupom da loja, pode acabar antes)",
-  "ate": "2027-01-01T23:59:59+08:00",
-  "minimo": 429.5,
-  "valor": 92.04,
-  "pct": null,
-  "produtos": [
-   "1005012298884571"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
   "codigo": "MARCHTS",
   "titulo": "R$ 45,91 de desconto em compras acima de R$ 422,30 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-25T22:59:59+08:00",
@@ -385,6 +374,7 @@
   "valor": 306.79,
   "pct": null,
   "produtos": [
+   "1005007783563482",
    "1005008423624165"
   ],
   "fonte": "aliexpress"
@@ -400,6 +390,7 @@
   "produtos": [
    "1005008164054254",
    "1005009105168795",
+   "1005012298884571",
    "1005012690597704"
   ],
   "fonte": "aliexpress"
@@ -414,19 +405,6 @@
   "pct": null,
   "produtos": [
    "1005012932358393"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
-  "codigo": "MASTERJR98WQ",
-  "titulo": "R$ 306,79 de desconto em compras acima de R$ 1.227,10 (cupom da loja, pode acabar antes)",
-  "ate": "2026-12-31T23:59:59+08:00",
-  "minimo": 1227.1,
-  "valor": 306.79,
-  "pct": null,
-  "produtos": [
-   "1005009252507050"
   ],
   "fonte": "aliexpress"
  },
@@ -564,7 +542,7 @@
   "valor": 306.79,
   "pct": null,
   "produtos": [
-   "1005007783563482"
+   "1005006185920017"
   ],
   "fonte": "aliexpress"
  },
@@ -590,7 +568,6 @@
   "valor": 49.09,
   "pct": null,
   "produtos": [
-   "1005005491874894",
    "1005007536797593",
    "1005007982428935",
    "1005008250666901",
@@ -717,7 +694,6 @@
   "pct": null,
   "produtos": [
    "1005007575050737",
-   "1005009639196918",
    "1005012778149428"
   ],
   "fonte": "aliexpress"
