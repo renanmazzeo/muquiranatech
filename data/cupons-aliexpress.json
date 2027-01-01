@@ -15,10 +15,10 @@
  {
   "loja": "aliexpress",
   "codigo": "2OVPLJJK7LTI",
-  "titulo": "R$ 92,66 de desconto em compras acima de R$ 741,20 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 92,71 de desconto em compras acima de R$ 741,60 (cupom da loja, pode acabar antes)",
   "ate": "2027-06-01T23:59:59+08:00",
-  "minimo": 741.2,
-  "valor": 92.66,
+  "minimo": 741.6,
+  "valor": 92.71,
   "pct": null,
   "produtos": [
    "1005008275858017",
@@ -45,10 +45,10 @@
  {
   "loja": "aliexpress",
   "codigo": "5LKIPMIXYACB",
-  "titulo": "R$ 194,59 de desconto em compras acima de R$ 1.389,90 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 194,69 de desconto em compras acima de R$ 1.390,60 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-25T22:59:59+08:00",
-  "minimo": 1389.9,
-  "valor": 194.59,
+  "minimo": 1390.6,
+  "valor": 194.69,
   "pct": null,
   "produtos": [
    "1005009557300041"
@@ -90,7 +90,6 @@
   "valor": 494.47,
   "pct": null,
   "produtos": [
-   "1005007783563482",
    "1005008423624165",
    "1005009252507050"
   ],
@@ -240,6 +239,7 @@
    "1005006895882649",
    "1005007495712340",
    "1005008023675418",
+   "1005008060391372",
    "1005008154338694",
    "1005008175022509",
    "1005008393439495",
@@ -263,8 +263,7 @@
    "1005012414209092",
    "1005012466952725",
    "1005012793331983",
-   "1005012793851660",
-   "1005013060222997"
+   "1005012793851660"
   ],
   "fonte": "aliexpress"
  },
@@ -319,9 +318,7 @@
   "produtos": [
    "1005008713129885",
    "1005010327131569",
-   "1005013136450476",
    "1005013136536761",
-   "1005013366345655",
    "1005013375154402"
   ],
   "fonte": "aliexpress"
@@ -329,10 +326,10 @@
  {
   "loja": "aliexpress",
   "codigo": "H00D5FL0QXA4",
-  "titulo": "R$ 64,86 de desconto em compras acima de R$ 647,60 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 64,90 de desconto em compras acima de R$ 648,00 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-26T23:59:59+08:00",
-  "minimo": 647.6,
-  "valor": 64.86,
+  "minimo": 648.0,
+  "valor": 64.9,
   "pct": null,
   "produtos": [
    "1005006486265028",
@@ -352,10 +349,10 @@
  {
   "loja": "aliexpress",
   "codigo": "JANTS20",
-  "titulo": "R$ 20,39 de desconto em compras acima de R$ 20,30 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 20,40 de desconto em compras acima de R$ 20,40 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-31T23:59:59+08:00",
-  "minimo": 20.3,
-  "valor": 20.39,
+  "minimo": 20.4,
+  "valor": 20.4,
   "pct": null,
   "produtos": [
    "1005010279408693",
@@ -366,10 +363,10 @@
  {
   "loja": "aliexpress",
   "codigo": "JANTS80",
-  "titulo": "R$ 81,54 de desconto em compras acima de R$ 81,50 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 81,58 de desconto em compras acima de R$ 81,50 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-31T23:59:59+08:00",
   "minimo": 81.5,
-  "valor": 81.54,
+  "valor": 81.58,
   "pct": null,
   "produtos": [
    "1005010271101368",
@@ -380,15 +377,14 @@
  {
   "loja": "aliexpress",
   "codigo": "MARCHTS",
-  "titulo": "R$ 46,33 de desconto em compras acima de R$ 426,20 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 46,36 de desconto em compras acima de R$ 426,40 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-25T22:59:59+08:00",
-  "minimo": 426.2,
-  "valor": 46.33,
+  "minimo": 426.4,
+  "valor": 46.36,
   "pct": null,
   "produtos": [
    "1005010275402102",
    "1005011786243906",
-   "1005012821683819",
    "1005013089903130",
    "1005013337931170",
    "1005013458966361"
@@ -521,19 +517,6 @@
  },
  {
   "loja": "aliexpress",
-  "codigo": "TD952A",
-  "titulo": "R$ 92,71 de desconto em compras acima de R$ 618,00 (cupom da loja, pode acabar antes)",
-  "ate": "2027-01-31T23:59:59+08:00",
-  "minimo": 618.0,
-  "valor": 92.71,
-  "pct": null,
-  "produtos": [
-   "1005013535110120"
-  ],
-  "fonte": "aliexpress"
- },
- {
-  "loja": "aliexpress",
   "codigo": "TD98M2",
   "titulo": "R$ 123,62 de desconto em compras acima de R$ 123,60 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-29T23:59:59+08:00",
@@ -561,10 +544,10 @@
  {
   "loja": "aliexpress",
   "codigo": "TSJAN30",
-  "titulo": "R$ 30,58 de desconto em compras acima de R$ 30,50 (cupom da loja, pode acabar antes)",
+  "titulo": "R$ 30,59 de desconto em compras acima de R$ 30,60 (cupom da loja, pode acabar antes)",
   "ate": "2027-01-31T23:59:59+08:00",
-  "minimo": 30.5,
-  "valor": 30.58,
+  "minimo": 30.6,
+  "valor": 30.59,
   "pct": null,
   "produtos": [
    "1005010271025726"
