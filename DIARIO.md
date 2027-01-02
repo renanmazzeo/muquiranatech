@@ -576,3 +576,14 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
 - Testado numa prévia do Cloudflare (branch `seo-paginas`) antes de ir ao ar: 404, fora de venda, produto, início, `?p=`,
   Como funciona, Privacidade e preços de hoje OK. 1 clique de teste ("dell:x", origem "teste") entrou no contador.
 - Próximo: reavaliar o Search Console no fim de janeiro; até lá, sem mudanças bruscas nas páginas do Google.
+
+## 02/01/2027: Instagram publica sozinho (pelo PC)
+- Pedido do dono: não tem tempo de postar. Agora o robô publica sozinho pela API oficial do Instagram: **1 Reel por dia**
+  (10h, escolhido pelo dia da semana em `marca/reel_do_dia.py`; o do site fica fora porque precisa de narração),
+  **stories das 11h e 17h** e o **carrossel de domingo**. Os outros vídeos continuam chegando no Telegram para postar à mão.
+- A chave gerada no painel da Meta é do "login unificado" (começa com EAA) e só funciona em `graph.facebook.com`;
+  o `alertas/worker.js` agora usa o endereço certo conforme a chave. Rota nova `POST /ig/auto` (assinada).
+- Teste de tudo no ar (Run workflow com `publicar=sim`): 1 Reel (fraude), 10 stories e o carrossel publicados no
+  @muquiranatech entre 13:27 e 13:35 UTC.
+- Falta (opcional, dono): secret `IG_APP_SECRET` para a chave se renovar sozinha; sem ele o robô avisa no Telegram
+  depois de 50 dias para gerar uma chave nova.

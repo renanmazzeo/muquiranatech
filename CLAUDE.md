@@ -205,6 +205,13 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   `IG_USER_ID` no GitHub (o dono põe; o `alertas.yml` passa ao Worker); `renovarToken()` renova toda semana e guarda o
   novo no D1 (ligado ao token de origem: se o dono trocar o secret, o novo passa a valer). Só o DONO pode apertar.
   Limites da API: sem música em alta (o dono escolhe postar à mão quando quiser música) e sem figurinha de link em story.
+- **Publicação automática** (02/01/2027, o dono não tem tempo de postar): `telegram_dono.publicar_auto()` →
+  `POST /ig/auto` do Worker (header `x-chave` = `assinar("auto")`; REELS, STORIES ou CARROSSEL com file_ids do Telegram).
+  Publica sozinho: 1 Reel às 10h (`marca/reel_do_dia.py`: seg/qui explicativo, ter/dom fraude, qua/sáb lista, sex
+  top/promoção; nunca o do site), stories das 11h e 17h e o carrossel de domingo; o resto continua indo ao dono.
+  Teste manual: Run workflow com `publicar=sim` (reels, stories, carrossel). O botão "Publicar" ainda existe: apertar
+  depois da automática DUPLICA o post. Chave atual: login unificado (`EAA...`, `graph.facebook.com/v22.0`; `IGAA...`
+  usa graph.instagram.com). Renovação automática só com o secret opcional `IG_APP_SECRET`; sem ele, aviso após 50 dias.
 
 ## Contador de cliques (sem dados pessoais)
 - Tabela `cliques` (dia, produto, loja, origem, n) no D1 dos alertas. O Worker recebe `POST /clique` {p, o}.
