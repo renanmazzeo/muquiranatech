@@ -93,7 +93,10 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
 - `data/muquirana.db`: SQLite. `products` (inclui `offer_ends` e `checked_at`) e `prices` (`source` = live ou
   wayback). Um preço por produto por dia (dia no fuso de Brasília); a última coleta do dia substitui as anteriores.
   `prices` é ordenada por dia (`primary key(day, product_id, source)`, without rowid): cada coleta só acrescenta no
-  fim do arquivo, e o .db pesa menos no histórico do git. `db()` migra bancos antigos sozinho. Ficar de olho no
+  fim do arquivo, e o .db pesa menos no histórico do git. `db()` migra bancos antigos sozinho. **O .db NÃO vai para o site**
+  (o `paginas.py` apaga a cópia na publicação do Cloudflare, `CF_PAGES`): o Cloudflare grátis recusa arquivo de mais de
+  25 MB, e o .db passou disso em 24/12/2026; todas as publicações falharam até 02/01/2027 e o site ficou 9 dias com os
+  preços de 24/12 sem ninguém ver. Nenhum outro arquivo do site pode passar de 25 MB (o `data.js` tem ~15 MB). Ficar de olho no
   tamanho do repositório (`git count-objects -vH`); perto de 1 GB, migrar o histórico para o Cloudflare D1.
 - `.github/workflows/relogio.yml` ("Relógio da coleta"): o `schedule` do GitHub nunca disparou neste repositório
   (25-26/11); voltou em 28/11. Agora é RESERVA: dispara o `coletar.yml` só se a última coleta tiver 7 h ou mais e se
@@ -113,10 +116,19 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   vai para o git (.gitignore): `produto/<slug>-<loja>-<código>/` (uma por produto: preço, veredito, gráfico SVG, menor
   preço por mês, link da loja com comissão, "Me avise", JSON-LD Product), `categoria/<cat>/` (60 melhores),
   `api/n/<xx>.json` (nomes para o robô de alertas, 256 arquivos pelo md5 do id) e `sitemap.xml` completo.
-  ~8 mil páginas, ~35 s. Limite do Cloudflare grátis: 20 mil arquivos por publicação. GitHub Pages não tem essas páginas.
+  ~15 mil páginas, alguns minutos. Limite do Cloudflare grátis: 20 mil arquivos por publicação (`MAX_PAGINAS` = 18 mil). GitHub Pages não tem essas páginas.
+  **O que o Google guarda** (02/01/2027, `indexar()`): só produto com 30+ dias de histórico, sem acessório genérico
+  (`tg.ACESSORIO`) e de R$ 30+ (jogos de qualquer preço), ~8.600 páginas; as outras têm `noindex,follow` e ficam fora
+  do sitemap. **Produto que saiu do site** (`fora_de_venda()`, lido do .db na publicação): a página continua por 90 dias
+  com "FORA DE VENDA", último preço, data e histórico, sem JSON-LD e sem "Me avise" (~3.300 páginas); com menos de 7
+  dias de preço ou mais velho que 90 dias: 404. O `404.html` da raiz desliga o "modo SPA" do Cloudflare Pages: antes, todo
+  endereço inexistente abria a página inicial com status 200 e o Google via ~1.800 cópias dela.
   **Título/descrição no Google** (`textos_google()`): "<nome até ~48 letras>: menor preço e histórico na <loja> |
   MuquiranaTech", SEM preço no título (o preço vai só na descrição). O teste de 08/12 com preço e nome curto no título
-  derrubou as impressões ~90% em 3 dias (de ~1.000/dia para ~130, posição 25 → 60) e voltou em 13/12. Não repetir.
+  derrubou as impressões ~90% em 3 dias (de ~1.000/dia para ~130, posição 25 → 60). O título antigo voltou em 13/12,
+  mas as impressões NÃO voltaram (3-15/dia até 31/12, com ~12.400 páginas guardadas pelo Google): além do título, site
+  novo com ~12 mil páginas em 10 dias, cópias da página inicial e, de 24/12 a 02/01, publicação parada. Não repetir o teste.
+  Reavaliar o Search Console no fim de janeiro de 2027, sem mudanças bruscas até lá.
   `--amostra` gera só 3 produtos para conferir o visual. O `sitemap.xml` do git é só o reserva (3 páginas).
 
 ## Canal do Telegram (t.me/muquiranatech, "MuquiranaTech Ofertas")

@@ -563,3 +563,16 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   "📸 Publicar no Instagram" na legenda; tocou, o robô publica pela API oficial e avisa. Detalhes no CLAUDE.md.
 - Falta o dono: conta comercial no Instagram, app na Meta (developers.facebook.com, caso de uso Instagram, login do
   Instagram), gerar o token e pôr os secrets IG_TOKEN e IG_USER_ID no GitHub; depois rodar o "Robô de alertas".
+
+## 02/01/2027: site parado desde 24/12 e correções para o Google (pelo PC)
+- **Site preso nos preços de 24/12:** o banco `data/muquirana.db` passou de 25 MB em 24/12 e o Cloudflare grátis recusa
+  arquivo maior que isso. Todas as publicações falharam de 24/12 a 02/01 (os robôs coletavam, mas nada ia ao ar). Agora o
+  `paginas.py` tira o banco da publicação (o site só usa o `data.js`). Nova regra no CLAUDE.md.
+- **Google** (relatórios do dono até 31/12): as impressões caíram de ~1.000/dia para ~10/dia em 08/12 e não voltaram com o
+  título antigo, mesmo com ~12.400 páginas guardadas. Achados: produto que saía do site virava cópia da página inicial
+  (status 200; 1.792 "página alternativa" no relatório; 34 das 150 páginas mais vistas) e o Google deixava de guardar
+  ~2.300 páginas. Correções: página "fora de venda" por 90 dias (~3.300), 404 de verdade (`404.html`), e só ~8.600
+  páginas com valor no sitemap (30+ dias de histórico, sem acessório genérico, R$ 30+); as outras com noindex.
+- Testado numa prévia do Cloudflare (branch `seo-paginas`) antes de ir ao ar: 404, fora de venda, produto, início, `?p=`,
+  Como funciona, Privacidade e preços de hoje OK. 1 clique de teste ("dell:x", origem "teste") entrou no contador.
+- Próximo: reavaliar o Search Console no fim de janeiro; até lá, sem mudanças bruscas nas páginas do Google.
