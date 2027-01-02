@@ -54,6 +54,9 @@ jobs:
           if [ -n "$IG_TOKEN" ] && [ -n "$IG_USER_ID" ]; then
             echo -n "$IG_TOKEN" | npx -y wrangler@4 secret put IG_TOKEN
             echo -n "$IG_USER_ID" | npx -y wrangler@4 secret put IG_USER_ID
+            # confere de quem é a chave (mostra só o nome da conta e o tipo, nunca a chave)
+            conta=$(curl -s "https://graph.instagram.com/v22.0/me?fields=username,account_type,user_id&access_token=$IG_TOKEN")
+            echo "$conta" | jq -c '{username, account_type, id_bate: (.user_id == env.IG_USER_ID or .id == env.IG_USER_ID), erro: .error.message}'
             echo "Instagram ligado"
           else
             echo "Instagram ainda sem IG_TOKEN/IG_USER_ID"
