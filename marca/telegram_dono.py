@@ -16,7 +16,7 @@ def publicar_auto(tipo, arquivos, legenda=""):
     """Publica sozinho no Instagram (02/01/2027): REELS (1 vídeo), STORIES (várias imagens) ou CARROSSEL (até 10).
     `arquivos` são os file_id do Telegram (o Worker repassa os arquivos ao Instagram). Nunca derruba o robô: se der
     erro, o Worker avisa o dono e o conteúdo continua no Telegram para postar à mão."""
-    chave = hashlib.sha256((os.environ["TELEGRAM_BOT_TOKEN"] + "|ig|auto").encode()).digest()[:16].hex()
+    chave = _chave()
     try:
         r = requests.post(WORKER + "/ig/auto", headers={"x-chave": chave}, timeout=120,
                           json={"tipo": tipo, "arquivos": list(arquivos), "legenda": legenda})
@@ -26,6 +26,28 @@ def publicar_auto(tipo, arquivos, legenda=""):
     except Exception as e:  # noqa: BLE001
         print(f"Instagram automático ({tipo}) falhou: {e}")
         return False
+
+
+def _chave():
+    return hashlib.sha256((os.environ["TELEGRAM_BOT_TOKEN"] + "|ig|auto").encode()).digest()[:16].hex()
+
+
+def guardar_links(titulo, escolha, info):
+    """Guarda no robô (alertas/worker.js) os links das ofertas de uma publicação automática (02/01/2027): a API do
+    Instagram não põe figurinha de link no story nem link clicável no carrossel, então a bio aponta para
+    muquiranatech.com.br/insta, que mostra estas ofertas na mesma ordem das imagens. Nunca derruba o robô."""
+    import telegram_ofertas as tg
+    itens = []
+    for p, _ in escolha:
+        loja = info.get(p["st"], {"nome": p["st"]})
+        itens.append({"n": p["n"][:120], "preco": tg.reais(p["cur"]), "loja": loja["nome"], "img": p.get("img") or "",
+                      "ir": tg.via_contador(tg.link_loja(p, loja, "instagram"), p, "instagram"),
+                      "hist": tg.SITE + "?o=instagram&p=" + p["id"]})
+    try:
+        r = requests.post(WORKER + "/ig/links", headers={"x-chave": _chave()}, json={"titulo": titulo, "itens": itens}, timeout=60)
+        print(f"links da página /insta ({titulo}): {'ok' if r.ok else r.status_code}")
+    except Exception as e:  # noqa: BLE001
+        print(f"links da página /insta falharam: {e}")
 
 
 def file_ids_fotos(resposta):

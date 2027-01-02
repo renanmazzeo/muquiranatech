@@ -587,3 +587,12 @@ Tentei criar o workflow `testar-navegador.yml` (Chromium abrindo uma busca de Ma
   @muquiranatech entre 13:27 e 13:35 UTC.
 - Falta (opcional, dono): secret `IG_APP_SECRET` para a chave se renovar sozinha; sem ele o robô avisa no Telegram
   depois de 50 dias para gerar uma chave nova.
+
+## 02/01/2027: links das ofertas do Instagram na página /insta (pelo PC)
+- O dono viu que os stories e o carrossel publicados sozinhos saem sem link (a API do Instagram não tem a figurinha de
+  link nem link clicável na legenda). Solução: página `muquiranatech.com.br/insta` para pôr na bio, com as ofertas de
+  cada publicação automática na ordem das imagens ("Ver na loja" com comissão pelo `/ir`, origem instagram, e
+  "Histórico de preço"). As imagens publicadas sozinhas agora dizem "Link na bio: oferta N"; a legenda do carrossel também.
+- A chave do Instagram é de usuário do sistema e não vence (o dono conferiu no painel): saiu o aviso de 50 dias; agora o
+  robô só avisa se o Instagram recusar a chave.
+- Falta o dono: pôr `muquiranatech.com.br/insta` como 1º link da bio do Instagram.

@@ -42,3 +42,10 @@ create table if not exists ig_fila (
   status text not null             -- enviando, publicado, erro
 );
 create table if not exists ig_config (k text primary key, v text);
+
+-- Página "link na bio" (muquiranatech.com.br/insta, 02/01/2027): ofertas de cada publicação automática, na ordem das imagens.
+create table if not exists ig_links (
+  id text primary key,             -- quando foi guardado (ISO)
+  titulo text not null,            -- "Stories das 11h (02/01)", "Top 5 da semana (03/01)"
+  itens text not null              -- JSON: [{n, preco, loja, img, ir, hist}]
+);

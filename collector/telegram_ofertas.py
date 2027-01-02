@@ -58,18 +58,18 @@ def lojas():
     return {k: {"nome": v.get("nome", k), "afil": bool(v.get("lomadee")), "awin": v.get("awin")} for k, v in w.items()}
 
 
-def link_loja(p, loja):
+def link_loja(p, loja, origem="telegram"):
     """O mesmo do "Ver na loja" do site: link de comissão da Lomadee nas lojas parceiras."""
     if p["st"] == "amazon":  # Programa de Associados da Amazon: tag no link do próprio produto
         return p["url"] + ("&" if "?" in p["url"] else "?") + "tag=" + AMAZON_TAG
     if loja.get("awin"):  # Awin (KaBuM!): o link abre a página do produto; clickref = de onde veio
-        return (f"https://www.awin1.com/cread.php?awinmid={loja['awin']}&awinaffid={AWIN_AFILIADO}&clickref=telegram&ued="
+        return (f"https://www.awin1.com/cread.php?awinmid={loja['awin']}&awinaffid={AWIN_AFILIADO}&clickref={origem}&ued="
                 + urllib.parse.quote(p["url"], safe=""))
     if loja.get("afil"):
         if p["st"] == "lenovo":  # o link da Lenovo pela Lomadee só abre a página inicial
             return ("https://lmdee.link/deep/muquirana-tech?url=" + urllib.parse.quote("https://www.lenovo.com/br/pt/", safe="")
-                    + "&mdasc=telegram")
-        return "https://lmdee.link/deep/muquirana-tech?url=" + urllib.parse.quote(p["url"], safe="") + "&mdasc=telegram"
+                    + "&mdasc=" + origem)
+        return "https://lmdee.link/deep/muquirana-tech?url=" + urllib.parse.quote(p["url"], safe="") + "&mdasc=" + origem
     return p["url"]
 
 

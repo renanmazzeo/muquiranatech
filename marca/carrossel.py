@@ -63,7 +63,8 @@ def oferta(i, total, p, a, loja):
 <div style="font:700 46px/1.22 Inter,Segoe UI,system-ui,sans-serif;margin-top:24px">{nome}</div>
 <div style="display:flex;align-items:baseline;gap:20px;margin-top:18px"><div style="font:900 100px JetBrains Mono,ui-monospace,Cascadia Code,Consolas,monospace;letter-spacing:-3px">{tg.reais(p['cur'])}</div>
 <div style="font:500 34px Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8">{pix}</div></div>
-<div style="font:700 42px Inter,Segoe UI,system-ui,sans-serif;color:#a6ff3b;margin-top:14px">{linha} · {e(loja['nome'])}</div></div>"""
+<div style="font:700 42px Inter,Segoe UI,system-ui,sans-serif;color:#a6ff3b;margin-top:14px">{linha} · {e(loja['nome'])}</div></div>
+<div class="a" style="left:70px;right:70px;top:1262px;text-align:center;font:700 36px Inter,Segoe UI,system-ui,sans-serif;color:#8b98b2">Link na bio: oferta {i} {icones.inline('link')}</div>"""
 
 
 def fim():
@@ -99,7 +100,7 @@ def main():
     linhas = [f"{i}. {p['n'][:70]}: {tg.reais(p['cur'])} ({info.get(p['st'], {'nome': p['st']})['nome']})"
               for i, (p, _) in enumerate(escolha, 1)]
     legenda = (f"🏷️ Top {len(escolha)} ofertas da semana, conferidas pelo Muquirana:\n\n" + "\n".join(linhas)
-               + "\n\nArrasta para ver cada uma 👉\n🔔 Ofertas todo dia no nosso Telegram (link na bio)\n"
+               + "\n\nArrasta para ver cada uma 👉\n🔗 Link de cada oferta: muquiranatech.com.br/insta (link na bio)\n🔔 Ofertas todo dia no nosso Telegram (link na bio)\n"
                "🔎 Histórico de qualquer produto: muquiranatech.com.br\n\n#promocao #tecnologia #ofertas #economia #muquiranatech")
     (SAIDA / "legenda.txt").write_text(legenda, encoding="utf-8")
     print("\n".join(linhas))
@@ -119,7 +120,8 @@ def main():
         if auto:
             sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
             import telegram_dono
-            telegram_dono.publicar_auto("CARROSSEL", telegram_dono.file_ids_fotos(r), legenda)
+            if telegram_dono.publicar_auto("CARROSSEL", telegram_dono.file_ids_fotos(r), legenda):
+                telegram_dono.guardar_links(f"Top {len(escolha)} da semana ({hoje:%d/%m})", escolha, info)
         print("enviado ao dono")
 
 

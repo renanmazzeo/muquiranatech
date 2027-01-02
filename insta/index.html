@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Links das ofertas do Instagram | MuquiranaTech</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<!-- Página "link na bio" do Instagram (02/01/2027). A API do Instagram não põe figurinha de link nos stories
+     publicados pelo robô nem link clicável no carrossel: aqui ficam as ofertas de cada publicação, na ordem das imagens.
+     Os dados vêm do robô de alertas (alertas/worker.js, GET /ig/links), guardados pelos robôs de stories e carrossel. -->
+<style>
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(/fontes/inter.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(/fontes/jetbrains-mono.woff2) format('woff2')}
+:root{--bg:#06080d;--panel:#0d1320;--line:#1c2538;--txt:#e8eef9;--mut:#8b98b2;--cy:#00e5ff;--li:#a6ff3b;--mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:16px/1.5 Inter,Segoe UI,system-ui,sans-serif;padding:20px 14px 40px}
+main{max-width:560px;margin:0 auto}
+.lg{color:var(--txt);text-decoration:none;font-weight:800;font-size:22px}.lg b{color:var(--cy)}
+h1{font-size:22px;line-height:1.25;margin:18px 0 6px}
+.sub{color:var(--mut);font-size:14px}
+h2{font:700 13px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--li);margin:28px 0 10px}
+.it{display:grid;grid-template-columns:34px 84px 1fr;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.nu{font:800 20px var(--mono);color:var(--cy);text-align:center}
+.im{width:84px;height:84px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.im img{max-width:88%;max-height:88%;object-fit:contain}
+.no{font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr{font:800 19px var(--mono);margin-top:4px}.pr span{font:500 12px Inter,Segoe UI,system-ui,sans-serif;color:var(--mut);margin-left:6px}
+.bt{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.bt a{font-weight:700;font-size:13px;text-decoration:none;border-radius:10px;padding:8px 12px}
+.loja{background:linear-gradient(90deg,#a6ff3b,#4dffb8);color:#04140a}
+.hi{border:1px solid #26314a;color:var(--txt)}
+.vazio{color:var(--mut);margin-top:24px}
+.vazio a,.rod a{color:var(--cy)}
+.rod{color:var(--mut);font-size:12px;margin-top:30px;line-height:1.6}
+.tg{display:block;text-align:center;margin-top:26px;background:#2aabee;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:13px}
+</style>
+</head>
+<body>
+<main>
+<a class="lg" href="/?o=instagram">Muquirana<b>Tech</b></a>
+<h1>Links das ofertas do nosso Instagram</h1>
+<p class="sub">Na mesma ordem das imagens dos stories e dos posts. O preço é o da hora em que publicamos: na loja ele pode ter mudado.</p>
+<div id="lista"><p class="vazio">Carregando as ofertas…</p></div>
+<a class="tg" href="https://t.me/muquiranatech">Receber ofertas todo dia no Telegram</a>
+<p class="rod">Alguns links dão comissão ao MuquiranaTech, sem custo a mais para você; isso nunca muda a ordem nem o veredito.
+Como associado da Amazon, ganhamos com compras qualificadas. <a href="/privacidade.html">Privacidade</a> ·
+<a href="/como-funciona.html">Como funciona</a> · <a href="/?o=instagram">Todas as ofertas de hoje</a></p>
+</main>
+<script>
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const seguro = (u) => (/^https:\/\/muquiranatech\.com\.br\//.test(u) ? u : "/");
+const vazio = '<p class="vazio">Ainda não há ofertas por aqui. <a href="/?o=instagram">Veja as ofertas de hoje no site</a>.</p>';
+fetch("https://muquirana-alertas.renanmazzeo.workers.dev/ig/links")
+  .then((r) => r.json())
+  .then((lotes) => {
+    const el = document.getElementById("lista");
+    if (!lotes.length) { el.innerHTML = vazio; return; }
+    el.innerHTML = lotes.map((l) => `<h2>${esc(l.titulo)}</h2>` + l.itens.map((x, i) => `
+<div class="it"><div class="nu">${i + 1}</div>
+<div class="im">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</div>
+<div><div class="no">${esc(x.n)}</div><div class="pr">${esc(x.preco)}<span>${esc(x.loja)}</span></div>
+<div class="bt"><a class="loja" href="${esc(seguro(x.ir))}" rel="sponsored nofollow">Ver na ${esc(x.loja)}</a>
+<a class="hi" href="${esc(seguro(x.hist))}">Histórico de preço</a></div></div></div>`).join("")).join("");
+  })
+  .catch(() => { document.getElementById("lista").innerHTML = vazio; });
+</script>
+</body>
+</html>

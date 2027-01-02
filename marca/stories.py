@@ -9,6 +9,7 @@ Sai: 1-capa, 2..N ofertas (uma por story) e um final "entre no canal". As partes
 import datetime as dt
 import html
 import json
+import os
 import pathlib
 import sys
 
@@ -78,7 +79,7 @@ def capa(n, hoje, tema="destaques"):
 </div>"""
 
 
-def oferta(i, total, p, a, loja, tema="destaques"):
+def oferta(i, total, p, a, loja, tema="destaques", auto=False):
     e = html.escape
     faixa = ""
     if tema == "pechincha":  # selo grande "ATÉ R$ 20" sobre a foto
@@ -120,10 +121,10 @@ def oferta(i, total, p, a, loja, tema="destaques"):
   <div style="font:700 44px Inter,Segoe UI,system-ui,sans-serif;margin-top:26px" class="l">{abaixo}</div>
   <div style="font:600 40px Inter,Segoe UI,system-ui,sans-serif;margin-top:12px;color:#e8eef9">{recorde} · {e(loja['nome'])}</div>
 </div>
-<div class="a dica" style="top:1600px">Toque no link para ver o histórico {icones.inline('baixo')}</div>"""
+<div class="a dica" style="top:1600px">{f"Link na bio: oferta {i} {icones.inline('link')}" if auto else f"Toque no link para ver o histórico {icones.inline('baixo')}"}</div>"""
 
 
-def final():
+def final(auto=False):
     return CSS + marca() + f"""
 <div class="a" style="left:80px;top:560px;width:920px;text-align:center">
   <div style="width:260px;height:260px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#2aabee,#1e88d0);display:grid;place-items:center;
@@ -132,7 +133,7 @@ def final():
   <div style="font:500 52px/1.4 Inter,Segoe UI,system-ui,sans-serif;color:#b7c2d8;margin-top:40px">No nosso canal do Telegram, com o histórico de preço de cada uma.</div>
   <div style="font:800 64px Inter,Segoe UI,system-ui,sans-serif;margin-top:50px">t.me/muquiranatech</div>
 </div>
-<div class="a dica" style="top:1500px">Toque no link para entrar {icones.inline('baixo')}</div>"""
+<div class="a dica" style="top:1500px">{f"Link na bio {icones.inline('link')}" if auto else f"Toque no link para entrar {icones.inline('baixo')}"}</div>"""
 
 
 def enviar(imagens, escolha, tema="destaques"):
@@ -156,7 +157,9 @@ def enviar(imagens, escolha, tema="destaques"):
     if auto:
         sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
         import telegram_dono
-        telegram_dono.publicar_auto("STORIES", telegram_dono.file_ids_fotos(r))
+        if telegram_dono.publicar_auto("STORIES", telegram_dono.file_ids_fotos(r)):
+            agora = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)
+            telegram_dono.guardar_links(f"Stories das {agora:%H}h ({agora:%d/%m})", escolha, tg.lojas())
     linhas = ["🔗 <b>Links para a figurinha de LINK</b> (toque para copiar):", "", "1 · capa: <code>https://muquiranatech.com.br</code>"]
     for i, (p, _) in enumerate(escolha, 2):
         linhas.append(f"{i} · {html.escape(p['n'][:45])}…\n<code>{tg.SITE}?o=instagram&p={p['id']}</code>")
@@ -186,10 +189,11 @@ def main():
     estado.parent.mkdir(exist_ok=True)
     estado.write_text(json.dumps(postados), encoding="utf-8")
     hoje = ""  # sem data na capa: o dono às vezes posta no dia seguinte (13/12)
+    auto = ENVIAR and os.environ.get("IG_AUTO") == "1"  # publicado sozinho: sem figurinha de link, vai "link na bio"
     docs = [("1-capa", capa(len(escolha), hoje, tema))]
     for i, (p, a) in enumerate(escolha, 1):
-        docs.append((f"{i + 1}-oferta", oferta(i, len(escolha), p, a, info.get(p["st"], {"nome": p["st"]}), tema)))
-    docs.append((f"{len(escolha) + 2}-telegram", final()))
+        docs.append((f"{i + 1}-oferta", oferta(i, len(escolha), p, a, info.get(p["st"], {"nome": p["st"]}), tema, auto)))
+    docs.append((f"{len(escolha) + 2}-telegram", final(auto)))
     links = []
     with sync_playwright() as pw:
         b = pw.chromium.launch()

@@ -110,8 +110,19 @@ async function igApi(env, caminho, params = {}, metodo = "POST") {
   const r = await fetch(metodo === "GET" ? `${base}/${caminho}?${q}` : `${base}/${caminho}`,
     metodo === "GET" ? {} : { method: "POST", body: q });
   const j = await r.json();
-  if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+  if (j.error) {
+    if (j.error.code === 190) await avisarChave(env);
+    throw new Error(j.error.message || JSON.stringify(j.error));
+  }
   return j;
+}
+
+// chave recusada pelo Instagram (vencida ou trocada): avisa o dono no máximo 1 vez por dia
+async function avisarChave(env) {
+  const dia = new Date().toISOString().slice(0, 10);
+  if (await env.DB.prepare("select v from ig_config where k = ?").bind("aviso190:" + dia).first()) return;
+  await env.DB.prepare("insert or replace into ig_config (k, v) values (?, ?)").bind("aviso190:" + dia, "1").run();
+  await enviar(env, env.DONO, "⚠️ O Instagram recusou a chave do robô (venceu ou foi trocada). Gere outra no painel da Meta e salve no IG_TOKEN do GitHub.");
 }
 
 async function publicarInstagram(env, q) {
@@ -181,15 +192,8 @@ async function renovarToken(env) {
   const atual = await igToken(env);
   let r;
   if (atual.startsWith("EAA")) {  // login unificado: a troca precisa da chave secreta do app (secret IG_APP_SECRET)
-    if (!env.IG_APP_SECRET) {
-      const av = await env.DB.prepare("select v from ig_config where k = ?").bind("desde:" + origem).first();
-      if (!av) return env.DB.prepare("insert or replace into ig_config (k, v) values (?, ?)").bind("desde:" + origem, new Date().toISOString()).run();
-      if (Date.now() - Date.parse(av.v) > 50 * 864e5 && !(await env.DB.prepare("select v from ig_config where k = ?").bind("avisado:" + origem).first())) {
-        await enviar(env, env.DONO, "⚠️ A chave do Instagram deve vencer em poucos dias. Gere outra no painel da Meta e salve no IG_TOKEN (ou ponha o IG_APP_SECRET para o robô renovar sozinho).");
-        await env.DB.prepare("insert or replace into ig_config (k, v) values (?, ?)").bind("avisado:" + origem, new Date().toISOString()).run();
-      }
-      return;
-    }
+    // a chave atual é de "usuário do sistema" (não vence, 02/01/2027); se um dia for recusada, avisarChave() avisa
+    if (!env.IG_APP_SECRET) return;
     r = await fetch(`${IG_FB}/oauth/access_token?grant_type=fb_exchange_token&client_id=${env.IG_APP_ID || "899515023255074"}`
       + `&client_secret=${encodeURIComponent(env.IG_APP_SECRET)}&fb_exchange_token=${encodeURIComponent(atual)}`);
   } else {
@@ -250,6 +254,27 @@ async function publicarAuto(env, req) {
     return Response.json({ ok: false, erro: e.message, feitos });
   }
   return Response.json({ ok: true, feitos });
+}
+
+// Página "link na bio" (muquiranatech.com.br/insta): os robôs guardam aqui as ofertas de cada publicação automática
+async function guardarLinks(env, req) {
+  if (req.headers.get("x-chave") !== await assinar(env, "auto")) return new Response("", { status: 403 });
+  const d = await req.json();
+  const itens = (d.itens || []).slice(0, 12).map((x) => ({ n: String(x.n || "").slice(0, 160), preco: String(x.preco || ""),
+    loja: String(x.loja || ""), img: String(x.img || ""), ir: String(x.ir || ""), hist: String(x.hist || "") }))
+    .filter((x) => x.ir.startsWith("https://muquiranatech.com.br/"));
+  const agora = new Date();
+  await env.DB.batch([
+    env.DB.prepare("insert or replace into ig_links (id, titulo, itens) values (?, ?, ?)").bind(agora.toISOString(), String(d.titulo || "").slice(0, 80), JSON.stringify(itens)),
+    env.DB.prepare("delete from ig_links where id < ?").bind(new Date(agora - 14 * 864e5).toISOString()),
+  ]);
+  return Response.json({ ok: true });
+}
+
+async function lerLinks(env) {
+  const { results } = await env.DB.prepare("select * from ig_links order by id desc limit 6").all();
+  return Response.json(results.map((r) => ({ quando: r.id, titulo: r.titulo, itens: JSON.parse(r.itens) })),
+    { headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=120" } });
 }
 
 async function tratar(env, u) {
@@ -356,6 +381,8 @@ export default {
       return repassarVideo(env, decodeURIComponent(url.pathname.slice(3)), url.searchParams.get("k"));
     }
     if (req.method === "POST" && url.pathname === "/ig/auto") return publicarAuto(env, req);
+    if (req.method === "POST" && url.pathname === "/ig/links") return guardarLinks(env, req);
+    if (req.method === "GET" && url.pathname === "/ig/links") return lerLinks(env);
     if (req.method !== "POST" || url.pathname !== "/tg") return new Response("MuquiranaTech", { status: 200 });
     if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) return new Response("", { status: 403 });
     const u = await req.json();

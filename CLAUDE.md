@@ -211,7 +211,12 @@ Wayback Machine (domingo) ─► histórico KaBuM! ─┘              Cloudflar
   top/promoção; nunca o do site), stories das 11h e 17h e o carrossel de domingo; o resto continua indo ao dono.
   Teste manual: Run workflow com `publicar=sim` (reels, stories, carrossel). O botão "Publicar" ainda existe: apertar
   depois da automática DUPLICA o post. Chave atual: login unificado (`EAA...`, `graph.facebook.com/v22.0`; `IGAA...`
-  usa graph.instagram.com). Renovação automática só com o secret opcional `IG_APP_SECRET`; sem ele, aviso após 50 dias.
+  usa graph.instagram.com). É de "usuário do sistema" (SUAT): **não vence**; se o Instagram recusar a chave (erro
+  190), `avisarChave()` avisa o dono (1x por dia).
+- **Página "link na bio"** `muquiranatech.com.br/insta` (`insta/index.html`, noindex): a API não põe figurinha de link
+  no story nem link clicável no carrossel. Nas imagens publicadas sozinhas vai "Link na bio: oferta N"; depois de
+  publicar, `telegram_dono.guardar_links()` manda as ofertas (nome, preço, loja, `/ir` com `o=instagram`, histórico) ao
+  Worker (`POST /ig/links`, tabela `ig_links`, 14 dias) e a página lê `GET /ig/links` (últimas 6 publicações).
 
 ## Contador de cliques (sem dados pessoais)
 - Tabela `cliques` (dia, produto, loja, origem, n) no D1 dos alertas. O Worker recebe `POST /clique` {p, o}.
