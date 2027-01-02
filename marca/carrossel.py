@@ -109,9 +109,17 @@ def main():
         media = [{"type": "photo", "media": f"attach://f{i}"} for i in range(len(imagens))]
         media[0]["caption"] = "🗓️ Carrossel da semana para o FEED: poste as imagens juntas, nesta ordem (1 post só). Legenda na próxima mensagem."
         arqs = {f"f{i}": (img.name, img.read_bytes(), "image/png") for i, img in enumerate(imagens)}
-        requests.post(api + "sendMediaGroup", data={"chat_id": os.environ["TELEGRAM_DONO"], "media": json.dumps(media)},
-                      files=arqs, timeout=180).raise_for_status()
+        auto = os.environ.get("IG_AUTO") == "1"  # domingo agendado: o robô publica sozinho (02/01/2027)
+        if auto:
+            media[0]["caption"] = "🗓️ Carrossel da semana: o robô está publicando no Instagram agora (aviso quando sair)."
+        r = requests.post(api + "sendMediaGroup", data={"chat_id": os.environ["TELEGRAM_DONO"], "media": json.dumps(media)},
+                          files=arqs, timeout=180)
+        r.raise_for_status()
         requests.post(api + "sendMessage", json={"chat_id": os.environ["TELEGRAM_DONO"], "text": legenda}, timeout=60).raise_for_status()
+        if auto:
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+            import telegram_dono
+            telegram_dono.publicar_auto("CARROSSEL", telegram_dono.file_ids_fotos(r), legenda)
         print("enviado ao dono")
 
 

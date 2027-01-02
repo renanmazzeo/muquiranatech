@@ -147,8 +147,16 @@ def enviar(imagens, escolha, tema="destaques"):
     media[0]["caption"] = (f"📲 Stories ({tg.TEMAS[tema][0]}), na ordem. Salve as imagens e poste; "
                            "os links vêm na próxima mensagem.")
     arqs = {f"f{i}": (img.name, img.read_bytes(), "image/png") for i, img in enumerate(imagens)}
+    auto = os.environ.get("IG_AUTO") == "1"  # 11h e 17h: o robô publica estes stories sozinho (02/01/2027)
+    if auto:
+        media[0]["caption"] = (f"📲 Stories ({tg.TEMAS[tema][0]}): o robô está publicando no Instagram agora. "
+                               "Se quiser pôr a figurinha de link, os links vêm na próxima mensagem.")
     r = requests.post(api + "sendMediaGroup", data={"chat_id": dono, "media": json.dumps(media)}, files=arqs, timeout=120)
     r.raise_for_status()
+    if auto:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+        import telegram_dono
+        telegram_dono.publicar_auto("STORIES", telegram_dono.file_ids_fotos(r))
     linhas = ["🔗 <b>Links para a figurinha de LINK</b> (toque para copiar):", "", "1 · capa: <code>https://muquiranatech.com.br</code>"]
     for i, (p, _) in enumerate(escolha, 2):
         linhas.append(f"{i} · {html.escape(p['n'][:45])}…\n<code>{tg.SITE}?o=instagram&p={p['id']}</code>")

@@ -3,9 +3,34 @@
 A legenda do Instagram vai como RESPOSTA ao vídeo e com o botão "📸 Publicar no Instagram": ao tocar, o robô
 (alertas/worker.js) publica o Reel pela API oficial e troca o botão por "✅ Publicado". A do TikTok é só para copiar.
 """
+import hashlib
+import json
 import os
 
 import requests
+
+WORKER = os.environ.get("IG_WORKER", "https://muquirana-alertas.renanmazzeo.workers.dev")
+
+
+def publicar_auto(tipo, arquivos, legenda=""):
+    """Publica sozinho no Instagram (02/01/2027): REELS (1 vídeo), STORIES (várias imagens) ou CARROSSEL (até 10).
+    `arquivos` são os file_id do Telegram (o Worker repassa os arquivos ao Instagram). Nunca derruba o robô: se der
+    erro, o Worker avisa o dono e o conteúdo continua no Telegram para postar à mão."""
+    chave = hashlib.sha256((os.environ["TELEGRAM_BOT_TOKEN"] + "|ig|auto").encode()).digest()[:16].hex()
+    try:
+        r = requests.post(WORKER + "/ig/auto", headers={"x-chave": chave}, timeout=120,
+                          json={"tipo": tipo, "arquivos": list(arquivos), "legenda": legenda})
+        j = r.json()
+        print(f"Instagram automático ({tipo}): {'ok' if j.get('ok') else 'não: ' + str(j.get('erro'))}")
+        return bool(j.get("ok"))
+    except Exception as e:  # noqa: BLE001
+        print(f"Instagram automático ({tipo}) falhou: {e}")
+        return False
+
+
+def file_ids_fotos(resposta):
+    """file_id da maior versão de cada foto de um sendMediaGroup."""
+    return [m["photo"][-1]["file_id"] for m in resposta.json()["result"] if m.get("photo")]
 
 
 def legenda_tiktok(txt):
@@ -30,6 +55,10 @@ def enviar_video(arquivo, rotulo, insta, tiktok=None, antes=(), duracao=None):
         r = requests.post(api + "sendVideo", data=dados, files={"video": (os.path.basename(arquivo), f, "video/mp4")}, timeout=180)
     r.raise_for_status()
     msg = r.json()["result"]["message_id"]
+    if os.environ.get("IG_ENVIADOS"):  # o reels.yml escolhe 1 destes para publicar sozinho no fim do cardápio
+        with open(os.environ["IG_ENVIADOS"], "a", encoding="utf-8") as f:
+            f.write(json.dumps({"rotulo": rotulo, "file_id": r.json()["result"]["video"]["file_id"], "legenda": insta},
+                               ensure_ascii=False) + "\n")
     for t in antes:
         requests.post(api + "sendMessage", json={"chat_id": dono, "text": t, "link_preview_options": {"is_disabled": True}},
                       timeout=60).raise_for_status()

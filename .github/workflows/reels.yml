@@ -14,6 +14,9 @@ on:
       tipo:
         description: "vazio = cardápio completo; ou um só: fraude, firmeza, topfirmeza, upgrade, perifericos, abaixo100, historia, descontos, jogos, procurados"
         default: ""
+      publicar:
+        description: "sim = publica 1 dos vídeos sozinho no Instagram (o agendado das 10h sempre publica)"
+        default: "nao"
 permissions:
   contents: read
 concurrency: reels
@@ -40,6 +43,7 @@ jobs:
           TELEGRAM_DONO: ${{ secrets.TELEGRAM_DONO }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          IG_ENVIADOS: ${{ runner.temp }}/reels-enviados.jsonl   # cada vídeo enviado fica anotado (telegram_dono.py)
         run: |
           tipo="${{ inputs.tipo }}"
           R="$RUNNER_TEMP/reels"
@@ -72,3 +76,9 @@ jobs:
           fi
           echo "vídeos enviados: $ok"
           [ $ok -gt 0 ]
+      - name: Publicar 1 Reel sozinho no Instagram
+        if: always() && (github.event_name == 'schedule' || inputs.publicar == 'sim')
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          IG_ENVIADOS: ${{ runner.temp }}/reels-enviados.jsonl
+        run: python marca/reel_do_dia.py

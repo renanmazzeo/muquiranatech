@@ -87,6 +87,10 @@ async function listar(env, chat) {
 // o Instagram baixa o vídeo de /v/<file_id> (este Worker repassa o arquivo do Telegram, com assinatura) e o cron de
 // 1 em 1 minuto publica quando ficar pronto e avisa o dono. O token (60 dias) é renovado sozinho toda semana.
 const IG = "https://graph.instagram.com/v22.0";
+// 02/01/2027: o painel da Meta passou a gerar a chave do "login unificado" (começa com EAA), que só funciona no
+// endereço do Facebook; a chave do login do Instagram (IGAA) continua no graph.instagram.com. Serve qualquer uma.
+const IG_FB = "https://graph.facebook.com/v22.0";
+const igBase = (tok) => (tok.startsWith("EAA") ? IG_FB : IG);
 
 async function assinar(env, txt) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env.TELEGRAM_BOT_TOKEN + "|ig|" + txt));
@@ -101,8 +105,9 @@ async function igToken(env) {
 }
 
 async function igApi(env, caminho, params = {}, metodo = "POST") {
-  const q = new URLSearchParams({ ...params, access_token: await igToken(env) });
-  const r = await fetch(metodo === "GET" ? `${IG}/${caminho}?${q}` : `${IG}/${caminho}`,
+  const tok = await igToken(env), base = igBase(tok);
+  const q = new URLSearchParams({ ...params, access_token: tok });
+  const r = await fetch(metodo === "GET" ? `${base}/${caminho}?${q}` : `${base}/${caminho}`,
     metodo === "GET" ? {} : { method: "POST", body: q });
   const j = await r.json();
   if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
@@ -140,10 +145,16 @@ async function publicarInstagram(env, q) {
 
 async function verificarFila(env) {
   if (!env.IG_TOKEN || !env.IG_USER_ID) return;
-  const { results } = await env.DB.prepare("select * from ig_fila where status = 'enviando'").all();
+  const { results } = await env.DB.prepare("select * from ig_fila where status = 'enviando' order by criado").all();
   for (const f of results) {
-    const botao = (texto, extra) => tg(env, "editMessageReplyMarkup", { chat_id: f.chat_id, message_id: f.msg_id,
-      reply_markup: { inline_keyboard: [[{ text: texto, ...extra }]] } });
+    // msg_id > 0: veio do botão (troca o botão); 0: publicação automática (avisa o dono); -1: story automático (só avisa erro)
+    const botao = (texto, extra) => f.msg_id > 0
+      ? tg(env, "editMessageReplyMarkup", { chat_id: f.chat_id, message_id: f.msg_id,
+        reply_markup: { inline_keyboard: [[{ text: texto, ...extra }]] } })
+      : (f.msg_id === 0 || texto.startsWith("🔁"))
+        ? enviar(env, f.chat_id, texto.startsWith("🔁") ? "❌ Uma publicação automática no Instagram deu erro (o Instagram não terminou de processar)."
+          : `✅ Publicado sozinho no Instagram: ${extra.url}`, { link_preview_options: { is_disabled: true } })
+        : null;
     try {
       const st = await igApi(env, f.container, { fields: "status_code" }, "GET");
       if (st.status_code === "FINISHED") {
@@ -167,7 +178,23 @@ async function renovarToken(env) {
   const origem = (await assinar(env, env.IG_TOKEN)).slice(0, 12);
   const ult = await env.DB.prepare("select v from ig_config where k = ?").bind("renovado:" + origem).first();
   if (ult && Date.now() - Date.parse(ult.v) < 7 * 864e5) return;
-  const r = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(await igToken(env))}`);
+  const atual = await igToken(env);
+  let r;
+  if (atual.startsWith("EAA")) {  // login unificado: a troca precisa da chave secreta do app (secret IG_APP_SECRET)
+    if (!env.IG_APP_SECRET) {
+      const av = await env.DB.prepare("select v from ig_config where k = ?").bind("desde:" + origem).first();
+      if (!av) return env.DB.prepare("insert or replace into ig_config (k, v) values (?, ?)").bind("desde:" + origem, new Date().toISOString()).run();
+      if (Date.now() - Date.parse(av.v) > 50 * 864e5 && !(await env.DB.prepare("select v from ig_config where k = ?").bind("avisado:" + origem).first())) {
+        await enviar(env, env.DONO, "⚠️ A chave do Instagram deve vencer em poucos dias. Gere outra no painel da Meta e salve no IG_TOKEN (ou ponha o IG_APP_SECRET para o robô renovar sozinho).");
+        await env.DB.prepare("insert or replace into ig_config (k, v) values (?, ?)").bind("avisado:" + origem, new Date().toISOString()).run();
+      }
+      return;
+    }
+    r = await fetch(`${IG_FB}/oauth/access_token?grant_type=fb_exchange_token&client_id=${env.IG_APP_ID || "899515023255074"}`
+      + `&client_secret=${encodeURIComponent(env.IG_APP_SECRET)}&fb_exchange_token=${encodeURIComponent(atual)}`);
+  } else {
+    r = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(atual)}`);
+  }
   const j = await r.json();
   if (!j.access_token) return console.log("token ig não renovado", JSON.stringify(j).slice(0, 200));
   await env.DB.batch([
@@ -182,7 +209,47 @@ async function repassarVideo(env, fileId, k) {
   const f = await tg(env, "getFile", { file_id: fileId });
   if (!f.ok) return new Response("", { status: 404 });
   const r = await fetch(`https://api.telegram.org/file/bot${env.TELEGRAM_BOT_TOKEN}/${f.result.file_path}`);
-  return new Response(r.body, { status: r.status, headers: { "content-type": "video/mp4" } });
+  const ext = (f.result.file_path.split(".").pop() || "").toLowerCase();  // foto do Telegram = jpg (o Instagram só aceita JPEG)
+  const tipo = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png" }[ext] || "video/mp4";
+  return new Response(r.body, { status: r.status, headers: { "content-type": tipo } });
+}
+
+// Publicação automática (02/01/2027): os robôs do GitHub mandam ao dono os Reels, Stories e o carrossel e, em seguida,
+// chamam POST /ig/auto {tipo: REELS|STORIES|CARROSSEL, arquivos: [file_id do Telegram], legenda} com a chave
+// x-chave = assinar("auto"). Aqui só se cria o contêiner; o cron de 1 em 1 minuto publica quando ficar pronto.
+async function publicarAuto(env, req) {
+  if (req.headers.get("x-chave") !== await assinar(env, "auto")) return new Response("", { status: 403 });
+  if (!env.IG_TOKEN || !env.IG_USER_ID) return Response.json({ ok: false, erro: "sem IG_TOKEN/IG_USER_ID" });
+  const d = await req.json();
+  const base = new URL(env.SELF_URL || "https://muquirana-alertas.workers.dev").origin;
+  const url = async (id) => `${base}/v/${encodeURIComponent(id)}?k=${await assinar(env, id)}`;
+  const fila = (c, msg, i = 0) => env.DB.prepare("insert or replace into ig_fila (container, chat_id, msg_id, criado, status) values (?, ?, ?, ?, 'enviando')")
+    .bind(c, env.DONO, msg, new Date(Date.now() + i).toISOString()).run();
+  const legenda = String(d.legenda || "").slice(0, 2200), feitos = [];
+  try {
+    if (d.tipo === "REELS") {
+      const c = await igApi(env, `${env.IG_USER_ID}/media`, { media_type: "REELS", video_url: await url(d.arquivos[0]), caption: legenda, share_to_feed: "true" });
+      await fila(c.id, 0); feitos.push(c.id);
+    } else if (d.tipo === "STORIES") {
+      for (const [i, id] of d.arquivos.entries()) {
+        const c = await igApi(env, `${env.IG_USER_ID}/media`, { media_type: "STORIES", image_url: await url(id) });
+        await fila(c.id, -1, i); feitos.push(c.id);
+      }
+    } else if (d.tipo === "CARROSSEL") {
+      const filhos = [];
+      for (const id of d.arquivos.slice(0, 10)) {
+        filhos.push((await igApi(env, `${env.IG_USER_ID}/media`, { image_url: await url(id), is_carousel_item: "true" })).id);
+      }
+      const c = await igApi(env, `${env.IG_USER_ID}/media`, { media_type: "CAROUSEL", children: filhos.join(","), caption: legenda });
+      await fila(c.id, 0); feitos.push(c.id);
+    } else {
+      return Response.json({ ok: false, erro: "tipo desconhecido" });
+    }
+  } catch (e) {
+    await enviar(env, env.DONO, `❌ Publicação automática no Instagram (${esc(String(d.tipo))}) recusada: ${esc(e.message)}`);
+    return Response.json({ ok: false, erro: e.message, feitos });
+  }
+  return Response.json({ ok: true, feitos });
 }
 
 async function tratar(env, u) {
@@ -288,6 +355,7 @@ export default {
     if (req.method === "GET" && url.pathname.startsWith("/v/")) {
       return repassarVideo(env, decodeURIComponent(url.pathname.slice(3)), url.searchParams.get("k"));
     }
+    if (req.method === "POST" && url.pathname === "/ig/auto") return publicarAuto(env, req);
     if (req.method !== "POST" || url.pathname !== "/tg") return new Response("MuquiranaTech", { status: 200 });
     if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) return new Response("", { status: 403 });
     const u = await req.json();

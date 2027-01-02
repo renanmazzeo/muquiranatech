@@ -18,6 +18,9 @@ on:
       tema:
         description: "destaques, a, b, jogos, upgrade, perifericos, abaixo100, historia, descontos, procurados, pechincha (vazio = pelo horário)"
         default: ""
+      publicar:
+        description: "sim = também publica sozinho no Instagram (os agendados das 11h e 17h sempre publicam)"
+        default: "nao"
 permissions:
   contents: read
 jobs:
@@ -51,9 +54,10 @@ jobs:
             [ -z "$slot" ] && slot="$(date -u +%-H)"
             case "$slot" in
               "0 17 * * *"|17|18|19) tema=a ;;
-              "0 20 * * *"|20|21|22) tema=b ;;
+              "0 20 * * *"|20|21|22) tema=b; [ -n "${{ github.event.schedule }}" ] && export IG_AUTO=1 ;;  # 17h: publica sozinho
               "0 23 * * *"|23|0|1|2) tema=jogos ;;
-              *) tema=destaques ;;
+              *) tema=destaques; [ -n "${{ github.event.schedule }}" ] && export IG_AUTO=1 ;;  # 11h: publica sozinho
             esac
           fi
+          [ "${{ inputs.publicar }}" = "sim" ] && export IG_AUTO=1
           python marca/stories.py "$RUNNER_TEMP/stories" "${{ inputs.n || '8' }}" --enviar --tema=$tema
