@@ -331,6 +331,14 @@ def main():
         linhas = [f"<url><loc>{SITE}{u}</loc><lastmod>{hoje}</lastmod></url>" for u in ["/", "/como-funciona", "/privacidade"] + urls]
         gravar(saida / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                + "\n".join(linhas) + "\n</urlset>\n")
+    if os.environ.get("CF_PAGES") and not amostra:
+        # Só na publicação do Cloudflare Pages: o banco não vai para o site. O Cloudflare grátis recusa arquivo com mais
+        # de 25 MB, e o .db passou disso em 24/12/2026: TODAS as publicações falharam até 02/01/2027 (site preso nos
+        # preços de 24/12). O site só usa o data.js; o banco já foi lido acima para as páginas fora de venda.
+        for grande in (RAIZ / "data" / "muquirana.db",):
+            if grande.exists():
+                grande.unlink()
+                print(f"  {grande.name} fora da publicação (limite de 25 MB por arquivo do Cloudflare)")
     print(f"páginas: {len(feitas)} produtos ({len(fora) if not amostra else 1} fora de venda; {guardadas} para o Google guardar), {sum(1 for u in urls if u.startswith('/categoria'))} categorias, {len(grupos)} arquivos de nomes")
     return urls
 
